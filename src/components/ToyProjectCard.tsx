@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LangLink";
 
 export interface ToyProjectCardProps {
   title: string;

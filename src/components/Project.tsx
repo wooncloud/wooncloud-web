@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import TechBadge from "@/components/TechBadge";
-import Link from "next/link";
+import Link from "@/components/LangLink";
 import { projects } from "@/lib/data/projects";
 
 export default function Project() {

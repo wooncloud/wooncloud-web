@@ -51,6 +51,8 @@ const config = {
           DEFAULT: "hsl(var(--card) / <alpha-value>)",
           foreground: "hsl(var(--card-foreground) / <alpha-value>)",
         },
+        // Sorifold 아이콘의 접힌 색종이. 위쪽 반과 아래쪽 반
+        paper: { upper: "#32333e", lower: "#1b1c22" },
       },
       borderRadius: {
         lg: "var(--radius)",

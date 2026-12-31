@@ -1,6 +1,6 @@
 # wooncloud-web
 
-풀스택 개발자 운구름의 개인 포트폴리오 웹사이트입니다.
+운구름이 만드는 macOS 앱을 소개하고 내려받는 곳이자, 풀스택 개발자 운구름의 포트폴리오 웹사이트입니다.
 
 🔗 **[https://wooncloud.com](https://wooncloud.com)**
 
@@ -21,4 +21,30 @@
 - 프로젝트 포트폴리오
 - 자격증 및 학력
 - 소셜 링크 (Blog, GitHub, LinkedIn)
-- 연락처 페이지
+- 앱 소개, 내려받기, 업데이트 주소 (`/apps`)
+- 앱 문의 (`/support`)
+
+## 앱을 더하거나 내놓기
+
+`src/lib/data/apps.ts`에 앱을 한 덩어리 더하면 앱 페이지, 홈 목록, sitemap, 문의 선택지, `/apps/<slug>/download`, `/apps/<slug>/latest.json`이 함께 생깁니다. `release`를 적고 `status`를 `"released"`로 바꾸면 내려받기가 열립니다.
+
+`/apps/<slug>/latest.json`은 이미 설치된 앱이 새 버전을 물어보는 주소라 바꾸지 않습니다.
+
+## 언어와 테마
+
+한국어 주소에는 아무것도 붙이지 않고(`/apps`) 영어 주소에는 `/en`을 붙입니다(`/en/apps`). 페이지는 모두 `src/app/[lang]`에 있고, `next.config.mjs`의 rewrites가 한국어 주소를 안쪽의 `/ko`로 잇습니다. 사이트 안의 링크는 `src/components/LangLink.tsx`를 씁니다.
+
+라이트와 다크는 기기 설정을 따르고, 색은 `src/app/globals.css`의 변수로 정합니다.
+
+## 방문 기록
+
+`src/lib/track.ts`가 방문, 내려받기, 업데이트 확인을 Supabase의 `site_events`에 남깁니다. 쿠키를 쓰지 않고 IP 주소를 저장하지 않습니다. 운영 사이트에서만 남기며, 다른 곳에서 시험하려면 `TRACK_EVENTS=1`로 켭니다.
+
+## 환경 변수
+
+| 이름                                                        | 쓰임                                              |
+| ----------------------------------------------------------- | ------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 문의 저장과 keep-alive                            |
+| `DISCORD_WEBHOOK_URL`                                       | 새 문의 알림. 서버에서만 읽고, 없으면 알리지 않음 |
+
+문의는 Supabase의 `app_inquiries` 테이블에 저장합니다. 테이블은 `supabase/migrations`에 있습니다.

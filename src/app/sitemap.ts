@@ -1,35 +1,47 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { appPath, apps } from "@/lib/data/apps";
 import { experiences } from "@/lib/data/experiences";
 import { projects } from "@/lib/data/projects";
+import { langPath, langs } from "@/lib/i18n";
+import { SITE_URL } from "@/lib/metadata";
+
+type Page = {
+  path: string;
+  changeFrequency: "weekly" | "monthly";
+  priority: number;
+};
+
+const pages: Page[] = [
+  { path: "/", changeFrequency: "weekly", priority: 1.0 },
+  { path: "/apps", changeFrequency: "weekly", priority: 0.9 },
+  ...apps.map(
+    (app): Page => ({
+      path: appPath(app.slug),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    }),
+  ),
+  { path: "/portfolio", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/support", changeFrequency: "monthly", priority: 0.6 },
+  ...experiences.map(
+    ({ path }): Page => ({ path, changeFrequency: "monthly", priority: 0.7 }),
+  ),
+  ...projects.map(
+    ({ path }): Page => ({ path, changeFrequency: "monthly", priority: 0.6 }),
+  ),
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://wooncloud.com";
   const lastModified = new Date();
-
-  return [
-    {
-      url: baseUrl,
+  return pages.flatMap(({ path, ...page }) => {
+    const languages = Object.fromEntries(
+      langs.map((lang) => [lang, `${SITE_URL}${langPath(lang, path)}`]),
+    );
+    return langs.map((lang) => ({
+      url: languages[lang],
       lastModified,
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    ...experiences.map((exp) => ({
-      url: `${baseUrl}${exp.path}`,
-      lastModified,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    })),
-    ...projects.map((project) => ({
-      url: `${baseUrl}${project.path}`,
-      lastModified,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    })),
-  ];
+      ...page,
+      alternates: { languages },
+    }));
+  });
 }

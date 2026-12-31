@@ -1,0 +1,124 @@
+import type { Metadata, Viewport } from "next";
+import Script from "next/script";
+import ThemeProvider from "@/components/site/ThemeProvider";
+import VisitBeacon from "@/components/site/VisitBeacon";
+import { apps } from "@/lib/data/apps";
+import { langPath, langs, type LangProps } from "@/lib/i18n";
+import { SITE_URL, siteName } from "@/lib/metadata";
+import "../globals.css";
+
+const appNames = apps.map((app) => app.name).join(", ");
+
+const text = {
+  ko: {
+    title: "운구름 | wooncloud",
+    description: `운구름이 만드는 macOS 앱 ${appNames}, 그리고 개발자 포트폴리오.`,
+    keywords: ["운구름", "wooncloud", "macOS 앱", "맥 앱", "포트폴리오"],
+    author: "운구름",
+    locale: "ko_KR",
+  },
+  en: {
+    title: "wooncloud",
+    description:
+      "macOS apps for music, comics, video, Git and notes, and a developer portfolio.",
+    keywords: ["wooncloud", "macOS apps", "Mac apps", "portfolio"],
+    author: "wooncloud",
+    locale: "en_US",
+  },
+};
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return langs.map((lang) => ({ lang }));
+}
+
+export function generateMetadata({ params }: LangProps): Metadata {
+  const { lang } = params;
+  const { title, description, keywords, author, locale } = text[lang];
+  const url = `${SITE_URL}${langPath(lang, "/")}`;
+  const image = `${SITE_URL}/og-image.png`;
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: title, template: "%s | wooncloud" },
+    description,
+    keywords,
+    authors: [{ name: author, url: SITE_URL }],
+    creator: author,
+    publisher: author,
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
+    openGraph: {
+      type: "website",
+      url,
+      title,
+      description,
+      siteName: siteName[lang],
+      locale,
+      images: [{ url: image, width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
+    category: "technology",
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#020817" },
+  ],
+};
+
+export default function RootLayout({
+  children,
+  params,
+}: LangProps & { children: React.ReactNode }) {
+  return (
+    // next-themes 가 그리기 전에 class 를 붙이므로 서버가 만든 것과 다를 수 있다
+    <html lang={params.lang} suppressHydrationWarning>
+      <head>
+        <link rel="icon" href="/favicon.ico" />
+
+        {/* Google AdSense */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1003422907558705"
+          crossOrigin="anonymous"
+        />
+      </head>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+        <VisitBeacon />
+
+        {/* Google Analytics */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-ZMDV15DWKY"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-ZMDV15DWKY');
+          `}
+        </Script>
+      </body>
+    </html>
+  );
+}

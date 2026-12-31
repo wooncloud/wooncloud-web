@@ -49,7 +49,7 @@ export const projects: Project[] = [
       "AWS S3",
       "BullMQ",
     ],
-    path: "/project/flow-drive",
+    path: "/portfolio/project/flow-drive",
   },
   {
     id: "cj-ontner",
@@ -71,7 +71,7 @@ export const projects: Project[] = [
       "Next.js",
       "Artillery",
     ],
-    path: "/project/cj-ontner",
+    path: "/portfolio/project/cj-ontner",
   },
   {
     id: "hyundai-pms",
@@ -81,7 +81,7 @@ export const projects: Project[] = [
     description:
       "현대자동차와 마드라스체크가 함께 추진하는 엔터프라이즈 PMS 구축 프로젝트로, 향후 PMS 사업 확장을 이끌 대형 전략 사업의 시작점",
     tags: ["TypeScript", "Next.js", "NestJS", "PostgreSQL", "pnpm"],
-    path: "/project/hyundai-pms",
+    path: "/portfolio/project/hyundai-pms",
   },
   {
     id: "flow-task",
@@ -98,7 +98,7 @@ export const projects: Project[] = [
       "jQuery",
       "Jex Framework",
     ],
-    path: "/project/flow-task",
+    path: "/portfolio/project/flow-task",
   },
   {
     id: "flow-calendar",
@@ -108,7 +108,7 @@ export const projects: Project[] = [
     description:
       "개인 및 프로젝트 캘린더를 통합하고 구글 캘린더 연동, 타임존, 반복일정 등을 지원하는 통합 캘린더 시스템 개발",
     tags: ["Java", "JavaScript", "PostgreSQL", "jQuery", "Jex Framework"],
-    path: "/project/flow-calendar",
+    path: "/portfolio/project/flow-calendar",
   },
   {
     id: "flow-ai",
@@ -127,7 +127,7 @@ export const projects: Project[] = [
       "jQuery",
       "Jex Framework",
     ],
-    path: "/project/flow-ai",
+    path: "/portfolio/project/flow-ai",
   },
   {
     id: "flow-security",
@@ -137,7 +137,7 @@ export const projects: Project[] = [
     description:
       "환경별 다운로드 정책, IP 화이트리스트, 로그인 보안 등 철저한 로깅을 통한 기업 데이터 보안 체계 구축",
     tags: ["Java", "JavaScript", "PostgreSQL", "jQuery", "Jex Framework"],
-    path: "/project/flow-security",
+    path: "/portfolio/project/flow-security",
   },
   {
     id: "flow-plan",
@@ -147,7 +147,7 @@ export const projects: Project[] = [
     description:
       "다양한 요금제 생성 및 플랜별 기능 제한 매칭 시스템 개발로 유연한 정책 변경 및 고객 맞춤 서비스 제공",
     tags: ["Java", "JavaScript", "PostgreSQL", "jQuery", "Jex Framework"],
-    path: "/project/flow-plan",
+    path: "/portfolio/project/flow-plan",
   },
   {
     id: "flow-notice",
@@ -157,7 +157,7 @@ export const projects: Project[] = [
     description:
       "타겟팅, 다국어 지원, 타임존 기반 예약 게시를 통한 공지사항 및 배너 관리 시스템 개발",
     tags: ["Java", "JavaScript", "PostgreSQL", "jQuery", "Jex Framework"],
-    path: "/project/flow-notice",
+    path: "/portfolio/project/flow-notice",
   },
   {
     id: "flow-master",
@@ -167,7 +167,7 @@ export const projects: Project[] = [
     description:
       "분산된 2개의 마스터어드민을 통합하고 고객 및 기업 관리에 중점을 둔 CX팀 지원 시스템 개발",
     tags: ["Java", "JavaScript", "PostgreSQL", "jQuery", "Jex Framework"],
-    path: "/project/flow-master",
+    path: "/portfolio/project/flow-master",
   },
   {
     id: "flow-qa",
@@ -177,7 +177,7 @@ export const projects: Project[] = [
     description:
       "SES 이메일, 퇴사자 관리, 파트너 시스템, 알림/댓글 필터, GA 사용자 분석, 모니터링 구축 등 서비스 안정성 및 성능 개선",
     tags: ["Java", "JavaScript", "PostgreSQL", "jQuery", "Jex Framework"],
-    path: "/project/flow-qa",
+    path: "/portfolio/project/flow-qa",
   },
   {
     id: "animalcare",
@@ -187,7 +187,7 @@ export const projects: Project[] = [
     description:
       "사용자·병원·관리자 유스케이스 기반 예약, 결제, 진료 관리 통합 시스템 개발 및 PM 수행",
     tags: ["Java", "Spring Framework", "Oracle DB", "MyBatis", "jQuery"],
-    path: "/project/animalcare",
+    path: "/portfolio/project/animalcare",
   },
   {
     id: "recruit",
@@ -197,7 +197,7 @@ export const projects: Project[] = [
     description:
       "채용 공고 작성부터 지원서 관리, 전형 결과 통보까지 자동화한 Spring 기반 채용 시스템 개발 및 PM 수행",
     tags: ["Java", "Spring Framework", "MyBatis", "jQuery", "Spring Security"],
-    path: "/project/recruit",
+    path: "/portfolio/project/recruit",
   },
   {
     id: "erp",
@@ -214,7 +214,7 @@ export const projects: Project[] = [
       "jQuery",
       "Infragistics",
     ],
-    path: "/project/erp",
+    path: "/portfolio/project/erp",
   },
   {
     id: "pmis",
@@ -233,7 +233,7 @@ export const projects: Project[] = [
       "jQuery",
       "Infragistics",
     ],
-    path: "/project/pmis",
+    path: "/portfolio/project/pmis",
   },
   {
     id: "pmis-new",
@@ -250,7 +250,7 @@ export const projects: Project[] = [
       "jQuery",
       "Infragistics",
     ],
-    path: "/project/pmis-new",
+    path: "/portfolio/project/pmis-new",
   },
   {
     id: "telepresence",
@@ -260,7 +260,7 @@ export const projects: Project[] = [
     description:
       "국가과제 소셜 VR 내부 콘텐츠 및 인터랙션 UI 개발, VR 기기 위치·각도 기반 알고리즘 구현 및 특허 출원",
     tags: ["Unity", "C#", ".NET", "VIVE VR"],
-    path: "/project/telepresence",
+    path: "/portfolio/project/telepresence",
   },
   {
     id: "blackeagles",
@@ -270,7 +270,7 @@ export const projects: Project[] = [
     description:
       "Sym4d 어트랙션 연동 VR 시뮬레이션 개발, 편대 편집 툴 및 Bing 맵 기반 지형 구현, 전국 시연 수행",
     tags: ["C#", "Unity", ".NET", "VIVE VR", "Sym4d"],
-    path: "/project/blackeagles",
+    path: "/portfolio/project/blackeagles",
   },
   {
     id: "cessna",
@@ -280,6 +280,6 @@ export const projects: Project[] = [
     description:
       "경량 항공기 정비 훈련용 VR 시뮬레이션 콘텐츠 개발 및 60개 이상 정비 절차 구현",
     tags: ["C#", "Unity", ".NET", "VIVE VR"],
-    path: "/project/cessna",
+    path: "/portfolio/project/cessna",
   },
 ];

@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import Link from "next/link";
+import Link from "@/components/LangLink";
 import { experiences } from "@/lib/data/experiences";
 
 export default function Experience() {
