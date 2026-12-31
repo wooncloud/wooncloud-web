@@ -4,17 +4,24 @@ import type { Lang, Localized } from "@/lib/i18n";
  * 사이트에 내놓는 앱의 단 하나뿐인 목록.
  * 여기에 한 덩어리를 더하면 앱 페이지, 홈의 목록, sitemap, 문의의 앱 선택지,
  * /apps/<slug>/download 와 /apps/<slug>/latest.json 이 함께 생긴다.
- * 홈에는 첫 번째 앱의 두 번째 화면이 놓인다. 그 앱에는 화면(screens)이 둘 이상 있어야 한다.
  */
 
-export interface AppScreen {
+export interface AppImage {
   src: string;
   width: number;
   height: number;
+  /** 보이는 것을 그대로 적는다 */
   alt: Localized;
-  /** 작게 놓는 화면에만 보인다 */
-  title?: Localized;
-  caption: Localized;
+}
+
+export interface AppFeature {
+  /** 앱 페이지 안의 자리(#arrange)이자 그림 파일의 이름 */
+  id: string;
+  /** 짧은 이름. 기능으로 건너뛰는 목록에도 쓴다 */
+  title: Localized;
+  /** 한 문장. 제목에 쓴 말을 되풀이하지 않는다 */
+  body: Localized;
+  image: AppImage;
 }
 
 export type AppRelease =
@@ -39,9 +46,12 @@ interface AppBase {
   summary: Localized;
   /** 여백 없이 꽉 찬 정사각형. 모서리는 한 변의 22.6% 로 둥글린다 */
   icon: string;
-  /** 첫 번째 화면은 크게, 나머지는 설명과 함께 놓는다 */
-  screens: AppScreen[];
-  features: { title: Localized; body: Localized }[];
+  /** 홈에 놓을 화면. features 가운데 하나의 id 다. 작게 보아도 무슨 앱인지 알 수 있는 것으로 고른다 */
+  home: string;
+  /** 앱 페이지에 놓는 차례대로. 첫 번째는 맨 위에 크게 놓고, 뒤로 갈수록 작아진다 */
+  features: AppFeature[];
+  /** 그림 없이 글로만 적는 기능 */
+  more: { title: Localized; body: Localized }[];
   /** 지금 빌드가 돌아가는 운영체제. 바뀔 수 있으므로 내놓은 앱에만 보인다 */
   os: Localized;
   /** os 말고 더 필요한 것. only 를 적으면 그 언어의 페이지에만 보인다 */
@@ -80,64 +90,78 @@ export const apps: AppInfo[] = [
       en: "Build instruments, write songs and mix them. Do it yourself on screen or hand it to an AI.",
     },
     icon: "/resources/apps/sorifold/icon.webp",
-    screens: [
+    home: "arrange",
+    features: [
       {
-        src: "/resources/apps/sorifold/unfold.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "Sorifold의 펼침 화면. 곡 전체의 트랙, 신호가 흐르는 길, 소리의 자리, 만든 과정이 한 화면에 놓여 있다.",
-          en: "Sorifold’s Unfold view. All the tracks in a song, the signal path, where each sound sits, and the steps that made it share one screen.",
-        },
-        caption: {
+        id: "unfold",
+        title: { ko: "펼침", en: "Unfold" },
+        body: {
           ko: "곡 전체와 신호가 흐르는 길, 소리의 자리를 한눈에 봅니다.",
           en: "The whole song, the signal path and where each sound sits, at a glance.",
         },
+        image: {
+          src: "/resources/apps/sorifold/unfold.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "Sorifold의 펼침 화면. 곡 전체의 트랙, 신호가 흐르는 길, 소리의 자리, 만든 과정이 한 화면에 놓여 있다.",
+            en: "Sorifold’s Unfold view. All the tracks in a song, the signal path, where each sound sits, and the steps that made it share one screen.",
+          },
+        },
       },
       {
-        src: "/resources/apps/sorifold/arrange.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "Sorifold의 구성 화면. 아홉 트랙의 노트 묶음이 구간과 코드 아래에 색깔별로 놓여 있다.",
-          en: "Sorifold’s Arrange view. Color-coded note clips for nine tracks sit under the sections and chords.",
-        },
+        id: "arrange",
         title: { ko: "구성", en: "Arrange" },
-        caption: {
+        body: {
           ko: "구간과 코드 아래에 트랙을 쌓습니다.",
           en: "Stack tracks under sections and chords.",
         },
+        image: {
+          src: "/resources/apps/sorifold/arrange.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "Sorifold의 구성 화면. 아홉 트랙의 노트 묶음이 구간과 코드 아래에 색깔별로 놓여 있다.",
+            en: "Sorifold’s Arrange view. Color-coded note clips for nine tracks sit under the sections and chords.",
+          },
+        },
       },
       {
-        src: "/resources/apps/sorifold/sound.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "Sorifold의 소리 화면. 악기를 이루는 소리와 필터, 엔벨로프를 그림으로 고친다.",
-          en: "Sorifold’s Sound view. The sources, filter and envelope that make up an instrument are edited on graphs.",
-        },
+        id: "sound",
         title: { ko: "소리", en: "Sound" },
-        caption: {
+        body: {
           ko: "그래프 위의 점을 끌어 엔벨로프와 필터를 고칩니다.",
           en: "Drag points on the graphs to edit envelopes and filters.",
         },
+        image: {
+          src: "/resources/apps/sorifold/sound.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "Sorifold의 소리 화면. 악기를 이루는 소리와 필터, 엔벨로프를 그림으로 고친다.",
+            en: "Sorifold’s Sound view. The sources, filter and envelope that make up an instrument are edited on graphs.",
+          },
+        },
       },
       {
-        src: "/resources/apps/sorifold/mix.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "Sorifold의 믹스 화면. 트랙마다 음량과 좌우 위치, 이펙트가 놓여 있다.",
-          en: "Sorifold’s Mix view. Each track shows its volume, panning and effects.",
-        },
+        id: "mix",
         title: { ko: "믹스", en: "Mix" },
-        caption: {
+        body: {
           ko: "트랙의 음량과 좌우 위치, 이펙트를 맞춥니다.",
           en: "Set each track’s volume, panning and effects.",
         },
+        image: {
+          src: "/resources/apps/sorifold/mix.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "Sorifold의 믹스 화면. 트랙마다 음량과 좌우 위치, 이펙트가 놓여 있다.",
+            en: "Sorifold’s Mix view. Each track shows its volume, panning and effects.",
+          },
+        },
       },
     ],
-    features: [
+    more: [
       {
         title: { ko: "합성 악기", en: "Synthesized instruments" },
         body: {
@@ -202,64 +226,78 @@ export const apps: AppInfo[] = [
       en: "You write and direct. AI draws the panels.",
     },
     icon: "/resources/apps/nemokan/icon.webp",
-    screens: [
+    home: "cuts",
+    features: [
       {
-        src: "/resources/apps/nemokan/cuts.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "네모칸의 컷 화면. 비 오는 밤 카페 창가에 앉은 인물의 그림이 가운데에 크게 있고, 오른쪽에 대사와 장면, 아래에 네 컷이 놓여 있다.",
-          en: "Nemokan’s Panels view. A large picture of a character by a café window on a rainy night, with the lines and scene on the right and four panels along the bottom.",
-        },
-        caption: {
+        id: "cuts",
+        title: { ko: "컷", en: "Panels" },
+        body: {
           ko: "컷마다 대사와 장면, 연출을 적습니다.",
           en: "Write the lines, scene and framing for each panel.",
         },
+        image: {
+          src: "/resources/apps/nemokan/cuts.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "네모칸의 컷 화면. 비 오는 밤 카페 창가에 앉은 인물의 그림이 가운데에 크게 있고, 오른쪽에 대사와 장면, 아래에 네 컷이 놓여 있다.",
+            en: "Nemokan’s Panels view. A large picture of a character by a café window on a rainy night, with the lines and scene on the right and four panels along the bottom.",
+          },
+        },
       },
       {
-        src: "/resources/apps/nemokan/script.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "네모칸의 대본 화면. 가운데에 장소와 대사를 적은 대본이 있고, 오른쪽에 회차 줄거리와 대본 확정, 컷으로 나누기 단추가 있다.",
-          en: "Nemokan’s Script view. The script is in the middle, with the episode summary and buttons to approve it or split it into panels on the right.",
-        },
+        id: "script",
         title: { ko: "대본", en: "Script" },
-        caption: {
+        body: {
           ko: "대본을 확정하고 컷으로 나눕니다.",
           en: "Approve the script, then split it into panels.",
         },
+        image: {
+          src: "/resources/apps/nemokan/script.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "네모칸의 대본 화면. 가운데에 장소와 대사를 적은 대본이 있고, 오른쪽에 회차 줄거리와 대본 확정, 컷으로 나누기 단추가 있다.",
+            en: "Nemokan’s Script view. The script is in the middle, with the episode summary and buttons to approve it or split it into panels on the right.",
+          },
+        },
       },
       {
-        src: "/resources/apps/nemokan/reference.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "네모칸의 캐릭터 화면. 노란 후드티를 입은 인물의 앞, 옆, 뒤 모습과 여섯 가지 표정이 있고, 오른쪽에 생김새와 옷을 적는 칸이 있다.",
-          en: "Nemokan’s character view. A character in a yellow hoodie is shown from the front, side and back with six expressions. Fields for looks and outfit are on the right.",
-        },
+        id: "reference",
         title: { ko: "기준 그림", en: "Reference" },
-        caption: {
+        body: {
           ko: "인물의 생김새와 옷, 표정을 한 장에 모읍니다.",
           en: "One sheet holds a character’s looks, outfit and expressions.",
         },
+        image: {
+          src: "/resources/apps/nemokan/reference.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "네모칸의 캐릭터 화면. 노란 후드티를 입은 인물의 앞, 옆, 뒤 모습과 여섯 가지 표정이 있고, 오른쪽에 생김새와 옷을 적는 칸이 있다.",
+            en: "Nemokan’s character view. A character in a yellow hoodie is shown from the front, side and back with six expressions. Fields for looks and outfit are on the right.",
+          },
+        },
       },
       {
-        src: "/resources/apps/nemokan/review.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "네모칸의 검수 화면. 위에 네 컷의 글자, 말풍선, 인물, 장면을 살피는 표가 있고, 아래에 꼭 고치기와 고치면 좋음 목록이 있다.",
-          en: "Nemokan’s Review view. A table for checking lettering, bubbles, characters and scenes in four panels is at the top, with lists of required and suggested fixes below.",
-        },
+        id: "review",
         title: { ko: "검수", en: "Review" },
-        caption: {
+        body: {
           ko: "고칠 곳을 컷마다 모아 보여 줍니다.",
           en: "Lists what to fix, panel by panel.",
         },
+        image: {
+          src: "/resources/apps/nemokan/review.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "네모칸의 검수 화면. 위에 네 컷의 글자, 말풍선, 인물, 장면을 살피는 표가 있고, 아래에 꼭 고치기와 고치면 좋음 목록이 있다.",
+            en: "Nemokan’s Review view. A table for checking lettering, bubbles, characters and scenes in four panels is at the top, with lists of required and suggested fixes below.",
+          },
+        },
       },
     ],
-    features: [
+    more: [
       {
         title: { ko: "제작 순서", en: "From script to export" },
         body: {
@@ -332,64 +370,78 @@ export const apps: AppInfo[] = [
       en: "Video is processed on your computer, and the originals are never changed.",
     },
     icon: "/resources/apps/clipmate/icon.webp",
-    screens: [
+    home: "edit",
+    features: [
       {
-        src: "/resources/apps/clipmate/edit.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "clipmate의 편집 화면. 왼쪽에 영상별 대본이 있고 잘라 낸 말에는 노란 줄이 그어져 있다. 가운데 미리보기에는 바닷가 등대와 자막이 보이고, 아래 타임라인에는 컷 여섯 개와 자막, 제목, 음악이 놓여 있다.",
-          en: "The clipmate editor. On the left, a transcript for each clip, with removed words struck through in yellow. In the center, a preview of a lighthouse by the sea with a Korean subtitle. Below, a timeline with six cuts, subtitles, titles and music.",
-        },
-        caption: {
+        id: "edit",
+        title: { ko: "편집", en: "Edit" },
+        body: {
           ko: "대본, 미리보기, 타임라인을 한 화면에서 봅니다.",
           en: "Transcript, preview and timeline in one view.",
         },
+        image: {
+          src: "/resources/apps/clipmate/edit.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "clipmate의 편집 화면. 왼쪽에 영상별 대본이 있고 잘라 낸 말에는 노란 줄이 그어져 있다. 가운데 미리보기에는 바닷가 등대와 자막이 보이고, 아래 타임라인에는 컷 여섯 개와 자막, 제목, 음악이 놓여 있다.",
+            en: "The clipmate editor. On the left, a transcript for each clip, with removed words struck through in yellow. In the center, a preview of a lighthouse by the sea with a Korean subtitle. Below, a timeline with six cuts, subtitles, titles and music.",
+          },
+        },
       },
       {
-        src: "/resources/apps/clipmate/captions.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "노을 진 섬 위에 자막이 있고 말하는 단어만 노란색이다. 오른쪽에서 자막 내용과 글자 크기, 위치를 고친다.",
-          en: "A Korean subtitle over an island at sunset, with the spoken word in yellow. The panel on the right edits its text, size and position.",
-        },
+        id: "captions",
         title: { ko: "자막", en: "Subtitles" },
-        caption: {
+        body: {
           ko: "말하는 단어의 색이 바뀝니다.",
           en: "The spoken word changes color.",
         },
+        image: {
+          src: "/resources/apps/clipmate/captions.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "노을 진 섬 위에 자막이 있고 말하는 단어만 노란색이다. 오른쪽에서 자막 내용과 글자 크기, 위치를 고친다.",
+            en: "A Korean subtitle over an island at sunset, with the spoken word in yellow. The panel on the right edits its text, size and position.",
+          },
+        },
       },
       {
-        src: "/resources/apps/clipmate/shorts.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "세로 쇼츠 편집 화면. 별이 가득한 밤하늘 아래 등대가 빛을 비추고, 위에는 제목, 아래에는 두 줄 자막이 있다.",
-          en: "Editing a vertical video. A lighthouse shines under a starry sky, with a Korean title at the top and a two-line subtitle below.",
-        },
+        id: "shorts",
         title: { ko: "쇼츠", en: "Shorts" },
-        caption: {
+        body: {
           ko: "세로 영상도 같은 화면에서 만듭니다.",
           en: "Make vertical videos in the same editor.",
         },
+        image: {
+          src: "/resources/apps/clipmate/shorts.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "세로 쇼츠 편집 화면. 별이 가득한 밤하늘 아래 등대가 빛을 비추고, 위에는 제목, 아래에는 두 줄 자막이 있다.",
+            en: "Editing a vertical video. A lighthouse shines under a starry sky, with a Korean title at the top and a two-line subtitle below.",
+          },
+        },
       },
       {
-        src: "/resources/apps/clipmate/find.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "‘바다’로 찾은 영상 열 개가 작은 그림, 찍은 때, 길이, 있는 곳과 함께 놓여 있고 두 개를 골랐다.",
-          en: "Ten clips found by searching for “sea” in Korean, each with a thumbnail, date, length and location. Two are selected.",
-        },
+        id: "find",
         title: { ko: "영상 찾기", en: "Find" },
-        caption: {
+        body: {
           ko: "화면에 보이는 것과 찍은 날로 찾습니다.",
           en: "Search by what’s in the picture and when it was shot.",
         },
+        image: {
+          src: "/resources/apps/clipmate/find.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "‘바다’로 찾은 영상 열 개가 작은 그림, 찍은 때, 길이, 있는 곳과 함께 놓여 있고 두 개를 골랐다.",
+            en: "Ten clips found by searching for “sea” in Korean, each with a thumbnail, date, length and location. Two are selected.",
+          },
+        },
       },
     ],
-    features: [
+    more: [
       {
         title: { ko: "컷과 소리", en: "Cuts and sound" },
         body: {
@@ -445,64 +497,78 @@ export const apps: AppInfo[] = [
       en: "It runs the git installed on your computer, so authentication, hooks and signing follow the setup you have.",
     },
     icon: "/resources/apps/gitdesk/icon.webp",
-    screens: [
+    home: "log",
+    features: [
       {
-        src: "/resources/apps/gitdesk/log.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "gitdesk의 기본 화면. 왼쪽에 저장소의 파일, 가운데에 여러 색의 브랜치 그래프와 커밋 목록이 있다. 고른 커밋의 작성자와 바뀐 파일 다섯 개가 오른쪽에 보인다.",
-          en: "The main gitdesk window. Repository files on the left, a colored branch graph with the commit list in the center, and the author and five changed files of the selected commit on the right.",
-        },
-        caption: {
+        id: "log",
+        title: { ko: "브랜치 그래프", en: "Branch graph" },
+        body: {
           ko: "파일, 브랜치 그래프, 커밋 내용을 한 화면에서 봅니다.",
           en: "Files, branch graph and commit details in one window.",
         },
+        image: {
+          src: "/resources/apps/gitdesk/log.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "gitdesk의 기본 화면. 왼쪽에 저장소의 파일, 가운데에 여러 색의 브랜치 그래프와 커밋 목록이 있다. 고른 커밋의 작성자와 바뀐 파일 다섯 개가 오른쪽에 보인다.",
+            en: "The main gitdesk window. Repository files on the left, a colored branch graph with the commit list in the center, and the author and five changed files of the selected commit on the right.",
+          },
+        },
       },
       {
-        src: "/resources/apps/gitdesk/tags.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "태그 관리 창. 태그가 버전순으로 놓여 있고 줄마다 원격 상태가 ‘같음’, ‘로컬만’, ‘다름’으로 표시된다. 위에는 로컬에만 있는 태그 두 개를 Push 하는 버튼과 새 태그 버튼이 있다.",
-          en: "The tag manager. Tags are sorted by version, each marked in Korean as same, local only or different from the remote. Buttons above push the two local-only tags and create a new one.",
-        },
+        id: "tags",
         title: { ko: "태그 관리", en: "Tags" },
-        caption: {
+        body: {
           ko: "내 태그와 원격 태그가 어떻게 다른지 한눈에 봅니다.",
           en: "See how your tags differ from the remote.",
         },
+        image: {
+          src: "/resources/apps/gitdesk/tags.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "태그 관리 창. 태그가 버전순으로 놓여 있고 줄마다 원격 상태가 ‘같음’, ‘로컬만’, ‘다름’으로 표시된다. 위에는 로컬에만 있는 태그 두 개를 Push 하는 버튼과 새 태그 버튼이 있다.",
+            en: "The tag manager. Tags are sorted by version, each marked in Korean as same, local only or different from the remote. Buttons above push the two local-only tags and create a new one.",
+          },
+        },
       },
       {
-        src: "/resources/apps/gitdesk/merge.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "세 칸으로 나뉜 병합 편집기. 왼쪽은 내 변경, 오른쪽은 상대 변경, 가운데는 결과다. 충돌마다 어느 쪽을 넣을지 고르는 버튼이 있고 위에 ‘충돌 4개 남음’이 보인다.",
-          en: "A three-pane merge editor with your changes on the left, theirs on the right and the result in the middle. Each conflict has buttons to choose a side, and the top shows four conflicts left.",
-        },
+        id: "merge",
         title: { ko: "충돌 풀기", en: "Merge editor" },
-        caption: {
+        body: {
           ko: "양쪽 변경을 보면서 가운데에서 결과를 만듭니다.",
           en: "Compare both sides and build the result in the middle.",
         },
+        image: {
+          src: "/resources/apps/gitdesk/merge.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "세 칸으로 나뉜 병합 편집기. 왼쪽은 내 변경, 오른쪽은 상대 변경, 가운데는 결과다. 충돌마다 어느 쪽을 넣을지 고르는 버튼이 있고 위에 ‘충돌 4개 남음’이 보인다.",
+            en: "A three-pane merge editor with your changes on the left, theirs on the right and the result in the middle. Each conflict has buttons to choose a side, and the top shows four conflicts left.",
+          },
+        },
       },
       {
-        src: "/resources/apps/gitdesk/pull-request.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "PR의 파일 탭. 왼쪽에 바뀐 파일 여섯 개, 오른쪽에 코드의 지운 줄과 더한 줄이 색으로 나뉘어 보인다. 코드 사이에 두 사람이 주고받은 댓글과 답글 칸이 있고, 위에 리뷰와 Merge 버튼이 있다.",
-          en: "The Files tab of a pull request. Six changed files on the left, and a diff with removed and added lines in color on the right. A two-person comment thread sits between the lines, with Review and Merge buttons at the top.",
-        },
+        id: "pull-request",
         title: { ko: "PR 리뷰", en: "Pull requests" },
-        caption: {
+        body: {
           ko: "바뀐 줄 사이에서 의견을 주고받습니다.",
           en: "Discuss a change right where it was made.",
         },
+        image: {
+          src: "/resources/apps/gitdesk/pull-request.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "PR의 파일 탭. 왼쪽에 바뀐 파일 여섯 개, 오른쪽에 코드의 지운 줄과 더한 줄이 색으로 나뉘어 보인다. 코드 사이에 두 사람이 주고받은 댓글과 답글 칸이 있고, 위에 리뷰와 Merge 버튼이 있다.",
+            en: "The Files tab of a pull request. Six changed files on the left, and a diff with removed and added lines in color on the right. A two-person comment thread sits between the lines, with Review and Merge buttons at the top.",
+          },
+        },
       },
     ],
-    features: [
+    more: [
       {
         title: { ko: "IntelliJ 단축키", en: "IntelliJ shortcuts" },
         body: {
@@ -560,64 +626,78 @@ export const apps: AppInfo[] = [
       en: "Pick a folder and it becomes your notes. Obsidian vaults open as they are.",
     },
     icon: "/resources/apps/mdview/icon.webp",
-    screens: [
+    home: "edit",
+    features: [
       {
-        src: "/resources/apps/mdview/edit.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "mdview의 기본 화면. 왼쪽에 폴더와 노트 목록, 가운데에 속성, 콜아웃, 할 일 목록이 꾸며져 보이는 ‘봄 텃밭 계획’ 노트, 오른쪽에 제목 개요가 있다. 위에는 탭 세 개가 열려 있다.",
-          en: "The main mdview window. Folders and notes on the left, a spring garden plan with properties, a callout and a task list in the center, and the heading outline on the right. Three tabs are open.",
-        },
-        caption: {
+        id: "edit",
+        title: { ko: "읽고 고치기", en: "Read and edit" },
+        body: {
           ko: "폴더 속 노트를 꾸며진 모습 그대로 읽고 고칩니다.",
           en: "Read and edit the notes in your folder, already formatted.",
         },
+        image: {
+          src: "/resources/apps/mdview/edit.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "mdview의 기본 화면. 왼쪽에 폴더와 노트 목록, 가운데에 속성, 콜아웃, 할 일 목록이 꾸며져 보이는 ‘봄 텃밭 계획’ 노트, 오른쪽에 제목 개요가 있다. 위에는 탭 세 개가 열려 있다.",
+            en: "The main mdview window. Folders and notes on the left, a spring garden plan with properties, a callout and a task list in the center, and the heading outline on the right. Three tabs are open.",
+          },
+        },
       },
       {
-        src: "/resources/apps/mdview/diagram.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "‘작물별 심는 때’ 노트. 작물 네 가지의 심는 때와 거두는 때를 적은 표가 있고, 그 아래에 모종을 옮겨 심을지 정하는 머메이드 순서도가 그려져 있다.",
-          en: "A planting guide note. A table lists when to plant and harvest four crops, and below it a Mermaid flowchart shows how to decide when to move seedlings outside.",
-        },
+        id: "diagram",
         title: { ko: "표와 도표", en: "Tables and diagrams" },
-        caption: {
+        body: {
           ko: "표와 머메이드 도표를 노트 안에서 바로 봅니다.",
           en: "See tables and Mermaid diagrams right inside the note.",
         },
+        image: {
+          src: "/resources/apps/mdview/diagram.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "‘작물별 심는 때’ 노트. 작물 네 가지의 심는 때와 거두는 때를 적은 표가 있고, 그 아래에 모종을 옮겨 심을지 정하는 머메이드 순서도가 그려져 있다.",
+            en: "A planting guide note. A table lists when to plant and harvest four crops, and below it a Mermaid flowchart shows how to decide when to move seedlings outside.",
+          },
+        },
       },
       {
-        src: "/resources/apps/mdview/wikilink.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "날짜가 제목인 데일리 노트 끝에 대괄호 두 개를 치자, 커서 아래에 볼트의 노트 이름과 폴더가 목록으로 나온다.",
-          en: "Two square brackets typed at the end of a daily note open a list of notes, each with its folder name, right below the cursor.",
-        },
+        id: "wikilink",
         title: { ko: "노트 잇기", en: "Wikilinks" },
-        caption: {
+        body: {
           ko: "목록에서 노트를 골라 링크를 만듭니다.",
           en: "Pick a note from the list to link to it.",
         },
+        image: {
+          src: "/resources/apps/mdview/wikilink.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "날짜가 제목인 데일리 노트 끝에 대괄호 두 개를 치자, 커서 아래에 볼트의 노트 이름과 폴더가 목록으로 나온다.",
+            en: "Two square brackets typed at the end of a daily note open a list of notes, each with its folder name, right below the cursor.",
+          },
+        },
       },
       {
-        src: "/resources/apps/mdview/search.webp",
-        width: 1280,
-        height: 800,
-        alt: {
-          ko: "왼쪽에서 ‘토마토’를 찾은 결과가 노트별로 나오고 찾은 낱말이 노랗게 칠해져 있다. 오른쪽은 둘로 나뉘어 ‘봄 텃밭 계획’과 ‘토마토 절임’ 노트가 함께 보인다.",
-          en: "Search results for the Korean word for tomato are grouped by note on the left with matches highlighted in yellow. The rest of the window is split to show the garden plan and a pickled tomato recipe side by side.",
-        },
+        id: "search",
         title: { ko: "검색과 화면 분할", en: "Search and split view" },
-        caption: {
+        body: {
           ko: "폴더 전체에서 찾고, 두 노트를 나란히 봅니다.",
           en: "Search every note and read two side by side.",
         },
+        image: {
+          src: "/resources/apps/mdview/search.webp",
+          width: 1280,
+          height: 800,
+          alt: {
+            ko: "왼쪽에서 ‘토마토’를 찾은 결과가 노트별로 나오고 찾은 낱말이 노랗게 칠해져 있다. 오른쪽은 둘로 나뉘어 ‘봄 텃밭 계획’과 ‘토마토 절임’ 노트가 함께 보인다.",
+            en: "Search results for the Korean word for tomato are grouped by note on the left with matches highlighted in yellow. The rest of the window is split to show the garden plan and a pickled tomato recipe side by side.",
+          },
+        },
       },
     ],
-    features: [
+    more: [
       {
         title: same("Live Preview"),
         body: {
@@ -657,6 +737,13 @@ export const apps: AppInfo[] = [
 
 export function getApp(slug: string): AppInfo | undefined {
   return apps.find((app) => app.slug === slug);
+}
+
+/** 홈에 놓을 화면 */
+export function homeImage(app: AppInfo): AppImage {
+  const { image } =
+    app.features.find(({ id }) => id === app.home) ?? app.features[0];
+  return image;
 }
 
 export const appPath = (slug: string) => `/apps/${slug}`;
