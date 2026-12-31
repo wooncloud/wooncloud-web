@@ -41,15 +41,15 @@ npx wrangler deploy --dry-run
 
 1. **Access 확인.** Cloudflare Zero Trust 의 Access 앱이 `admin.wooncloud.com` 전체(경로 없이)를 덮고, 허용한 사람만 들어오는 정책인지 본다. 앱의 AUD 가 `wrangler.jsonc` 의 `ACCESS_AUD` 와 같아야 한다. 다르면 아무도 들어오지 못한다. `admin` 이름의 DNS 레코드가 이미 있으면 Worker 도메인을 달 수 없으니 먼저 확인한다.
 2. **마이그레이션.** `supabase/migrations/20261231150000_admin.sql` 을 적용한다. 앞의 세 파일(`app_inquiries`, `site_events`, `site_errors`)이 먼저 있어야 한다.
-3. **secret 과 함께 첫 배포.** 두 값이 없으면 `wrangler deploy` 가 멈춘다. 저장소 밖에 `이름=값` 꼴의 파일을 만들어 함께 올리고, 끝나면 그 파일을 지운다.
+3. **secret 과 함께 첫 배포.** Supabase 의 Settings → API Keys 에서 Secret key 를 복사해 두고 터미널에서 돌린다. Cloudflare 로그인, 키 확인, 배포를 차례로 하고, 키를 적은 임시 파일은 끝나면 지운다.
 
    ```bash
-   npm run deploy -- --secrets-file <저장소 밖의 파일>
+   npm run first-deploy -- https://<프로젝트>.supabase.co
    ```
 
 4. **확인.** 로그인하지 않은 창에서 `https://admin.wooncloud.com` 과 `https://admin.wooncloud.com/app.js` 가 모두 Access 로그인으로 넘어가는지 본다. 로그인한 뒤 다섯 화면이 열리는지 본다.
 
-다음부터는 `npm run deploy` 만 하면 된다. secret 은 그대로 남는다.
+다음부터는 `npm run deploy` 만 하면 된다. secret 은 그대로 남는다. 키를 바꿀 때는 `first-deploy` 를 다시 돌린다.
 
 | secret | 값 |
 | --- | --- |
