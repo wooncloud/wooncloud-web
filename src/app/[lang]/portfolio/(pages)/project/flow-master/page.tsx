@@ -96,9 +96,14 @@ const project: ProjectCase = {
   ],
 };
 
-export const generateMetadata = ({ params }: LangProps) =>
-  caseMetadata(project.meta, "/portfolio/project/flow-master", params.lang);
+export const generateMetadata = async ({ params }: LangProps) =>
+  caseMetadata(
+    project.meta,
+    "/portfolio/project/flow-master",
+    (await params).lang,
+  );
 
-export default function FlowMasterProjectPage({ params }: LangProps) {
-  return <ProjectPageShell lang={params.lang} project={project} />;
+export default async function FlowMasterProjectPage({ params }: LangProps) {
+  const { lang } = await params;
+  return <ProjectPageShell lang={lang} project={project} />;
 }

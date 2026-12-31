@@ -27,7 +27,8 @@ export default function AppIcon({
         alt=""
         width={size}
         height={size}
-        priority={priority}
+        preload={priority}
+        fetchPriority={priority ? "high" : undefined}
         className="h-auto w-full"
       />
     </span>

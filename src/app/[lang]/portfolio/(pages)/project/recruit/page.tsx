@@ -130,9 +130,10 @@ const project: ProjectCase = {
   ],
 };
 
-export const generateMetadata = ({ params }: LangProps) =>
-  caseMetadata(project.meta, "/portfolio/project/recruit", params.lang);
+export const generateMetadata = async ({ params }: LangProps) =>
+  caseMetadata(project.meta, "/portfolio/project/recruit", (await params).lang);
 
-export default function RecruitProjectPage({ params }: LangProps) {
-  return <ProjectPageShell lang={params.lang} project={project} />;
+export default async function RecruitProjectPage({ params }: LangProps) {
+  const { lang } = await params;
+  return <ProjectPageShell lang={lang} project={project} />;
 }

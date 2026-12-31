@@ -132,9 +132,14 @@ const project: ProjectCase = {
   ],
 };
 
-export const generateMetadata = ({ params }: LangProps) =>
-  caseMetadata(project.meta, "/portfolio/project/flow-calendar", params.lang);
+export const generateMetadata = async ({ params }: LangProps) =>
+  caseMetadata(
+    project.meta,
+    "/portfolio/project/flow-calendar",
+    (await params).lang,
+  );
 
-export default function FlowCalendarProjectPage({ params }: LangProps) {
-  return <ProjectPageShell lang={params.lang} project={project} />;
+export default async function FlowCalendarProjectPage({ params }: LangProps) {
+  const { lang } = await params;
+  return <ProjectPageShell lang={lang} project={project} />;
 }

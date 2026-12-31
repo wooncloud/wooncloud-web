@@ -1,5 +1,5 @@
 // 실행: node --test scripts/watch-report.test.mjs (Node 22.18 이상. .ts 를 그대로 읽는다)
-// DB 를 흉내 내어 /api/error 가 무엇을 남기는지 본다.
+// DB 를 흉내 내어 /api/error 와 onRequestError 가 무엇을 남기는지 본다.
 
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
@@ -35,6 +35,7 @@ globalThis.fakeDb = {
 };
 process.env.TRACK_EVENTS = "1";
 const { POST } = await import("../src/app/api/error/route.ts");
+const { onRequestError } = await import("../src/instrumentation.ts");
 
 mock.timers.enable({ apis: ["Date"], now: Date.parse("2027-03-01") });
 beforeEach(() => {
@@ -59,16 +60,29 @@ async function send(body, ip = "203.0.113.1") {
   return status;
 }
 
-test("서버에서 그리다 난 오류도 브라우저가 보낸 것으로 남기고 digest 로 가른다", async () => {
-  assert.equal(await send({ digest: "1234567890" }), 204);
-  assert.equal(await send({ digest: "9876543210" }), 204);
+test("못 잡은 서버 오류는 글을 지우고 화면에 나오는 번호를 붙여 남긴다", async () => {
+  const error = Object.assign(new TypeError("a@example.com 없음"), {
+    digest: "1234567890@E394",
+  });
+  await onRequestError(error, { path: "/support?email=a@example.com" });
+  await onRequestError(Object.assign(new Error("가".repeat(5000)), error), {
+    path: "/",
+  });
   assert.deepEqual(
-    saved.map(({ p_source, p_name }) => [p_source, p_name]),
-    [
-      ["browser", "ServerRenderError 1234567890"],
-      ["browser", "ServerRenderError 9876543210"],
-    ],
+    [saved[0].p_source, saved[0].p_name, saved[0].p_message, saved[0].p_path],
+    ["server", "TypeError", "[이메일] 없음 (digest 1234567890)", "/support"],
   );
+  assert.ok(saved[1].p_message.length <= 1000);
+  assert.ok(saved[1].p_message.endsWith(" (digest 1234567890)"));
+});
+
+test("고장이 아닌 것과 지어낸 머리글 때문에 난 것은 남기지 않는다", async () => {
+  for (const error of [
+    Object.assign(new Error("x"), { digest: "NEXT_HTTP_ERROR_FALLBACK;404" }),
+    new Error("The router state header was sent but could not be parsed."),
+  ])
+    await onRequestError(error, { path: "/support" });
+  assert.deepEqual(saved, []);
 });
 
 test("보낸 name 과 message 에서 사람을 알 수 있는 글을 지운다", async () => {

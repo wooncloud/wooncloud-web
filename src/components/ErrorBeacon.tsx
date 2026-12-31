@@ -19,11 +19,12 @@ export function sendError(error: unknown): void {
   const { name, message, digest } = (
     error && typeof error === "object" ? error : { message: String(error) }
   ) as { name?: unknown; message?: unknown; digest?: unknown };
+  // digest 가 있으면 서버에서 난 오류다. 서버가 메시지까지 이미 남겼다(src/instrumentation.ts)
+  if (digest) return;
   const report = {
     name: String(name ?? "Error").slice(0, 120),
     message: String(message ?? "").slice(0, 1000),
     path: window.location.pathname.slice(0, 200),
-    digest: typeof digest === "string" ? digest : undefined,
   };
   const key = JSON.stringify(report);
   if (!navigator.onLine || sent.has(key) || sent.size >= MAX_REPORTS) return;

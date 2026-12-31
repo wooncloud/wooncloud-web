@@ -81,7 +81,8 @@ const text = {
   },
 };
 
-export function generateMetadata({ params: { lang } }: LangProps) {
+export async function generateMetadata({ params }: LangProps) {
+  const { lang } = await params;
   const { title, description, keywords } = text[lang];
   return generatePageMetadata({
     lang,
@@ -92,7 +93,8 @@ export function generateMetadata({ params: { lang } }: LangProps) {
   });
 }
 
-export default async function PortfolioPage({ params: { lang } }: LangProps) {
+export default async function PortfolioPage({ params }: LangProps) {
+  const { lang } = await params;
   const t = text[lang];
   const posts = await getRecentPosts();
   const places = [...new Set(projects.map(({ place }) => place))];

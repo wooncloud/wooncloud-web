@@ -6,8 +6,6 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 import { checkInquiry, TRAP_FIELD } from "@/lib/support";
 
 export const dynamic = "force-dynamic";
-// Next 14 는 POST fetch 도 데이터 캐시에 담는다. 저장과 알림은 매번 실제로 보내야 한다.
-export const fetchCache = "force-no-store";
 
 /** 가장 긴 문의(한글 5,000자)도 넉넉히 들어가는 크기 */
 const MAX_BYTES = 32 * 1024;

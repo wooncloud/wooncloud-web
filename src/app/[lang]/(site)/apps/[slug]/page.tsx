@@ -10,7 +10,7 @@ import { langPath, type Lang } from "@/lib/i18n";
 import { generatePageMetadata, SITE_URL } from "@/lib/metadata";
 
 interface Props {
-  params: { lang: Lang; slug: string };
+  params: Promise<{ lang: Lang; slug: string }>;
 }
 
 const text = {
@@ -38,7 +38,8 @@ export function generateStaticParams() {
   return apps.map(({ slug }) => ({ slug }));
 }
 
-export function generateMetadata({ params: { lang, slug } }: Props) {
+export async function generateMetadata({ params }: Props) {
+  const { lang, slug } = await params;
   const app = getApp(slug);
   if (!app) return {};
   return generatePageMetadata({
@@ -49,7 +50,8 @@ export function generateMetadata({ params: { lang, slug } }: Props) {
   });
 }
 
-export default function AppPage({ params: { lang, slug } }: Props) {
+export default async function AppPage({ params }: Props) {
+  const { lang, slug } = await params;
   const app = getApp(slug);
   if (!app) notFound();
 

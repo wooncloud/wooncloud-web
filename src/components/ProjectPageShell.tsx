@@ -76,7 +76,8 @@ export default function ProjectPageShell({
                 key={src.src}
                 src={src}
                 alt={alt}
-                priority
+                preload
+                fetchPriority="high"
                 sizes="(min-width: 1024px) 976px, 100vw"
                 className="h-auto w-full rounded-lg border bg-muted"
               />

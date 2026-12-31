@@ -4,7 +4,7 @@ import ErrorBeacon from "@/components/ErrorBeacon";
 import ThemeProvider from "@/components/site/ThemeProvider";
 import VisitBeacon from "@/components/site/VisitBeacon";
 import { apps } from "@/lib/data/apps";
-import { langPath, langs, type Lang, type LangProps } from "@/lib/i18n";
+import { langPath, langs, toLang, type Lang } from "@/lib/i18n";
 import { ogImage, SITE_URL, siteName, themeColor } from "@/lib/metadata";
 import "../globals.css";
 
@@ -27,14 +27,19 @@ const text = {
   },
 };
 
+/** 없는 언어(/En)여도 404 화면을 감싸려고 불린다 */
+interface Props {
+  params: Promise<{ lang: string }>;
+}
+
 export const dynamicParams = false;
 
 export function generateStaticParams() {
   return langs.map((lang) => ({ lang }));
 }
 
-export function generateMetadata({ params }: LangProps): Metadata {
-  const { lang } = params;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = toLang((await params).lang);
   const { title, description, keywords, author, locale } = text[lang];
   const url = `${SITE_URL}${langPath(lang, "/")}`;
   const image = ogImage[lang];
@@ -95,16 +100,18 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
   params,
-}: LangProps & { children: React.ReactNode }) {
+}: Props & { children: React.ReactNode }) {
+  const lang = toLang((await params).lang);
+
   return (
     // next-themes 가 그리기 전에 class 를 붙이므로 서버가 만든 것과 다를 수 있다
-    <html lang={params.lang} suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <link rel="icon" href="/favicon.ico" />
-        {fonts[params.lang].map((href) => (
+        {fonts[lang].map((href) => (
           <link
             key={href}
             rel="preload"

@@ -3,8 +3,6 @@ import { reportBlocked } from "@/lib/report";
 import { referrerHost, track } from "@/lib/track";
 
 export const dynamic = "force-dynamic";
-// Next 14 는 POST fetch 도 데이터 캐시에 담는다. 기록은 매번 실제로 보내야 한다.
-export const fetchCache = "force-no-store";
 
 const done = () => new Response(null, { status: 204 });
 

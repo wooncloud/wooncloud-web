@@ -6,13 +6,9 @@ import { getSupabaseClient } from "@/lib/supabase/client";
  * 오류와 보안 신호를 Supabase 의 site_errors 에 남긴다. 읽는 곳은 어드민이고, 이슈에는 횟수만 나간다.
  * 값의 규칙은 supabase/migrations 의 site_errors 와 맞춰 둔다.
  *
- * Next 14 는 POST fetch 도 데이터 캐시에 담는다. 부르는 라우트에
- * `export const fetchCache = "force-no-store"` 가 없으면 같은 오류의 횟수가 늘지 않는다.
- *
- * Next 14 에는 서버 오류를 한곳에서 받는 onRequestError 가 없다(15 부터 있다). 그래서
- *  - 라우트에서 잡은 오류는 reportError 로,
- *  - 라우트에서 못 잡은 오류는 withReport 로,
- *  - 페이지를 그리다 난 오류는 error.tsx 가 digest 를 /api/error 로 보내서 남긴다.
+ *  - 서버가 잡은 오류는 잡은 곳에서 reportError 로,
+ *  - 서버가 못 잡은 오류는 src/instrumentation.ts 가,
+ *  - 브라우저에서 난 오류는 ErrorBeacon 과 오류 화면이 /api/error 로 보내서 남긴다.
  */
 
 /** 운영 사이트에서만 남긴다. 다른 곳에서 시험하려면 방문 기록과 같이 TRACK_EVENTS=1 */
@@ -55,15 +51,8 @@ async function record(entry: {
 }
 
 /** notFound(), redirect(), 동적 렌더링 전환은 Next 가 오류처럼 던지지만 고장이 아니다 */
-function isNextSignal(error: unknown): boolean {
-  const digest = (error as { digest?: unknown } | null)?.digest;
-  return (
-    typeof digest === "string" &&
-    /^(NEXT_|DYNAMIC_SERVER_USAGE|BAILOUT_TO_CLIENT_SIDE_RENDERING)/.test(
-      digest,
-    )
-  );
-}
+const NEXT_SIGNAL =
+  /^(NEXT_|DYNAMIC_SERVER_USAGE|BAILOUT_TO_CLIENT_SIDE_RENDERING)/;
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
@@ -75,48 +64,20 @@ export async function reportError(
     source = "server",
   }: { path?: string; kind?: Kind; source?: Source } = {},
 ): Promise<void> {
-  if (isNextSignal(error)) return;
   // Supabase 는 Error 가 아닌 { code, message } 를 돌려주기도 한다
-  const { name, message } = (
+  const { name, message, digest } = (
     error && typeof error === "object" ? error : { message: String(error) }
-  ) as { name?: unknown; message?: unknown };
+  ) as { name?: unknown; message?: unknown; digest?: unknown };
+  if (NEXT_SIGNAL.test(text(digest))) return;
+  // 오류 화면에 나오는 번호다. 지문은 message 의 숫자를 빼고 만들므로 붙여도 같은 오류로 모인다
+  const code = /^\d{1,20}/.exec(text(digest))?.[0];
   await record({
     kind,
     source,
     name: scrub(text(name), 120) || "Error",
-    message: scrub(text(message)),
+    message: scrub(text(message), 960) + (code ? ` (digest ${code})` : ""),
     path,
   });
-}
-
-/**
- * 서버가 페이지를 그리다 난 오류. 브라우저에는 메시지 없이 digest 만 온다.
- * digest 는 로그에서 찾을 번호라 지우지 않는다. 숫자인지는 부르는 쪽이 확인한다.
- * 지문은 message 의 숫자를 빼고 만들므로, 서로 다른 오류가 합쳐지지 않게 name 에도 넣는다.
- * 브라우저가 보낸 값은 지어낼 수 있어 source 는 browser 다.
- */
-export const reportRenderError = (digest: string, path: string) =>
-  record({
-    kind: "error",
-    source: "browser",
-    name: `ServerRenderError ${digest}`,
-    message: `Vercel 로그에서 digest ${digest} 를 찾으면 메시지가 있다`,
-    path,
-  });
-
-/** 라우트에서 못 잡은 오류를 남기고 그대로 다시 던진다. 답은 전과 같이 500 이다 */
-export function withReport<Args extends unknown[]>(
-  path: string,
-  handler: (...args: Args) => Response | Promise<Response>,
-): (...args: Args) => Promise<Response> {
-  return async (...args) => {
-    try {
-      return await handler(...args);
-    } catch (error) {
-      await reportError(error, { path });
-      throw error;
-    }
-  };
 }
 
 const BURST = 20;

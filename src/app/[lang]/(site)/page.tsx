@@ -7,10 +7,13 @@ import { appPath, apps } from "@/lib/data/apps";
 import { langPath, type LangProps } from "@/lib/i18n";
 import { languageAlternates, SITE_URL } from "@/lib/metadata";
 
-export function generateMetadata({ params }: LangProps): Metadata {
+export async function generateMetadata({
+  params,
+}: LangProps): Promise<Metadata> {
+  const { lang } = await params;
   return {
     alternates: {
-      canonical: langPath(params.lang, "/"),
+      canonical: langPath(lang, "/"),
       languages: languageAlternates("/"),
     },
   };
@@ -35,7 +38,8 @@ const text = {
   },
 };
 
-export default function HomePage({ params: { lang } }: LangProps) {
+export default async function HomePage({ params }: LangProps) {
+  const { lang } = await params;
   const t = text[lang];
   const [main] = apps;
 

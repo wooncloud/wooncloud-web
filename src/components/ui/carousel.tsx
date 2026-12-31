@@ -109,6 +109,7 @@ const Carousel = React.forwardRef<
         return;
       }
 
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- embla 가 준비된 뒤의 처음 상태를 한 번 옮긴다
       onSelect(api);
       api.on("reInit", onSelect);
       api.on("select", onSelect);
