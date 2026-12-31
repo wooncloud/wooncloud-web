@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "wooncloud-admin",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-31",
+  // Access 가 걸린 주소 하나로만 연다
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "admin.wooncloud.com", "custom_domain": true }],
+  "build": { "command": "node build.mjs", "watch_dir": "web" },
+  "assets": {
+    "directory": "dist/web",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // 화면 파일도 로그인 확인을 지나야 한다
+    "run_worker_first": true,
+  },
+  // 둘 다 비밀이 아니다. 비어 있거나 틀리면 아무도 들어오지 못한다
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "https://wooncloud.cloudflareaccess.com",
+    "ACCESS_AUD": "eec246ab06a649c84040f37830628dc13826a0110e07c94b54d0b9d699fa1f21",
+  },
+  "secrets": { "required": ["SUPABASE_URL", "SUPABASE_SECRET_KEY"] },
+  // 요청 기록에는 주소가 통째로 남아 문의를 찾은 말이 섞인다. 우리가 직접 적는 것만 남긴다
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": false },
+  },
+}
