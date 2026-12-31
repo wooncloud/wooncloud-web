@@ -56,6 +56,8 @@ as $$
 $$;
 
 -- 고른 기간(cur)과 앞 기간의 기록. slot 은 그래프의 자리이고, 앞 기간은 같은 자리에 겹치도록 옮겨 둔다.
+-- rows 를 적지 않으면 1000 줄로 짐작해 admin_app 의 조인이 사람 수의 제곱으로 느려진다.
+-- 100000 으로 적으면 가벼운 함수까지 JIT 를 거쳐 도리어 느려진다.
 create function public.admin_events(p_from date, p_to date)
 returns table (
   id bigint,
@@ -78,6 +80,7 @@ returns table (
 )
 language sql
 stable
+rows 10000
 security invoker
 set search_path = ''
 as $$
@@ -184,7 +187,7 @@ as $$
     group by cur, slot
   )
   select jsonb_build_object(
-    -- 기록을 시작한 날. 앞 기간이 이보다 앞서면 견줄 수 없다
+    -- 기록을 시작한 날. 앞 기간이 이날이나 그 앞에서 시작하면 견줄 수 없다
     'since', (
       select (min(created_at) at time zone 'Asia/Seoul')::date from public.site_events
     ),

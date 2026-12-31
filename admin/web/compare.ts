@@ -14,17 +14,19 @@ export type Comparison =
 
 export const ENOUGH = 30;
 
+/** 기록을 시작한 날은 하루가 다 차지 않았을 수 있어, 앞 기간이 그다음 날부터일 때만 견준다 */
 export const canCompare = (since: string | null, range: Range) =>
-  since !== null && since <= range.prevFrom;
+  since !== null && since < range.prevFrom;
 
-export function compare(now: number, prev: number, comparable: boolean): Comparison {
+/** now 와 prev 는 기간의 합이다. 하루 평균으로 적을 때는 days 를 준다. 판정은 합으로 하고 돌려주는 수만 나눈다 */
+export function compare(now: number, prev: number, comparable: boolean, days = 1): Comparison {
   if (!comparable) return { kind: "none" };
   const diff = now - prev;
-  if (diff === 0 || Math.abs(diff) <= 2 * Math.sqrt(now + prev)) return { kind: "same", prev, diff };
+  const shown = { prev: prev / days, diff: diff / days };
+  if (diff === 0 || Math.abs(diff) <= 2 * Math.sqrt(now + prev)) return { kind: "same", ...shown };
   return {
     kind: "changed",
-    prev,
-    diff,
+    ...shown,
     percent: prev >= ENOUGH ? Math.round((diff / prev) * 100) : null,
   };
 }

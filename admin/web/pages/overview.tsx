@@ -142,13 +142,11 @@ function Numbers({ url, data, picked }: { url: URL; data: Overview; picked: stri
   const now = data.now ?? none;
   const prev = data.prev ?? none;
   const days = countedDays(data.range, data.since);
-  const value = (totals: OverviewTotals, id: keyof OverviewTotals, count: number) =>
-    id === "devices" ? average(totals.devices / Math.max(count, 1)) : totals[id];
   return (
     <>
       <div class="tiles" role="group" aria-label="그래프에 놓을 수 고르기">
         {metrics.map(({ id, label, note }) => {
-          const current = value(now, id, days);
+          const per = id === "devices" ? Math.max(days, 1) : 1;
           return (
             <button
               key={id}
@@ -158,8 +156,8 @@ function Numbers({ url, data, picked }: { url: URL; data: Overview; picked: stri
               onClick={() => go(withQuery(url, { metric: id === "visitors" ? null : id }), { replace: true })}
             >
               <span class="tile-label">{label}</span>
-              <span class="tile-value">{num(current)}</span>
-              <Delta result={compare(current, value(prev, id, data.range.days), comparable)} name={prevName(data.range)} />
+              <span class="tile-value">{num(average(now[id] / per))}</span>
+              <Delta result={compare(now[id], prev[id], comparable, per)} name={prevName(data.range)} />
               <span class="tile-note">{data.range.days === 1 ? (oneDay[id] ?? note) : note}</span>
             </button>
           );

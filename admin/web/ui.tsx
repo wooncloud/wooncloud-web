@@ -2,7 +2,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useId, useState } from "preact/hooks";
 import { kstToday, presets, DEFAULT_PERIOD, shiftDay, type Range } from "../shared/period.ts";
 import type { Comparison } from "./compare.ts";
-import { clock, num, span } from "./format.ts";
+import { average, clock, num, span } from "./format.ts";
 import { LoggedOut, type Loaded } from "./data.ts";
 import { go, withQuery } from "./router.ts";
 
@@ -126,7 +126,7 @@ export const prevLine = (range: Range) => (range.days === 1 && range.partial ? "
 export function Delta({ result, name, upIsGood = true }: { result: Comparison; name: string; upIsGood?: boolean }) {
   // 견줄 기록이 없다는 말은 화면마다 한 번만 한다
   if (result.kind === "none") return null;
-  const before = <span class="delta-prev">{name} {num(result.prev)}</span>;
+  const before = <span class="delta-prev">{name} {num(average(result.prev))}</span>;
   if (result.kind === "same")
     return (
       <span class="delta">
@@ -139,7 +139,7 @@ export function Delta({ result, name, upIsGood = true }: { result: Comparison; n
       <span class={up === upIsGood ? "delta-good" : "delta-bad"}>
         <span aria-hidden="true">{up ? "▲" : "▼"}</span>
         <span class="sr-only">{up ? "늘어남" : "줄어듦"}</span>{" "}
-        {result.percent === null ? num(Math.abs(result.diff)) : `${num(Math.abs(result.percent))}%`}
+        {result.percent === null ? num(average(Math.abs(result.diff))) : `${num(Math.abs(result.percent))}%`}
       </span>{" "}
       {before}
     </span>
