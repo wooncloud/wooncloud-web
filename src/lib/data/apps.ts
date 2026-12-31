@@ -447,16 +447,58 @@ export const apps: AppInfo[] = [
     icon: "/resources/apps/gitdesk/icon.webp",
     screens: [
       {
-        src: "/resources/apps/gitdesk/overview.webp",
-        width: 1600,
-        height: 919,
+        src: "/resources/apps/gitdesk/log.webp",
+        width: 1280,
+        height: 800,
         alt: {
-          ko: "gitdesk 화면. 왼쪽에 파일 목록, 가운데에 커밋 그래프, 오른쪽에 커밋할 파일과 메시지 칸이 있다.",
-          en: "The gitdesk window. Files on the left, the commit graph in the middle, and the files to commit with a message box on the right.",
+          ko: "gitdesk의 기본 화면. 왼쪽에 저장소의 파일, 가운데에 여러 색의 브랜치 그래프와 커밋 목록이 있다. 고른 커밋의 작성자와 바뀐 파일 다섯 개가 오른쪽에 보인다.",
+          en: "The main gitdesk window. Repository files on the left, a colored branch graph with the commit list in the center, and the author and five changed files of the selected commit on the right.",
         },
         caption: {
-          ko: "파일, 커밋 그래프, 커밋할 변경을 한 화면에서 봅니다.",
-          en: "Files, the commit graph and changes to commit in one window.",
+          ko: "파일, 브랜치 그래프, 커밋 내용을 한 화면에서 봅니다.",
+          en: "Files, branch graph and commit details in one window.",
+        },
+      },
+      {
+        src: "/resources/apps/gitdesk/tags.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "태그 관리 창. 태그가 버전순으로 놓여 있고 줄마다 원격 상태가 ‘같음’, ‘로컬만’, ‘다름’으로 표시된다. 위에는 로컬에만 있는 태그 두 개를 Push 하는 버튼과 새 태그 버튼이 있다.",
+          en: "The tag manager. Tags are sorted by version, each marked in Korean as same, local only or different from the remote. Buttons above push the two local-only tags and create a new one.",
+        },
+        title: { ko: "태그 관리", en: "Tags" },
+        caption: {
+          ko: "내 태그와 원격 태그가 어떻게 다른지 한눈에 봅니다.",
+          en: "See how your tags differ from the remote.",
+        },
+      },
+      {
+        src: "/resources/apps/gitdesk/merge.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "세 칸으로 나뉜 병합 편집기. 왼쪽은 내 변경, 오른쪽은 상대 변경, 가운데는 결과다. 충돌마다 어느 쪽을 넣을지 고르는 버튼이 있고 위에 ‘충돌 4개 남음’이 보인다.",
+          en: "A three-pane merge editor with your changes on the left, theirs on the right and the result in the middle. Each conflict has buttons to choose a side, and the top shows four conflicts left.",
+        },
+        title: { ko: "충돌 풀기", en: "Merge editor" },
+        caption: {
+          ko: "양쪽 변경을 보면서 가운데에서 결과를 만듭니다.",
+          en: "Compare both sides and build the result in the middle.",
+        },
+      },
+      {
+        src: "/resources/apps/gitdesk/pull-request.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "PR의 파일 탭. 왼쪽에 바뀐 파일 여섯 개, 오른쪽에 코드의 지운 줄과 더한 줄이 색으로 나뉘어 보인다. 코드 사이에 두 사람이 주고받은 댓글과 답글 칸이 있고, 위에 리뷰와 Merge 버튼이 있다.",
+          en: "The Files tab of a pull request. Six changed files on the left, and a diff with removed and added lines in color on the right. A two-person comment thread sits between the lines, with Review and Merge buttons at the top.",
+        },
+        title: { ko: "PR 리뷰", en: "Pull requests" },
+        caption: {
+          ko: "바뀐 줄 사이에서 의견을 주고받습니다.",
+          en: "Discuss a change right where it was made.",
         },
       },
     ],
@@ -518,7 +560,63 @@ export const apps: AppInfo[] = [
       en: "Pick a folder and it becomes your notes. Obsidian vaults open as they are.",
     },
     icon: "/resources/apps/mdview/icon.webp",
-    screens: [],
+    screens: [
+      {
+        src: "/resources/apps/mdview/edit.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "mdview의 기본 화면. 왼쪽에 폴더와 노트 목록, 가운데에 속성, 콜아웃, 할 일 목록이 꾸며져 보이는 ‘봄 텃밭 계획’ 노트, 오른쪽에 제목 개요가 있다. 위에는 탭 세 개가 열려 있다.",
+          en: "The main mdview window. Folders and notes on the left, a spring garden plan with properties, a callout and a task list in the center, and the heading outline on the right. Three tabs are open.",
+        },
+        caption: {
+          ko: "폴더 속 노트를 꾸며진 모습 그대로 읽고 고칩니다.",
+          en: "Read and edit the notes in your folder, already formatted.",
+        },
+      },
+      {
+        src: "/resources/apps/mdview/diagram.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "‘작물별 심는 때’ 노트. 작물 네 가지의 심는 때와 거두는 때를 적은 표가 있고, 그 아래에 모종을 옮겨 심을지 정하는 머메이드 순서도가 그려져 있다.",
+          en: "A planting guide note. A table lists when to plant and harvest four crops, and below it a Mermaid flowchart shows how to decide when to move seedlings outside.",
+        },
+        title: { ko: "표와 도표", en: "Tables and diagrams" },
+        caption: {
+          ko: "표와 머메이드 도표를 노트 안에서 바로 봅니다.",
+          en: "See tables and Mermaid diagrams right inside the note.",
+        },
+      },
+      {
+        src: "/resources/apps/mdview/wikilink.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "날짜가 제목인 데일리 노트 끝에 대괄호 두 개를 치자, 커서 아래에 볼트의 노트 이름과 폴더가 목록으로 나온다.",
+          en: "Two square brackets typed at the end of a daily note open a list of notes, each with its folder name, right below the cursor.",
+        },
+        title: { ko: "노트 잇기", en: "Wikilinks" },
+        caption: {
+          ko: "목록에서 노트를 골라 링크를 만듭니다.",
+          en: "Pick a note from the list to link to it.",
+        },
+      },
+      {
+        src: "/resources/apps/mdview/search.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "왼쪽에서 ‘토마토’를 찾은 결과가 노트별로 나오고 찾은 낱말이 노랗게 칠해져 있다. 오른쪽은 둘로 나뉘어 ‘봄 텃밭 계획’과 ‘토마토 절임’ 노트가 함께 보인다.",
+          en: "Search results for the Korean word for tomato are grouped by note on the left with matches highlighted in yellow. The rest of the window is split to show the garden plan and a pickled tomato recipe side by side.",
+        },
+        title: { ko: "검색과 화면 분할", en: "Search and split view" },
+        caption: {
+          ko: "폴더 전체에서 찾고, 두 노트를 나란히 봅니다.",
+          en: "Search every note and read two side by side.",
+        },
+      },
+    ],
     features: [
       {
         title: same("Live Preview"),
@@ -546,13 +644,6 @@ export const apps: AppInfo[] = [
         body: {
           ko: "다른 앱이 같은 노트를 고쳤으면 어느 내용을 남길지 먼저 묻습니다.",
           en: "If another app changed the same note, mdview asks which version to keep.",
-        },
-      },
-      {
-        title: { ko: "Git 동기화", en: "Git sync" },
-        body: {
-          ko: "볼트가 Git 저장소면 바뀐 파일을 커밋하고 올립니다. 처음에는 꺼져 있고 볼트마다 켭니다.",
-          en: "If your vault is a Git repository, changed files are committed and pushed. It’s off until you turn it on for each vault.",
         },
       },
     ],
