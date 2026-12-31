@@ -26,7 +26,7 @@
 
 ## 앱을 더하거나 내놓기
 
-`src/lib/data/apps.ts`에 앱을 한 덩어리 더하면 앱 페이지, 홈 목록, sitemap, 문의 선택지, `/apps/<slug>/download`, `/apps/<slug>/latest.json`이 함께 생깁니다. `release`를 적고 `status`를 `"released"`로 바꾸면 내려받기가 열립니다.
+`src/lib/data/apps.ts`에 앱을 한 덩어리 더하면 앱 페이지, 홈 목록, sitemap, 문의 선택지, `/apps/<slug>/download`, `/apps/<slug>/latest.json`이 함께 생깁니다. 글은 `{ ko, en }`으로 두 언어를 함께 적고, `paper`에는 다른 앱과 겹치지 않는 색종이 색을 고릅니다. 색은 `src/app/globals.css`의 `[data-paper]`에 있습니다. `release`를 적고 `status`를 `"released"`로 바꾸면 내려받기가 열립니다.
 
 `/apps/<slug>/latest.json`은 이미 설치된 앱이 새 버전을 물어보는 주소라 바꾸지 않습니다.
 
@@ -34,7 +34,11 @@
 
 한국어 주소에는 아무것도 붙이지 않고(`/apps`) 영어 주소에는 `/en`을 붙입니다(`/en/apps`). 페이지는 모두 `src/app/[lang]`에 있고, `next.config.mjs`의 rewrites가 한국어 주소를 안쪽의 `/ko`로 잇습니다. 사이트 안의 링크는 `src/components/LangLink.tsx`를 씁니다.
 
-라이트와 다크는 기기 설정을 따르고, 색은 `src/app/globals.css`의 변수로 정합니다.
+라이트와 다크는 처음에 기기 설정을 따르고, 헤더에서 고르면 그것을 기억합니다. 언어도 헤더에서 바꿉니다. 색은 `src/app/globals.css`의 변수로 정합니다.
+
+## 글꼴
+
+[Wanted Sans](https://github.com/wanteddev/wanted-sans)(SIL Open Font License 1.1)를 세 조각으로 나눠 `src/assets/fonts`에 두었습니다. 라틴, 이 사이트의 글에 나오는 한글, 나머지 한글입니다. 사이트의 글을 많이 바꾸면 `src/assets/fonts/build.py`로 다시 나눕니다. 다시 나누지 않아도 글자는 나머지 조각에서 나옵니다.
 
 ## 방문 기록
 

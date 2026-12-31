@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "@/components/LangLink";
-import { ArrowUpRight } from "lucide-react";
-import AppAction from "@/components/apps/AppAction";
-import AppList from "@/components/apps/AppList";
-import FoldedScreen from "@/components/apps/FoldedScreen";
+import AppStrip from "@/components/apps/AppStrip";
+import AppWindow from "@/components/apps/AppWindow";
 import JsonLd from "@/components/site/JsonLd";
 import { Button } from "@/components/ui/button";
 import { BLOG_POSTS_URL, getRecentPosts } from "@/lib/blog";
@@ -21,95 +18,138 @@ export function generateMetadata({ params }: LangProps): Metadata {
   };
 }
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "운구름",
-  alternateName: "wooncloud",
-  url: SITE_URL,
-  inLanguage: "ko",
-  author: { "@type": "Person", name: "운구름", url: `${SITE_URL}/portfolio` },
+const text = {
+  ko: {
+    person: "운구름",
+    title: "운구름이 만드는 맥 앱",
+    lead: "음악, 만화, 영상, Git, 노트를 다루는 macOS 앱을 만들어 하나씩 내놓습니다.",
+    career: ["경력과 프로젝트는 ", "포트폴리오", "에 있습니다."],
+    apps: "앱",
+    soon: "아직 내려받을 수 있는 앱은 없습니다. 완성되는 앱부터 이곳에 올립니다.",
+    more: (name: string) => `${name} 살펴보기`,
+    blog: "블로그",
+    allPosts: "전체 글 보기",
+    newTab: "새 탭",
+    support: "문의",
+    supportLead:
+      "앱을 쓰다 막힌 곳, 버그, 있었으면 하는 기능을 보내 주세요. 답은 이메일로 드립니다.",
+    supportButton: "문의 보내기",
+  },
+  en: {
+    person: "wooncloud",
+    title: "Mac apps by wooncloud",
+    lead: "Apps for music, comics, video, Git and notes, released one at a time.",
+    career: ["My work history and projects are in the ", "portfolio", "."],
+    apps: "Apps",
+    soon: "Nothing is ready to download yet. Each app will be posted here as it’s finished.",
+    more: (name: string) => `More about ${name}`,
+    blog: "Blog",
+    allPosts: "Read the blog in Korean",
+    newTab: "new tab",
+    support: "Support",
+    supportLead:
+      "Stuck on something, found a bug, or want a feature? Send a message and I’ll reply by email.",
+    supportButton: "Send a message",
+  },
 };
 
-export default async function HomePage() {
-  const [main, ...others] = apps;
-  const posts = await getRecentPosts(4);
+export default async function HomePage({ params: { lang } }: LangProps) {
+  const t = text[lang];
+  const [main] = apps;
+  // 블로그 글은 한국어뿐이라 영어 홈에는 목록을 놓지 않고 그렇다고 알린다
+  const posts = lang === "ko" ? await getRecentPosts(4) : [];
 
   return (
     <>
-      <JsonLd data={structuredData} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: t.person,
+          alternateName: lang === "ko" ? "wooncloud" : "운구름",
+          url: `${SITE_URL}${langPath(lang, "/")}`,
+          inLanguage: lang,
+          author: {
+            "@type": "Person",
+            name: t.person,
+            url: `${SITE_URL}${langPath(lang, "/portfolio")}`,
+          },
+        }}
+      />
 
-      <section className="mx-auto grid max-w-5xl items-end gap-x-12 gap-y-6 px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-16 md:grid-cols-[1fr_auto]">
-        <div className="[word-break:keep-all]">
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl sm:leading-tight">
-            운구름이 만드는 맥 앱
-          </h1>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            음악, 만화, 영상, Git, 노트를 다루는 macOS 앱을 만들어 하나씩
-            내놓습니다.
+      <div className="wrap pt-8 sm:pt-12">
+        <h1 className="text-[clamp(2.5rem,7.2vw,5rem)] font-extrabold leading-[1.12] tracking-[-0.03em]">
+          {t.title}
+        </h1>
+        <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-12 gap-y-2 text-muted-foreground sm:mt-5">
+          <p className="max-w-[40rem] text-lg leading-relaxed sm:text-xl sm:leading-relaxed">
+            {t.lead}
+          </p>
+          <p>
+            {t.career[0]}
+            <Link
+              href="/portfolio"
+              className="rounded-sm font-semibold text-foreground underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+            >
+              {t.career[1]}
+            </Link>
+            {t.career[2]}
           </p>
         </div>
-        <div className="md:text-right">
-          <p className="text-sm text-muted-foreground">
-            경력과 프로젝트를 보러 오셨다면
-          </p>
-          <Button asChild variant="outline" size="lg" className="mt-2">
-            <Link href="/portfolio">포트폴리오 보기</Link>
+      </div>
+
+      <section
+        aria-label={t.apps}
+        className="mx-auto max-w-[76rem] pt-8 sm:px-6 lg:pt-10"
+      >
+        <AppStrip apps={apps} lang={lang} className="strip-open" />
+        {apps.every((app) => app.status === "soon") && (
+          <p className="px-4 pt-5 text-muted-foreground sm:px-0">{t.soon}</p>
+        )}
+      </section>
+
+      <section className="wrap pt-20 sm:pt-28" aria-labelledby="main-app">
+        <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
+          <div className="max-w-[44rem]">
+            <h2
+              id="main-app"
+              className="text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl"
+            >
+              {main.name[lang]}
+            </h2>
+            <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+              {main.summary[lang]}
+            </p>
+          </div>
+          <Button asChild size="lg">
+            <Link href={appPath(main.slug)}>{t.more(main.name[lang])}</Link>
           </Button>
         </div>
+        <div className="mt-10">
+          <AppWindow
+            screen={main.screens[0]}
+            lang={lang}
+            sizes="(min-width: 1216px) 1168px, 100vw"
+          />
+        </div>
       </section>
 
-      <section aria-labelledby="main-app">
-        <FoldedScreen screen={main.screens[0]}>
-          <div className="mb-8 flex flex-col gap-x-10 gap-y-6 sm:mb-10 md:flex-row md:items-end md:justify-between">
-            <div className="[word-break:keep-all]">
-              <Image
-                src={main.icon}
-                alt=""
-                width={80}
-                height={80}
-                priority
-                className="h-16 w-16 rounded-[23%] ring-1 ring-white/20 sm:h-20 sm:w-20"
-              />
-              <h2
-                id="main-app"
-                className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl"
-              >
-                {main.name}
-              </h2>
-              <p className="mt-2 max-w-xl text-lg leading-relaxed text-white/80">
-                {main.tagline}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-4">
-              <AppAction app={main} variant="secondary" />
-              <Button
-                asChild
-                size="lg"
-                variant={main.status === "released" ? "outline" : "secondary"}
-                className={
-                  main.status === "released"
-                    ? "border-white/40 bg-transparent"
-                    : undefined
-                }
-              >
-                <Link href={appPath(main.slug)}>{main.name} 살펴보기</Link>
-              </Button>
-            </div>
-          </div>
-        </FoldedScreen>
-      </section>
-
-      <section className="mx-auto max-w-5xl px-4 pt-14 sm:px-6 sm:pt-20">
-        <h2 className="mb-4 text-2xl font-bold tracking-tight">다른 앱</h2>
-        <AppList apps={others} />
-      </section>
-
-      <div className="mx-auto grid max-w-5xl gap-x-16 gap-y-14 px-4 pt-14 sm:px-6 sm:pt-20 md:grid-cols-[3fr_2fr]">
-        {posts.length > 0 && (
-          <section>
-            <h2 className="text-2xl font-bold tracking-tight">블로그</h2>
-            <ul className="mt-4">
+      <div className="wrap grid gap-x-20 gap-y-16 pt-20 sm:pt-28 md:grid-cols-[3fr_2fr]">
+        <section className="md:order-last">
+          <h2 className="text-2xl font-extrabold tracking-tight">
+            {t.support}
+          </h2>
+          <p className="mt-3 leading-relaxed text-muted-foreground">
+            {t.supportLead}
+          </p>
+          <Button asChild size="lg" variant="outline" className="mt-5">
+            <Link href="/support">{t.supportButton}</Link>
+          </Button>
+        </section>
+        <section>
+          <h2 className="text-2xl font-extrabold tracking-tight">{t.blog}</h2>
+          {posts.length > 0 && (
+            <ul className="mt-2">
               {posts.map((post) => (
                 <li key={post.url}>
                   <a
@@ -118,7 +158,10 @@ export default async function HomePage() {
                     rel="noopener"
                     className="flex items-baseline justify-between gap-6 rounded-md py-2.5 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span className="[word-break:keep-all]">{post.title}</span>
+                    <span>
+                      {post.title}
+                      <span className="sr-only"> ({t.newTab})</span>
+                    </span>
                     <time
                       dateTime={post.date.replaceAll(".", "-")}
                       className="shrink-0 text-sm tabular-nums text-muted-foreground"
@@ -129,26 +172,22 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-            <a
-              href={BLOG_POSTS_URL}
-              target="_blank"
-              rel="noopener"
-              className="mt-2 inline-flex h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-            >
-              전체 글 보기
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </section>
-        )}
-        <section className="[word-break:keep-all]">
-          <h2 className="text-2xl font-bold tracking-tight">문의</h2>
-          <p className="mt-4 leading-relaxed text-muted-foreground">
-            앱을 쓰다 막힌 곳, 버그, 있었으면 하는 기능을 보내 주세요. 답은
-            이메일로 드립니다.
-          </p>
-          <Button asChild size="lg" className="mt-5">
-            <Link href="/support">문의 보내기</Link>
-          </Button>
+          )}
+          {lang === "en" && (
+            <p className="mt-3 leading-relaxed text-muted-foreground">
+              I write about development, in Korean only for now.
+            </p>
+          )}
+          <a
+            href={BLOG_POSTS_URL}
+            target="_blank"
+            rel="noopener"
+            hrefLang="ko"
+            className="mt-1 inline-flex h-11 items-center rounded-md font-semibold underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {t.allPosts}
+            <span className="sr-only"> ({t.newTab})</span>
+          </a>
         </section>
       </div>
     </>
