@@ -23,10 +23,13 @@
 - 소셜 링크 (Blog, GitHub, LinkedIn)
 - 앱 소개, 내려받기, 업데이트 주소 (`/apps/<slug>`)
 - 앱 문의 (`/support`)
+- 개인정보 처리방침 (`/privacy`)
 
 ## 앱을 더하거나 내놓기
 
-`src/lib/data/apps.ts`에 앱을 한 덩어리 더하면 앱 페이지, 홈 목록, sitemap, 문의 선택지, `/apps/<slug>/download`, `/apps/<slug>/latest.json`이 함께 생깁니다. 글은 `{ ko, en }`으로 두 언어를 함께 적습니다. 아이콘은 여백 없이 꽉 찬 정사각형 webp(한 변 400px 이상)로 두고, 모서리는 한 변의 22.6%로 둥글립니다. `release`를 적고 `status`를 `"released"`로 바꾸면 내려받기가 열립니다.
+`src/lib/data/apps.ts`에 앱을 한 덩어리 더하면 앱 페이지, 홈 목록, sitemap, 문의 선택지, `/apps/<slug>/download`, `/apps/<slug>/latest.json`이 함께 생깁니다. 글은 `{ ko, en }`으로 두 언어를 함께 적습니다. 아이콘은 여백 없이 꽉 찬 정사각형 webp(한 변 400px 이상)로 두고, 모서리는 한 변의 22.6%로 둥글립니다. `release`를 적고 `status`를 `"released"`로 바꾸면 내려받기가 열립니다. 직접 나눠 주는 앱은 `release`에 GitHub 저장소와 파일 이름을, 앱스토어에 낸 앱은 앱스토어 주소를 적습니다.
+
+첫 앱의 내려받기를 열기 전에 Google AdSense 자동 광고에서 `/apps/`, `/en/apps/`, `/support`, `/en/support`를 뺍니다. 내려받기 단추처럼 꾸민 광고가 진짜 단추 곁에 뜰 수 있기 때문입니다.
 
 앱 목록은 홈에 있습니다. `/apps`와 `/en/apps`는 홈으로 넘깁니다.
 
@@ -44,7 +47,7 @@
 
 ## 방문 기록
 
-`src/lib/track.ts`가 방문, 내려받기, 업데이트 확인을 Supabase의 `site_events`에 남깁니다. 쿠키를 쓰지 않고 IP 주소를 저장하지 않습니다. 운영 사이트에서만 남기며, 다른 곳에서 시험하려면 `TRACK_EVENTS=1`로 켭니다.
+`src/lib/track.ts`가 방문, 내려받기, 업데이트 확인을 Supabase의 `site_events`에 남깁니다. 쿠키를 쓰지 않고 IP 주소를 저장하지 않으며 400일이 지나면 지웁니다. 운영 사이트에서만 남기며, 다른 곳에서 시험하려면 `TRACK_EVENTS=1`로 켭니다.
 
 ## 환경 변수
 
@@ -54,3 +57,5 @@
 | `DISCORD_WEBHOOK_URL`                                       | 새 문의 알림. 서버에서만 읽고, 없으면 알리지 않음 |
 
 문의는 Supabase의 `app_inquiries` 테이블에 저장합니다. 테이블은 `supabase/migrations`에 있습니다.
+
+문의는 한 사람이 10분에 5건, 모두 합쳐 60건까지 받습니다. 문의, 방문, 오류 기록은 테이블마다 크기 상한이 있어, 누가 마구 보내도 DB가 차지 않습니다. 상한은 `supabase/migrations/20270101000000_fill_limits.sql`에 있습니다.

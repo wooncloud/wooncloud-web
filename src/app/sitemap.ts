@@ -22,6 +22,7 @@ const pages: Page[] = [
   ),
   { path: "/portfolio", changeFrequency: "weekly", priority: 0.9 },
   { path: "/support", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/privacy", changeFrequency: "monthly", priority: 0.3 },
   ...experiences.map(
     ({ path }): Page => ({ path, changeFrequency: "monthly", priority: 0.7 }),
   ),

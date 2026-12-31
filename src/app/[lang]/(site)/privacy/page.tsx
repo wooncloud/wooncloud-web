@@ -1,0 +1,173 @@
+import Link from "@/components/LangLink";
+import type { Lang, LangProps } from "@/lib/i18n";
+import { generatePageMetadata } from "@/lib/metadata";
+
+interface Section {
+  title: string;
+  body: string[];
+  link?: { href: string; label: string };
+}
+
+/**
+ * 앱스토어에도 이 주소를 적는다. 사이트나 앱이 다루는 정보가 바뀌면 여기부터 고친다.
+ * 근거: 문의는 api/support, 방문 기록은 lib/track.ts 와 supabase/migrations 의 site_events,
+ * 오류는 lib/report.ts 와 lib/scrub.ts, Google 은 [lang]/layout.tsx
+ */
+const text: Record<
+  Lang,
+  {
+    title: string;
+    description: string;
+    since: string;
+    sections: Section[];
+    ask: string;
+    support: string;
+  }
+> = {
+  ko: {
+    title: "개인정보 처리방침",
+    description: "운구름의 앱과 이 사이트가 다루는 정보입니다.",
+    since: "2027년 1월 1일부터",
+    sections: [
+      {
+        title: "앱",
+        body: [
+          "앱으로 만들고 여는 파일은 내 컴퓨터에 그대로 있습니다. 운구름에게 보내지 않습니다.",
+          "스스로 업데이트하는 앱은 새 버전이 있는지 물을 때 지금 쓰는 버전을 보냅니다.",
+          "AI 기능을 쓰면 직접 연결한 AI 서비스로 필요한 내용이 전해집니다. 그 정보는 그 서비스의 방침을 따릅니다.",
+        ],
+      },
+      {
+        title: "문의",
+        body: [
+          "문의를 보내면 이름, 이메일, 내용, 앱 버전, OS 정보를 저장합니다. 답변과 앱 수정에만 쓰고, 지워 달라고 하면 지웁니다.",
+        ],
+      },
+      {
+        title: "방문 기록",
+        body: [
+          "본 페이지, 들어온 사이트, 나라, 기기와 브라우저의 종류, 내려받은 횟수를 셉니다. 이 기록에는 쿠키를 쓰지 않고 IP 주소도 저장하지 않습니다. 400일이 지나면 지웁니다.",
+          "사이트에서 오류가 나면 이메일이나 번호처럼 보이는 글을 지운 오류 내용을 남깁니다.",
+        ],
+      },
+      {
+        title: "Google",
+        body: [
+          "방문 통계와 광고에 Google Analytics와 Google AdSense를 씁니다. 두 서비스는 쿠키를 씁니다.",
+        ],
+        link: {
+          href: "https://policies.google.com/technologies/partner-sites?hl=ko",
+          label: "Google이 정보를 쓰는 방법과 끄는 방법",
+        },
+      },
+      {
+        title: "맡긴 곳",
+        body: [
+          "사이트는 Vercel이, 문의와 방문 기록은 Supabase의 서울 서버가 맡습니다. 설치 파일은 GitHub에서 내려받습니다.",
+        ],
+      },
+    ],
+    ask: "내 정보를 확인하거나 지우고 싶으면 ",
+    support: "문의해 주세요",
+  },
+  en: {
+    title: "Privacy",
+    description:
+      "What wooncloud’s apps and this site do with your information.",
+    since: "In effect from January 1, 2027",
+    sections: [
+      {
+        title: "Apps",
+        body: [
+          "Files you make or open in the apps stay on your computer. They are not sent to wooncloud.",
+          "Apps that update themselves send their current version number when they check for a new one.",
+          "If you use AI features, the content they need goes to the AI service you connected, under that service’s own policy.",
+        ],
+      },
+      {
+        title: "Support",
+        body: [
+          "When you send a message, your name, email, message, app version and system details are stored. They are used only to reply and to fix the apps, and are deleted if you ask.",
+        ],
+      },
+      {
+        title: "Visits",
+        body: [
+          "The site counts pages viewed, the site you came from, your country, the type of device and browser, and downloads. These records use no cookies and don’t keep your IP address. They are deleted after 400 days.",
+          "If the site hits an error, the error text is saved with anything that looks like an email or number removed.",
+        ],
+      },
+      {
+        title: "Google",
+        body: [
+          "Google Analytics and Google AdSense are used for statistics and ads. Both use cookies.",
+        ],
+        link: {
+          href: "https://policies.google.com/technologies/partner-sites?hl=en",
+          label: "How Google uses this information and how to opt out",
+        },
+      },
+      {
+        title: "Service providers",
+        body: [
+          "Vercel hosts the site. Supabase stores messages and visit records in Seoul, South Korea. Installers are downloaded from GitHub.",
+        ],
+      },
+    ],
+    ask: "To see or delete your information, ",
+    support: "get in touch",
+  },
+};
+
+export async function generateMetadata({ params }: LangProps) {
+  const { lang } = await params;
+  const { title, description } = text[lang];
+  return generatePageMetadata({ lang, title, description, path: "/privacy" });
+}
+
+export default async function PrivacyPage({ params }: LangProps) {
+  const t = text[(await params).lang];
+  const linkClass =
+    "rounded-sm text-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+  return (
+    <article className="wrap max-w-[41rem] pt-10 md:pt-16">
+      <h1 className="text-[1.625rem] font-bold leading-tight tracking-[-0.03em] md:text-[2rem]">
+        {t.title}
+      </h1>
+      <p className="mt-1.5 text-muted-foreground">{t.since}</p>
+
+      <div className="mt-8 space-y-8 leading-relaxed text-muted-foreground md:mt-10">
+        {t.sections.map(({ title, body, link }) => (
+          <section key={title}>
+            <h2 className="font-semibold text-foreground">{title}</h2>
+            {body.map((line) => (
+              <p key={line} className="mt-1.5">
+                {line}
+              </p>
+            ))}
+            {link && (
+              <p className="mt-1.5">
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener"
+                  className={linkClass}
+                >
+                  {link.label}
+                </a>
+              </p>
+            )}
+          </section>
+        ))}
+        <p className="border-t pt-8">
+          {t.ask}
+          <Link href="/support" className={linkClass}>
+            {t.support}
+          </Link>
+          .
+        </p>
+      </div>
+    </article>
+  );
+}

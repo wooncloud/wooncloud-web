@@ -1,9 +1,9 @@
-import { appPath, getApp, releaseFileUrl } from "@/lib/data/apps";
+import { appPath, downloadUrl, getApp } from "@/lib/data/apps";
 import { referrerHost, track } from "@/lib/track";
 
 export const dynamic = "force-dynamic";
 
-/** 최신 설치 파일로 보낸다. 아직 내놓지 않은 앱이면 앱 페이지로 보낸다 */
+/** 최신 설치 파일이나 앱스토어로 보낸다. 아직 내놓지 않은 앱이면 앱 페이지로 보낸다 */
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ slug: string }> },
@@ -11,7 +11,7 @@ export async function GET(
   const app = getApp((await params).slug);
   if (!app) return new Response(null, { status: 404 });
 
-  const url = releaseFileUrl(app);
+  const url = downloadUrl(app);
   if (url)
     await track(request.headers, {
       kind: "download",
