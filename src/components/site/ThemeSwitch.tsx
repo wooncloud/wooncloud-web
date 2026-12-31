@@ -1,0 +1,37 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useLang } from "@/lib/useLang";
+
+const text = {
+  ko: { label: "테마", system: "기기 설정", light: "라이트", dark: "다크" },
+  en: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
+};
+
+/** 아이콘 위에 기본 선택 상자를 투명하게 덮는다. 고르는 목록은 기기의 것을 그대로 쓴다 */
+export default function ThemeSwitch() {
+  const t = text[useLang()];
+  const { theme, setTheme } = useTheme();
+  // 고른 값은 브라우저만 알기 때문에 서버가 그린 것과 맞춘 뒤에 바꾼다
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+
+  return (
+    <label className="relative flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground has-[:focus-visible]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+      <span className="sr-only">{t.label}</span>
+      <Sun className="h-5 w-5 dark:hidden" aria-hidden="true" />
+      <Moon className="hidden h-5 w-5 dark:block" aria-hidden="true" />
+      <select
+        value={ready ? theme : "system"}
+        onChange={(event) => setTheme(event.target.value)}
+        className="absolute inset-0 cursor-pointer appearance-none bg-popover text-base text-popover-foreground opacity-0"
+      >
+        <option value="system">{t.system}</option>
+        <option value="light">{t.light}</option>
+        <option value="dark">{t.dark}</option>
+      </select>
+    </label>
+  );
+}

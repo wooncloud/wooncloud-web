@@ -1,100 +1,335 @@
+@import "../assets/fonts/wanted-sans.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * 라이트는 구름 낀 낮의 책상, 다크는 Sorifold 아이콘의 검은 색종이다.
+ * 바탕은 조용히 두고 색은 앱마다 한 장씩 갖는 색종이(--paper)에만 쓴다.
+ */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 210 20% 96.1%;
+    --foreground: 231.4 11.5% 12%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 214.3 16.3% 91.6%;
+    --muted-foreground: 228.8 8.2% 38%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 231.4 11.5% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 231.4 11.5% 12%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
+    --border: 216 13.5% 85.5%;
+    --input: 222.4 7.1% 53.1%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 231.4 11.5% 12%;
+    --primary-foreground: 210 20% 96.1%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 214.3 16.3% 91.6%;
+    --secondary-foreground: 231.4 11.5% 12%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 214.3 16.3% 91.6%;
+    --accent-foreground: 231.4 11.5% 12%;
 
-    --destructive: 0 72.2% 50.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 9.5 74.5% 40%;
+    --destructive-foreground: 210 20% 96.1%;
 
-    --ring: 222.2 84% 4.9%;
+    --ring: 231.4 11.5% 12%;
 
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --background: 231.4 11.5% 12%;
+    --foreground: 220 18.7% 93.7%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 234 10.4% 18.8%;
+    --muted-foreground: 228.8 9.9% 68.2%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 233.3 11.1% 15.9%;
+    --popover-foreground: 220 18.7% 93.7%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 233.3 11.1% 15.9%;
+    --card-foreground: 220 18.7% 93.7%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
+    --border: 231.4 10.9% 25.1%;
+    --input: 230.5 7.9% 47.3%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 220 18.7% 93.7%;
+    --primary-foreground: 231.4 11.5% 12%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 234 10.4% 18.8%;
+    --secondary-foreground: 220 18.7% 93.7%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 234 10.4% 18.8%;
+    --accent-foreground: 220 18.7% 93.7%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 9.2 100% 77.1%;
+    --destructive-foreground: 231.4 11.5% 12%;
 
-    --ring: 212.7 26.8% 83.9%;
+    --ring: 220 18.7% 93.7%;
   }
-}
 
-@layer base {
+  /* 색종이. day 는 앞면, shade 는 접혀서 그늘진 면, night 는 검은 색종이 위에 찍는 색 */
+  [data-paper="coral"] {
+    --day: #fa7957;
+    --day-shade: #eb6d4b;
+    --night: #ff8968;
+  }
+  [data-paper="sky"] {
+    --day: #77c9f3;
+    --day-shade: #69bbe4;
+    --night: #7bc9f1;
+  }
+  [data-paper="lemon"] {
+    --day: #f9d047;
+    --day-shade: #e9c132;
+    --night: #f7d153;
+  }
+  [data-paper="violet"] {
+    --day: #a69df0;
+    --day-shade: #9990e3;
+    --night: #ada5f6;
+  }
+  [data-paper="mist"] {
+    --day: #bccdde;
+    --day-shade: #aebecf;
+    --night: #bdccdd;
+  }
+  [data-paper="mint"] {
+    --day: #82d9b4;
+    --day-shade: #74caa6;
+    --night: #86d8b5;
+  }
+  [data-paper="rose"] {
+    --day: #f69cb1;
+    --day-shade: #e88fa3;
+    --night: #f49eb1;
+  }
+
+  [data-paper] {
+    --paper: var(--day);
+    --paper-shade: var(--day-shade);
+    --paper-ink: #1b1c22;
+    --paper-mark: #1b1c22;
+  }
+  .dark [data-paper] {
+    --paper: #32333e;
+    --paper-shade: #26272f;
+    --paper-ink: #d9dbe4;
+    --paper-mark: var(--night);
+  }
+
   * {
     @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
   }
   body {
     @apply bg-background text-foreground;
     margin: 0;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  dd {
+    text-wrap: pretty;
   }
 }
 
-/* 접힌 앱 화면이 스크롤을 따라 펼쳐진다. 화면 안에 다 들어오면 완전히 펴진다.
-   지원하지 않는 브라우저와 움직임을 줄인 환경에서는 처음부터 펴져 있다. */
-@keyframes unfold {
-  from {
-    transform: rotateX(-90deg);
-    filter: brightness(0.3);
-    animation-timing-function: ease-out;
-  }
+@property --rise {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --open {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .unfold {
-      transform-origin: top;
-      animation: unfold linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[76rem] px-4 sm:px-6;
+  }
+
+  /*
+   * 병풍처럼 접은 색종이. 앱마다 한 면씩이고, 넓은 화면에서는 세로로, 좁은 화면에서는 가로로 접힌다.
+   * 면이 넓어지면 기울기가 줄어 접힌 자리가 언제나 맞닿는다.
+   */
+  .strip {
+    --rise: 26px;
+    @apply flex flex-col;
+  }
+  .strip > li {
+    min-width: 0;
+  }
+  .strip-face {
+    color: var(--paper-ink);
+    background-color: var(--paper);
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+  .strip > li:nth-child(even) .strip-face {
+    background-color: var(--paper-shade);
+  }
+
+  @media (max-width: 1023.98px) {
+    .fold-down + .fold-down {
+      margin-top: -1px;
     }
+    .fold-down:nth-child(odd) .strip-face {
+      clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 12px 100%);
+    }
+    .fold-down:nth-child(even) .strip-face {
+      clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .strip {
+      @apply flex-row;
+      padding-block: 13px;
+      transform: scaleX(var(--open));
+      transform-origin: left;
+    }
+    .strip > li {
+      flex: 1 1 0;
+      container-type: inline-size;
+      transition: flex-grow 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .strip-face {
+      /* 옆 면과의 사이에 배경이 실처럼 비치지 않게 1px 겹친다 */
+      margin-right: -1px;
+      transform: skewY(atan2(var(--rise), 100cqw));
+    }
+    .strip > li:nth-child(even) .strip-face {
+      transform: skewY(atan2(calc(var(--rise) * -1), 100cqw));
+    }
+    .strip > li:has(:focus-visible) {
+      flex-grow: 1.35;
+    }
+  }
+
+  /* 404 에 놓는 거의 접힌 색종이. 좁은 화면에서도 옆으로 늘어놓는다 */
+  .strip-folded {
+    --rise: 20px;
+    @apply max-w-[30rem] flex-row;
+    padding-block: 10px;
+  }
+  .strip-folded > li {
+    flex: 1 1 0;
+    container-type: inline-size;
+  }
+  .strip-folded > li .strip-face {
+    margin-right: -1px;
+    transform: skewY(atan2(var(--rise), 100cqw));
+  }
+  .strip-folded > li:nth-child(even) .strip-face {
+    transform: skewY(atan2(calc(var(--rise) * -1), 100cqw));
+  }
+
+  /* 검은 색종이는 가리키면 제 색이 켜진다 */
+  .dark .strip > li:has(:focus-visible) {
+    --paper: var(--day);
+    --paper-shade: var(--day-shade);
+    --paper-ink: #1b1c22;
+    --paper-mark: #1b1c22;
+  }
+  @media (hover: hover) {
+    .dark .strip > li:hover {
+      --paper: var(--day);
+      --paper-shade: var(--day-shade);
+      --paper-ink: #1b1c22;
+      --paper-mark: #1b1c22;
+    }
+    @media (min-width: 1024px) {
+      .strip > li:hover {
+        flex-grow: 1.35;
+      }
+    }
+  }
+
+  /* 앱 페이지의 색종이. 가운데를 접어 위아래가 뒤로 물러난다 */
+  .sheet {
+    --inset: clamp(8px, 2.4vw, 32px);
+    color: var(--paper-ink);
+  }
+  .sheet-upper {
+    background-color: var(--paper);
+    clip-path: polygon(
+      var(--inset) 0,
+      calc(100% - var(--inset)) 0,
+      100% 100%,
+      0 100%
+    );
+  }
+  .sheet-lower {
+    margin-top: -1px;
+    background-color: var(--paper-shade);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      calc(100% - var(--inset)) 100%,
+      var(--inset) 100%
+    );
+  }
+
+  /* /apps 의 등뼈. 한 장으로 이어진 색종이가 앱마다 한 번씩 접힌다 */
+  .spine-face {
+    --inset: clamp(8px, 1.6vw, 20px);
+    background-color: var(--paper);
+  }
+  .spine + .spine {
+    margin-top: -1px;
+  }
+  .spine:nth-child(odd) .spine-face {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      calc(100% - var(--inset)) 100%,
+      var(--inset) 100%
+    );
+  }
+  .spine:nth-child(even) .spine-face {
+    background-color: var(--paper-shade);
+    clip-path: polygon(
+      var(--inset) 0,
+      calc(100% - var(--inset)) 0,
+      100% 100%,
+      0 100%
+    );
+  }
+}
+
+/*
+ * 홈을 열 때 접힌 색종이가 한 번 펼쳐진다. 너비 조건을 걸면 창 크기를 바꿀 때 다시 재생되므로,
+ * 값만 움직이고 그 값을 쓸지는 넓은 화면의 .strip 이 정한다.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .strip-open {
+    animation: strip-open 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes strip-open {
+  from {
+    --rise: 84px;
+    --open: 0.72;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip > li,
+  .strip-face {
+    transition: none;
   }
 }

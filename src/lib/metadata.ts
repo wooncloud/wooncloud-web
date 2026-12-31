@@ -9,6 +9,14 @@ export const siteName: Record<Lang, string> = {
   en: "wooncloud",
 };
 
+/** globals.css 의 --background 와 같은 색. 브라우저 창틀에 쓴다 */
+export const themeColor = { light: "#f3f5f7", dark: "#1b1c22" };
+
+export const ogImage: Record<Lang, string> = {
+  ko: `${SITE_URL}/og-image.png`,
+  en: `${SITE_URL}/og-image-en.png`,
+};
+
 /** 같은 내용의 다른 언어 페이지. path 는 언어를 붙이지 않은 주소다 */
 export const languageAlternates = (path: string) => ({
   ko: langPath("ko", path),
@@ -48,7 +56,7 @@ export function generatePageMetadata({
       locale: lang === "ko" ? "ko_KR" : "en_US",
       images: [
         {
-          url: `${SITE_URL}/og-image.png`,
+          url: ogImage[lang],
           width: 1200,
           height: 630,
           alt: title,
@@ -59,7 +67,7 @@ export function generatePageMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: [`${SITE_URL}/og-image.png`],
+      images: [ogImage[lang]],
     },
   };
 }

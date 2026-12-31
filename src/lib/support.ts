@@ -1,22 +1,33 @@
 import { apps } from "@/lib/data/apps";
+import type { Lang, Localized } from "@/lib/i18n";
 
 /** 문의 폼과 /api/support 가 함께 쓰는 값과 규칙. DB 제약(supabase/migrations)과 맞춰 둔다 */
 
 /** 앱과 무관한 문의. 앱 slug 로 쓰지 않는다 */
 export const GENERAL = "general";
 
-export const inquiryKinds = [
-  { id: "question", label: "문의" },
-  { id: "bug", label: "버그" },
-  { id: "idea", label: "제안" },
-] as const;
+export type InquiryKind = "question" | "bug" | "idea";
 
-export type InquiryKind = (typeof inquiryKinds)[number]["id"];
+const kindNames: Record<InquiryKind, Localized> = {
+  question: { ko: "문의", en: "Question" },
+  bug: { ko: "버그", en: "Bug" },
+  idea: { ko: "제안", en: "Idea" },
+};
 
-export const inquiryApps = [
-  ...apps.map((app) => ({ id: app.slug, label: app.name })),
-  { id: GENERAL, label: "앱과 무관한 문의" },
-];
+const appNames: Record<string, Localized> = {
+  ...Object.fromEntries(apps.map((app) => [app.slug, app.name])),
+  [GENERAL]: { ko: "앱과 무관한 문의", en: "Not about an app" },
+};
+
+const choices = <T extends string>(names: Record<T, Localized>, lang: Lang) =>
+  (Object.keys(names) as T[]).map((id) => ({ id, label: names[id][lang] }));
+
+export const getInquiryKinds = (lang: Lang) => choices(kindNames, lang);
+export const getInquiryApps = (lang: Lang) => choices(appNames, lang);
+
+/** 값을 확인할 때와 운영자에게 알릴 때 쓰는 목록 */
+export const inquiryKinds = getInquiryKinds("ko");
+export const inquiryApps = getInquiryApps("ko");
 
 export const limits = {
   version: 32,
@@ -51,6 +62,37 @@ export type InquiryField =
 const VERSION = /^[0-9A-Za-z.+-]+$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const count = (value: number, lang: Lang) =>
+  value.toLocaleString(lang === "ko" ? "ko-KR" : "en-US");
+
+/** 보낸 사람에게 보여 주는 오류 */
+const errors = {
+  ko: {
+    app: "어떤 앱에 대한 문의인지 골라 주세요.",
+    kind: "문의 종류를 골라 주세요.",
+    version: "버전은 0.1.0처럼 적어 주세요.",
+    osLong: `OS 정보는 ${count(limits.os, "ko")}자까지 보낼 수 있습니다.`,
+    name: "이름을 적어 주세요.",
+    nameLong: `이름은 ${count(limits.name, "ko")}자까지 적을 수 있습니다.`,
+    email: "답을 받을 이메일을 적어 주세요.",
+    emailWrong: "이메일 주소가 맞는지 확인해 주세요.",
+    message: "내용을 적어 주세요.",
+    messageLong: `내용은 ${count(limits.message, "ko")}자까지 적을 수 있습니다.`,
+  },
+  en: {
+    app: "Choose the app your message is about.",
+    kind: "Choose what kind of message this is.",
+    version: "Write the version like this: 0.1.0",
+    osLong: `System details can be up to ${count(limits.os, "en")} characters.`,
+    name: "Enter your name.",
+    nameLong: `Names can be up to ${count(limits.name, "en")} characters.`,
+    email: "Enter an email address for the reply.",
+    emailWrong: "Check that the email address is correct.",
+    message: "Write your message.",
+    messageLong: `Messages can be up to ${count(limits.message, "en")} characters.`,
+  },
+} satisfies Localized<Record<string, string>>;
+
 /** DB 의 char_length 와 같게 글자를 센다. 이모지도 한 글자다 */
 const length = (text: string) => Array.from(text).length;
 
@@ -59,12 +101,14 @@ const text = (value: unknown) =>
 
 export function checkInquiry(
   input: Record<string, unknown>,
+  lang: Lang,
 ):
   | { ok: true; value: Inquiry }
   | { ok: false; field: InquiryField; error: string } {
   const fail = (field: InquiryField, error: string) =>
     ({ ok: false, field, error }) as const;
 
+  const t = errors[lang];
   const app = text(input.app);
   const kind = inquiryKinds.find(({ id }) => id === input.kind)?.id;
   const version = text(input.version);
@@ -73,25 +117,18 @@ export function checkInquiry(
   const email = text(input.email);
   const message = text(input.message);
 
-  if (!inquiryApps.some(({ id }) => id === app))
-    return fail("app", "어떤 앱에 대한 문의인지 골라 주세요.");
-  if (!kind) return fail("kind", "문의 종류를 골라 주세요.");
+  if (!inquiryApps.some(({ id }) => id === app)) return fail("app", t.app);
+  if (!kind) return fail("kind", t.kind);
   if (version && (length(version) > limits.version || !VERSION.test(version)))
-    return fail("version", "버전은 0.1.0처럼 적어 주세요.");
-  if (length(os) > limits.os)
-    return fail("os", `OS 정보는 ${limits.os}자까지 보낼 수 있습니다.`);
-  if (!name) return fail("name", "이름을 적어 주세요.");
-  if (length(name) > limits.name)
-    return fail("name", `이름은 ${limits.name}자까지 적을 수 있습니다.`);
-  if (!email) return fail("email", "답을 받을 이메일을 적어 주세요.");
+    return fail("version", t.version);
+  if (length(os) > limits.os) return fail("os", t.osLong);
+  if (!name) return fail("name", t.name);
+  if (length(name) > limits.name) return fail("name", t.nameLong);
+  if (!email) return fail("email", t.email);
   if (length(email) > limits.email || !EMAIL.test(email))
-    return fail("email", "이메일 주소가 맞는지 확인해 주세요.");
-  if (!message) return fail("message", "내용을 적어 주세요.");
-  if (length(message) > limits.message)
-    return fail(
-      "message",
-      `내용은 ${limits.message.toLocaleString("ko-KR")}자까지 적을 수 있습니다.`,
-    );
+    return fail("email", t.emailWrong);
+  if (!message) return fail("message", t.message);
+  if (length(message) > limits.message) return fail("message", t.messageLong);
 
   return {
     ok: true,

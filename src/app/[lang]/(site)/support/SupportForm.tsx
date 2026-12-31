@@ -1,16 +1,18 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { getApp } from "@/lib/data/apps";
+import type { Lang } from "@/lib/i18n";
 import {
   checkInquiry,
   GENERAL,
-  inquiryApps,
-  inquiryKinds,
+  getInquiryApps,
+  getInquiryKinds,
   limits,
   TRAP_FIELD,
   type InquiryField,
@@ -22,7 +24,60 @@ interface Problem {
   error: string;
 }
 
-export default function SupportForm({ prefill }: { prefill: Prefill }) {
+const text = {
+  ko: {
+    app: "어떤 앱인가요?",
+    version: "앱 버전 (몰라도 됩니다)",
+    versionExample: "예: 0.1.0",
+    os: (os: string) => `쓰고 계신 ${os} 정보도 함께 보냅니다.`,
+    kind: "종류",
+    name: "이름",
+    email: "답을 받을 이메일",
+    message: "내용",
+    trap: "이 칸은 비워 두세요",
+    send: "문의 보내기",
+    sending: "보내는 중",
+    privacy:
+      "이름, 이메일, 내용과 앱 버전, OS 정보를 저장합니다. 답을 드리고 앱을 고치는 데만 씁니다.",
+    failed: "문의를 보내지 못했습니다. 잠시 뒤에 다시 보내 주세요.",
+    offline: "문의를 보내지 못했습니다. 인터넷 연결을 확인해 주세요.",
+    done: "문의를 받았습니다",
+    reply: ["답은 ", " 주소로 드립니다."],
+    again: "하나 더 보내기",
+  },
+  en: {
+    app: "Which app is it about?",
+    version: "App version (optional)",
+    versionExample: "Example: 0.1.0",
+    os: (os: string) => `Your system details (${os}) will be sent too.`,
+    kind: "What kind of message is it?",
+    name: "Name",
+    email: "Email for the reply",
+    message: "Message",
+    trap: "Leave this field empty",
+    send: "Send message",
+    sending: "Sending",
+    privacy:
+      "Your name, email, message, app version and system details are stored. They’re used only to reply to you and fix the apps.",
+    failed: "Your message couldn’t be sent. Try again in a little while.",
+    offline: "Your message couldn’t be sent. Check your internet connection.",
+    done: "Message received",
+    reply: ["The reply will go to ", "."],
+    again: "Send another message",
+  },
+};
+
+const choiceClass =
+  "flex cursor-pointer items-center rounded-md border border-input bg-card font-semibold transition-colors hover:border-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background";
+
+export default function SupportForm({
+  lang,
+  prefill,
+}: {
+  lang: Lang;
+  prefill: Prefill;
+}) {
+  const t = text[lang];
   const formRef = useRef<HTMLFormElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
   const [app, setApp] = useState(prefill.app);
@@ -39,21 +94,21 @@ export default function SupportForm({ prefill }: { prefill: Prefill }) {
     if (sentTo) doneRef.current?.focus();
   }, [sentTo]);
 
-  const showProblem = (next: Problem) => {
-    setProblem(next);
-    if (next.field)
+  // 오류 글이 칸에 이어진 뒤에 초점을 옮겨야 화면 낭독기가 함께 읽는다
+  useEffect(() => {
+    if (problem?.field)
       formRef.current
-        ?.querySelector<HTMLElement>(`[name="${next.field}"]`)
+        ?.querySelector<HTMLElement>(`[name="${problem.field}"]`)
         ?.focus();
-  };
+  }, [problem]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (sending) return;
 
     const values = Object.fromEntries(new FormData(event.currentTarget));
-    const checked = checkInquiry(values);
-    if (!checked.ok) return showProblem(checked);
+    const checked = checkInquiry(values, lang);
+    if (!checked.ok) return setProblem(checked);
 
     setSending(true);
     setProblem(null);
@@ -61,19 +116,13 @@ export default function SupportForm({ prefill }: { prefill: Prefill }) {
       const response = await fetch("/api/support", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, lang }),
       });
       if (response.ok) return setSentTo(checked.value.email);
       const body = (await response.json().catch(() => null)) as Problem | null;
-      showProblem(
-        body?.error
-          ? body
-          : { error: "문의를 보내지 못했습니다. 잠시 뒤에 다시 보내 주세요." },
-      );
+      setProblem(body?.error ? body : { error: t.failed });
     } catch {
-      showProblem({
-        error: "문의를 보내지 못했습니다. 인터넷 연결을 확인해 주세요.",
-      });
+      setProblem({ error: t.offline });
     } finally {
       setSending(false);
     }
@@ -84,90 +133,113 @@ export default function SupportForm({ prefill }: { prefill: Prefill }) {
       <div
         ref={doneRef}
         tabIndex={-1}
-        className="mt-10 rounded-xl bg-muted p-6 focus:outline-none"
+        className="self-start rounded-md border bg-card p-6 focus:outline-none sm:p-8"
       >
-        <h2 className="text-xl font-bold">문의를 받았습니다</h2>
+        <h2 className="text-2xl font-extrabold tracking-tight">{t.done}</h2>
         <p className="mt-2 leading-relaxed text-muted-foreground">
-          답은 <span className="break-all text-foreground">{sentTo}</span>{" "}
-          주소로 드립니다.
+          {t.reply[0]}
+          <span className="break-all font-semibold text-foreground">
+            {sentTo}
+          </span>
+          {t.reply[1]}
         </p>
         <Button
           variant="outline"
-          className="mt-5"
+          size="lg"
+          className="mt-6"
           onClick={() => setSentTo(null)}
         >
-          하나 더 보내기
+          {t.again}
         </Button>
       </div>
     );
 
+  const errorId = (field: InquiryField) => `support-${field}-error`;
   const invalid = (field: InquiryField) =>
     problem?.field === field
-      ? { "aria-invalid": true, "aria-describedby": "support-problem" }
+      ? { "aria-invalid": true, "aria-describedby": errorId(field) }
       : {};
+  /** 고칠 칸 바로 아래에 오류를 놓는다 */
+  const fieldError = (field: InquiryField) =>
+    problem?.field === field && (
+      <p id={errorId(field)} className="font-medium text-destructive">
+        {problem.error}
+      </p>
+    );
 
   return (
     <form
       ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      className="mt-10 space-y-6"
+      className="relative space-y-7 lg:pt-6"
     >
-      <div className="space-y-2">
-        <Label htmlFor="support-app">어떤 앱인가요?</Label>
-        <div className="relative">
-          <select
-            id="support-app"
-            name="app"
-            value={app}
-            onChange={(event) => setApp(event.target.value)}
-            className="block h-11 w-full appearance-none rounded-md border border-input bg-background pl-3 pr-10 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            {...invalid("app")}
-          >
-            <option value="" disabled>
-              골라 주세요
-            </option>
-            {inquiryApps.map(({ id, label }) => (
-              <option key={id} value={id}>
+      <fieldset className="space-y-2">
+        <legend className="mb-2 font-semibold leading-snug">{t.app}</legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {getInquiryApps(lang).map(({ id, label }) => {
+            const info = getApp(id);
+            return (
+              <label
+                key={id}
+                data-paper={info?.paper}
+                className={`${choiceClass} min-h-16 gap-2.5 px-3 py-2 leading-tight ${
+                  info
+                    ? "has-[:checked]:border-paper-day has-[:checked]:bg-paper-day has-[:checked]:text-[#1b1c22]"
+                    : "has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="app"
+                  value={id}
+                  checked={app === id}
+                  onChange={() => setApp(id)}
+                  className="sr-only"
+                  {...invalid("app")}
+                />
+                {info && (
+                  <Image
+                    src={info.icon}
+                    alt=""
+                    width={40}
+                    height={40}
+                    className="h-10 w-10 shrink-0"
+                  />
+                )}
                 {label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            className="pointer-events-none absolute right-3 top-3.5 h-4 w-4 text-muted-foreground"
-            aria-hidden="true"
-          />
+              </label>
+            );
+          })}
         </div>
-      </div>
+        {fieldError("app")}
+      </fieldset>
 
       {aboutApp && (
         <div className="space-y-2">
-          <Label htmlFor="support-version">앱 버전 (몰라도 됩니다)</Label>
+          <Label htmlFor="support-version">{t.version}</Label>
           <Input
             key={app}
             id="support-version"
             name="version"
             defaultValue={fromApp ? prefill.version : ""}
             maxLength={limits.version}
-            placeholder="0.1.0"
+            placeholder={t.versionExample}
             autoComplete="off"
-            className="h-11 md:text-base"
             {...invalid("version")}
           />
-          {os && (
-            <p className="text-sm text-muted-foreground">
-              쓰고 계신 {os} 정보도 함께 보냅니다.
-            </p>
-          )}
+          {fieldError("version")}
+          {os && <p className="text-muted-foreground">{t.os(os)}</p>}
         </div>
       )}
-      <fieldset>
-        <legend className="text-sm font-medium leading-none">종류</legend>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          {inquiryKinds.map(({ id, label }, index) => (
+
+      <fieldset className="space-y-2">
+        <legend className="mb-2 font-semibold leading-snug">{t.kind}</legend>
+        <div className="grid grid-cols-3 gap-2">
+          {getInquiryKinds(lang).map(({ id, label }, index) => (
             <label
               key={id}
-              className="flex h-11 cursor-pointer items-center justify-center rounded-md border border-input text-sm font-medium transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2"
+              className={`${choiceClass} h-12 justify-center has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground`}
             >
               <input
                 type="radio"
@@ -175,80 +247,78 @@ export default function SupportForm({ prefill }: { prefill: Prefill }) {
                 value={id}
                 defaultChecked={index === 0}
                 className="sr-only"
+                {...invalid("kind")}
               />
               {label}
             </label>
           ))}
         </div>
+        {fieldError("kind")}
       </fieldset>
 
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-7 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="support-name">이름</Label>
+          <Label htmlFor="support-name">{t.name}</Label>
           <Input
             id="support-name"
             name="name"
             maxLength={limits.name}
             autoComplete="name"
-            className="h-11 md:text-base"
             {...invalid("name")}
           />
+          {fieldError("name")}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="support-email">답을 받을 이메일</Label>
+          <Label htmlFor="support-email">{t.email}</Label>
           <Input
             id="support-email"
             name="email"
             type="email"
             maxLength={limits.email}
             autoComplete="email"
-            className="h-11 md:text-base"
             {...invalid("email")}
           />
+          {fieldError("email")}
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="support-message">내용</Label>
+        <Label htmlFor="support-message">{t.message}</Label>
         <Textarea
           id="support-message"
           name="message"
           rows={8}
           maxLength={limits.message}
-          className="leading-relaxed md:text-base"
+          className="leading-relaxed"
           {...invalid("message")}
         />
+        {fieldError("message")}
       </div>
 
       <div aria-hidden="true" className="absolute -left-[9999px]">
         <label>
-          이 칸은 비워 두세요
+          {t.trap}
           <input name={TRAP_FIELD} tabIndex={-1} autoComplete="off" />
         </label>
       </div>
+      <input type="hidden" name="os" value={os} />
 
-      <div className="space-y-3">
-        <input type="hidden" name="os" value={os} />
-        {problem && (
-          <p
-            id="support-problem"
-            role="alert"
-            className="text-sm font-medium text-destructive"
-          >
+      <div className="space-y-4">
+        {problem && (!problem.field || problem.field === "os") && (
+          <p role="alert" className="font-medium text-destructive">
             {problem.error}
           </p>
         )}
         <Button
           type="submit"
           size="lg"
-          disabled={sending}
-          className="w-full sm:w-auto"
+          aria-disabled={sending}
+          className="w-full aria-disabled:opacity-60 sm:w-auto"
         >
-          {sending ? "보내는 중" : "문의 보내기"}
+          {sending ? t.sending : t.send}
         </Button>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          이름, 이메일, 내용과 앱 버전, OS 정보를 저장합니다. 답을 드리고 앱을
-          고치는 데만 씁니다.
+          {t.privacy}
         </p>
       </div>
     </form>

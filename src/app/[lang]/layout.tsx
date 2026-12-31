@@ -3,24 +3,23 @@ import Script from "next/script";
 import ThemeProvider from "@/components/site/ThemeProvider";
 import VisitBeacon from "@/components/site/VisitBeacon";
 import { apps } from "@/lib/data/apps";
-import { langPath, langs, type LangProps } from "@/lib/i18n";
-import { SITE_URL, siteName } from "@/lib/metadata";
+import { langPath, langs, type Lang, type LangProps } from "@/lib/i18n";
+import { ogImage, SITE_URL, siteName, themeColor } from "@/lib/metadata";
 import "../globals.css";
 
-const appNames = apps.map((app) => app.name).join(", ");
+const appNames = (lang: Lang) => apps.map((app) => app.name[lang]).join(", ");
 
 const text = {
   ko: {
     title: "운구름 | wooncloud",
-    description: `운구름이 만드는 macOS 앱 ${appNames}, 그리고 개발자 포트폴리오.`,
+    description: `운구름이 만드는 macOS 앱 ${appNames("ko")}, 그리고 개발자 포트폴리오.`,
     keywords: ["운구름", "wooncloud", "macOS 앱", "맥 앱", "포트폴리오"],
     author: "운구름",
     locale: "ko_KR",
   },
   en: {
     title: "wooncloud",
-    description:
-      "macOS apps for music, comics, video, Git and notes, and a developer portfolio.",
+    description: `macOS apps by wooncloud (${appNames("en")}) and a developer portfolio.`,
     keywords: ["wooncloud", "macOS apps", "Mac apps", "portfolio"],
     author: "wooncloud",
     locale: "en_US",
@@ -37,7 +36,7 @@ export function generateMetadata({ params }: LangProps): Metadata {
   const { lang } = params;
   const { title, description, keywords, author, locale } = text[lang];
   const url = `${SITE_URL}${langPath(lang, "/")}`;
-  const image = `${SITE_URL}/og-image.png`;
+  const image = ogImage[lang];
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -77,10 +76,21 @@ export function generateMetadata({ params }: LangProps): Metadata {
   };
 }
 
+/** 첫 화면의 글자를 늦지 않게 부른다. 주소는 wanted-sans.css 가 부르는 파일과 같다 */
+const latin = new URL(
+  "../../assets/fonts/wanted-sans-latin.woff2",
+  import.meta.url,
+).toString();
+const korean = new URL(
+  "../../assets/fonts/wanted-sans-ko-site.woff2",
+  import.meta.url,
+).toString();
+const fonts = { ko: [latin, korean], en: [latin] };
+
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#020817" },
+    { media: "(prefers-color-scheme: light)", color: themeColor.light },
+    { media: "(prefers-color-scheme: dark)", color: themeColor.dark },
   ],
 };
 
@@ -93,6 +103,16 @@ export default function RootLayout({
     <html lang={params.lang} suppressHydrationWarning>
       <head>
         <link rel="icon" href="/favicon.ico" />
+        {fonts[params.lang].map((href) => (
+          <link
+            key={href}
+            rel="preload"
+            href={href}
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
+        ))}
 
         {/* Google AdSense */}
         <script
