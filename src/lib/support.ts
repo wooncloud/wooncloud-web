@@ -96,8 +96,11 @@ const errors = {
 /** DB 의 char_length 와 같게 글자를 센다. 이모지도 한 글자다 */
 const length = (text: string) => Array.from(text).length;
 
+/** DB 가 받지 않는 글자(제어 문자, 짝이 없는 서로게이트). 줄바꿈과 탭은 남긴다 */
+const UNSTORABLE = /(?![\t\n\r])[\p{Cc}\p{Cs}]/gu;
+
 const text = (value: unknown) =>
-  typeof value === "string" ? value.trim() : "";
+  typeof value === "string" ? value.replace(UNSTORABLE, "").trim() : "";
 
 export function checkInquiry(
   input: Record<string, unknown>,

@@ -56,7 +56,7 @@ export default function ProjectPageShell({
       </CaseHeader>
 
       {(video || images.length > 0) && (
-        <div className="space-y-6 pb-10 md:pb-14">
+        <div className="max-w-[61rem] space-y-6 pb-10 md:pb-14">
           {video && (
             <iframe
               className="aspect-video w-full rounded-lg border bg-muted"

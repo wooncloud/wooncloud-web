@@ -58,7 +58,7 @@ const project: ProjectCase = {
     {
       src: flowAi1,
       alt: {
-        ko: "flow AI 업무 검색 - 자연어 입력으로 업무 필터링",
+        ko: "flow AI 어시스턴트 출시 화면 - AI로 회의록 작성",
         en: "Launch page for the flow AI assistant, with AI drafting meeting notes",
       },
     },

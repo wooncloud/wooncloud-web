@@ -9,9 +9,7 @@ export default function PortfolioLayout({
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 [word-break:keep-all] sm:px-6">
-        {children}
-      </main>
+      <main className="wrap flex-1 [word-break:keep-all]">{children}</main>
       <SiteFooter />
     </div>
   );

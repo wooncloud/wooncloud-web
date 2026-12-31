@@ -46,7 +46,7 @@ const project: ProjectCase = {
     {
       src: itmERP1,
       alt: {
-        ko: "ERP 인사관리 화면 - 인사명령 및 휴가 관리",
+        ko: "itm ERP System 로그인 화면",
         en: "itm ERP System login screen",
       },
     },

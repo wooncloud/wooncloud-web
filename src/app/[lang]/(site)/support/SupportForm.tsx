@@ -70,6 +70,9 @@ const text = {
 const choiceClass =
   "flex cursor-pointer items-center rounded-md border border-input bg-card font-semibold transition-colors hover:border-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background";
 
+/** 적던 문의. 언어를 바꾸면 폼이 새로 만들어지므로 이 탭의 메모리에 들고 있다가 다시 채운다 */
+let draft: Partial<Record<string, string>> = {};
+
 export default function SupportForm({
   lang,
   prefill,
@@ -80,7 +83,9 @@ export default function SupportForm({
   const t = text[lang];
   const formRef = useRef<HTMLFormElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
-  const [app, setApp] = useState(prefill.app);
+  // 다른 앱의 문의로 새로 들어왔으면 앞서 적던 것을 채우지 않는다
+  const saved = prefill.app && prefill.app !== draft.openedFor ? {} : draft;
+  const [app, setApp] = useState(saved.app ?? prefill.app);
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -102,6 +107,17 @@ export default function SupportForm({
         ?.focus();
   }, [problem]);
 
+  const keepDraft = (event: React.FormEvent<HTMLFormElement>) => {
+    draft = {
+      ...(Object.fromEntries(
+        new FormData(event.currentTarget),
+      ) as typeof draft),
+      openedFor: prefill.app,
+    };
+    // 앱을 바꾸면 버전 칸이 새로 만들어진다. 앞 앱의 버전을 채우지 않는다
+    if ((event.target as HTMLInputElement).name === "app") delete draft.version;
+  };
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (sending) return;
@@ -118,7 +134,10 @@ export default function SupportForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, lang }),
       });
-      if (response.ok) return setSentTo(checked.value.email);
+      if (response.ok) {
+        draft = {};
+        return setSentTo(checked.value.email);
+      }
       const body = (await response.json().catch(() => null)) as Problem | null;
       setProblem(body?.error ? body : { error: t.failed });
     } catch {
@@ -171,6 +190,7 @@ export default function SupportForm({
     <form
       ref={formRef}
       onSubmit={handleSubmit}
+      onChange={keepDraft}
       noValidate
       className="relative space-y-7 lg:pt-6"
     >
@@ -222,7 +242,7 @@ export default function SupportForm({
             key={app}
             id="support-version"
             name="version"
-            defaultValue={fromApp ? prefill.version : ""}
+            defaultValue={saved.version ?? (fromApp ? prefill.version : "")}
             maxLength={limits.version}
             placeholder={t.versionExample}
             autoComplete="off"
@@ -245,7 +265,7 @@ export default function SupportForm({
                 type="radio"
                 name="kind"
                 value={id}
-                defaultChecked={index === 0}
+                defaultChecked={saved.kind ? saved.kind === id : index === 0}
                 className="sr-only"
                 {...invalid("kind")}
               />
@@ -262,6 +282,7 @@ export default function SupportForm({
           <Input
             id="support-name"
             name="name"
+            defaultValue={saved.name}
             maxLength={limits.name}
             autoComplete="name"
             {...invalid("name")}
@@ -274,6 +295,7 @@ export default function SupportForm({
             id="support-email"
             name="email"
             type="email"
+            defaultValue={saved.email}
             maxLength={limits.email}
             autoComplete="email"
             {...invalid("email")}
@@ -288,6 +310,7 @@ export default function SupportForm({
           id="support-message"
           name="message"
           rows={8}
+          defaultValue={saved.message}
           maxLength={limits.message}
           className="leading-relaxed"
           {...invalid("message")}

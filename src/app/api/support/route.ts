@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isLang, type Lang } from "@/lib/i18n";
 import { notifyInquiry } from "@/lib/notify";
+import { reportBlocked, reportError } from "@/lib/report";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { checkInquiry, TRAP_FIELD } from "@/lib/support";
 
@@ -38,7 +39,10 @@ async function readBody(
   request: Request,
 ): Promise<Record<string, unknown> | null> {
   const raw = await request.text();
-  if (Buffer.byteLength(raw) > MAX_BYTES) return null;
+  if (Buffer.byteLength(raw) > MAX_BYTES) {
+    await reportBlocked("BlockedTooLarge", "/api/support");
+    return null;
+  }
   try {
     const body: unknown = JSON.parse(raw);
     return body && typeof body === "object" && !Array.isArray(body)
@@ -73,6 +77,7 @@ export async function POST(request: Request) {
       "문의 저장 실패:",
       error instanceof Error ? error.message : "알 수 없는 오류",
     );
+    await reportError(error, { path: "/api/support" });
     return reject(t.unsaved, 502);
   }
 

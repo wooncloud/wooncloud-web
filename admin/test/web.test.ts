@@ -47,8 +47,9 @@ describe("앞 기간과 견주기", () => {
   it("기록이 앞 기간을 다 덮어야 견준다", () => {
     const got = read("period=7d", "2026-12-31T03:00:00Z");
     assert.ok(got.ok);
-    assert.equal(canCompare("2026-12-18", got.range), true);
-    assert.equal(canCompare("2026-12-19", got.range), false);
+    assert.equal(got.range.prevFrom, "2026-12-18");
+    assert.equal(canCompare("2026-12-17", got.range), true);
+    assert.equal(canCompare("2026-12-18", got.range), false);
     assert.equal(canCompare(null, got.range), false);
     assert.deepEqual(compare(5, 0, false), { kind: "none" });
   });
@@ -63,6 +64,13 @@ describe("앞 기간과 견주기", () => {
     assert.deepEqual(compare(20, 2, true), { kind: "changed", prev: 2, diff: 18, percent: null });
     assert.deepEqual(compare(200, 100, true), { kind: "changed", prev: 100, diff: 100, percent: 100 });
     assert.deepEqual(compare(9, 0, true), { kind: "changed", prev: 0, diff: 9, percent: null });
+  });
+
+  it("하루 평균은 기간의 합으로 견주고 적는 수만 나눈다", () => {
+    assert.equal(compare(100, 76, true).kind, "same");
+    assert.deepEqual(compare(9000, 6840, true, 90), { kind: "changed", prev: 76, diff: 24, percent: 32 });
+    assert.deepEqual(compare(140, 70, true, 7), { kind: "changed", prev: 10, diff: 10, percent: 100 });
+    assert.deepEqual(compare(77, 70, true, 7), { kind: "same", prev: 10, diff: 1 });
   });
 
   it("아무도 없으면 비율을 짓지 않고, 적으면 사람 수로 적는다", () => {

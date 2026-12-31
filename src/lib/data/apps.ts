@@ -66,6 +66,10 @@ const APPLE_SILICON = {
   ko: "Apple Silicon (M1 이후)",
   en: "Apple silicon (M1 or later)",
 };
+const KOREAN_UI = {
+  label: { ko: "화면 언어", en: "App language" },
+  value: { ko: "한국어", en: "Korean only for now" },
+};
 
 export const apps: AppInfo[] = [
   {
@@ -184,6 +188,7 @@ export const apps: AppInfo[] = [
     requirements: [
       { label: OS, value: { ko: "macOS 12 이상", en: "macOS 12 or later" } },
       { label: MAC, value: APPLE_SILICON },
+      KOREAN_UI,
       {
         label: { ko: "AI 연결", en: "AI" },
         value: {
@@ -260,6 +265,7 @@ export const apps: AppInfo[] = [
     ],
     requirements: [
       { label: OS, value: { ko: "macOS 12 이상", en: "macOS 12 or later" } },
+      KOREAN_UI,
       {
         label: { ko: "그림", en: "Drawing" },
         value: {
@@ -328,6 +334,7 @@ export const apps: AppInfo[] = [
     ],
     requirements: [
       { label: OS, value: same("macOS") },
+      KOREAN_UI,
       {
         label: { ko: "말로 시키기", en: "Asking for edits" },
         value: same("Claude Code"),

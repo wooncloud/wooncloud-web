@@ -25,8 +25,8 @@ type Source = "server" | "browser";
 async function record(entry: {
   kind: Kind;
   source: Source;
+  /** name 과 message 는 바깥에서 온 글이면 scrub 을 거친 뒤 넘긴다 */
   name: string;
-  /** 바깥에서 온 글이면 scrub 을 거친 뒤 넘긴다 */
   message: string;
   path?: string;
 }): Promise<void> {
@@ -38,7 +38,7 @@ async function record(entry: {
       .rpc("record_error", {
         p_kind: entry.kind,
         p_source: entry.source,
-        p_name: scrub(entry.name, 120),
+        p_name: entry.name,
         p_message: entry.message,
         p_path: scrubPath(entry.path) ?? null,
         p_release: /^[0-9a-f]{7,40}$/.test(release) ? release : null,
@@ -83,7 +83,7 @@ export async function reportError(
   await record({
     kind,
     source,
-    name: text(name) || "Error",
+    name: scrub(text(name), 120) || "Error",
     message: scrub(text(message)),
     path,
   });
@@ -92,12 +92,14 @@ export async function reportError(
 /**
  * 서버가 페이지를 그리다 난 오류. 브라우저에는 메시지 없이 digest 만 온다.
  * digest 는 로그에서 찾을 번호라 지우지 않는다. 숫자인지는 부르는 쪽이 확인한다.
+ * 지문은 message 의 숫자를 빼고 만들므로, 서로 다른 오류가 합쳐지지 않게 name 에도 넣는다.
+ * 브라우저가 보낸 값은 지어낼 수 있어 source 는 browser 다.
  */
 export const reportRenderError = (digest: string, path: string) =>
   record({
     kind: "error",
-    source: "server",
-    name: "ServerRenderError",
+    source: "browser",
+    name: `ServerRenderError ${digest}`,
     message: `Vercel 로그에서 digest ${digest} 를 찾으면 메시지가 있다`,
     path,
   });

@@ -80,7 +80,7 @@ const project: ProjectCase = {
         [
           {
             ko: "사용자: 반려동물 등록, 병원 예약 및 결제, 진료 결과 확인 등 케어 전 과정을 관리할 수 있도록 유스케이스 설계",
-            en: "Users: designed use cases that cover the whole care process, from registering a pet to booking and paying a hospital and checking treatment results",
+            en: "Users: designed use cases that cover the whole care process, from registering a pet to booking and paying for a hospital visit and checking treatment results",
           },
           {
             ko: "병원 관계자: 일정·예약 관리와 만족도 설문 분석을 통해 서비스 니즈를 파악할 수 있는 관리 화면 구현",

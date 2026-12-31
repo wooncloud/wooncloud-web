@@ -12,8 +12,18 @@ import {
 import { useLang } from "@/lib/useLang";
 
 const text = {
-  ko: { contents: "목차", open: "목차 열기", top: "맨 위로 이동" },
-  en: { contents: "Contents", open: "Open contents", top: "Back to top" },
+  ko: {
+    contents: "목차",
+    open: "목차 열기",
+    close: "닫기",
+    top: "맨 위로 이동",
+  },
+  en: {
+    contents: "Contents",
+    open: "Open contents",
+    close: "Close",
+    top: "Back to top",
+  },
 };
 
 interface FloatingButtonProps {
@@ -31,13 +41,13 @@ export default function FloatingButton({ sections }: FloatingButtonProps) {
           <Button
             size="icon"
             variant="outline"
-            className="h-11 w-11 rounded-full shadow-sm"
+            className="h-11 w-11 rounded-full bg-background shadow-sm"
             aria-label={t.open}
           >
             <ListTree />
           </Button>
         </SheetTrigger>
-        <SheetContent aria-describedby={undefined}>
+        <SheetContent aria-describedby={undefined} closeLabel={t.close}>
           <SheetTitle>{t.contents}</SheetTitle>
           <ul className="mt-4 space-y-1">
             {sections.map(({ id, title }) => (
@@ -60,7 +70,7 @@ export default function FloatingButton({ sections }: FloatingButtonProps) {
       <Button
         size="icon"
         variant="outline"
-        className="h-11 w-11 rounded-full shadow-sm"
+        className="h-11 w-11 rounded-full bg-background shadow-sm"
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         aria-label={t.top}
       >

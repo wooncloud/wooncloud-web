@@ -13,7 +13,7 @@ const MAX_ALL = 15;
 const MAX_EACH = 5;
 const recent = { since: 0, all: 0, each: new Map<string, number>() };
 
-function tooMany(ip: string): boolean {
+function overLimit(ip: string): "one" | "all" | null {
   const now = Date.now();
   if (now - recent.since > WINDOW_MS) {
     recent.since = now;
@@ -21,10 +21,11 @@ function tooMany(ip: string): boolean {
     recent.each.clear();
   }
   const mine = recent.each.get(ip) ?? 0;
-  if (mine >= MAX_EACH || recent.all >= MAX_ALL) return true;
+  if (mine >= MAX_EACH) return "one";
+  if (recent.all >= MAX_ALL) return "all";
   recent.each.set(ip, mine + 1);
   recent.all += 1;
-  return false;
+  return null;
 }
 
 const reply = (status: number) => new Response(null, { status });
@@ -67,10 +68,10 @@ export async function POST(request: Request) {
     request.headers.get("x-real-ip") ??
     request.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
     "";
-  if (tooMany(ip)) {
-    await reportBlocked("BlockedTooMany", PATH);
-    return reply(429);
-  }
+  const over = overLimit(ip);
+  // 모두의 합이 넘친 것은 고장이 퍼진 것이지 이상한 요청이 아니다
+  if (over === "one") await reportBlocked("BlockedTooMany", PATH);
+  if (over) return reply(429);
 
   if (typeof digest === "string" && /^\d{1,20}$/.test(digest))
     await reportRenderError(digest, path);

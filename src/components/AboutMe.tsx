@@ -20,7 +20,7 @@ const body: Line[] = [
   },
   {
     ko: "복잡한 기능을 정리하고 동일 기능을 더 나은 품질로 마이그레이션하는 과정에서도 **우선순위를 명확히 하여 끝까지 마무리**합니다. 새로운 기술은 먼저 실험해 보고 경험을 정리해 팀에 공유하며, 팀의 생산성을 높이는 도구와 모니터링 환경을 직접 만드는 **학습형 개발자**입니다.",
-    en: "Whether I am untangling a complex feature or migrating one to better quality, I **set clear priorities and see the work through**. I try new technology first, write up what I learn and share it with the team. I am a **developer who keeps learning**, and I build the tools and monitoring that make the team more productive.",
+    en: "Whether I am untangling a complex feature or moving an existing one to a better implementation, I **set clear priorities and see the work through**. I try new technology first, write up what I learn and share it with the team. I am a **developer who keeps learning**, and I build the tools and monitoring that make the team more productive.",
   },
 ];
 

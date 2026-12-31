@@ -32,7 +32,7 @@ export const madrascheck: Experience = {
   period: { ko: "2021.10.12 - 현재", en: "2021.10.12 - Present" },
   description: {
     ko: "협업툴 플로우 SaaS 서비스 기능 개발 및 유지보수.",
-    en: "Feature development and maintenance for the collaboration tool flow, a SaaS product.",
+    en: "Feature development and maintenance for flow, a SaaS collaboration tool.",
   },
   path: "/portfolio/experience/madrascheck",
 };
