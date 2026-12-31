@@ -271,13 +271,28 @@ test("내려받기와 새 버전 확인 주소가 약속과 다르면 장애다"
   site["/apps/sorifold/latest.json"] = page(200, "<html>");
   await watch();
   assert.equal(open().length, 2);
+});
 
-  // 앱을 내놓으면 latest.json 이 다른 곳의 파일로 넘어간다
-  site["/apps/sorifold/download"] = page(302, "", { location: "/file" });
-  site["/apps/sorifold/latest.json"] = page(302, "", { location: "/release" });
-  site["/release"] = page(200, '{"version":"1.0.0"}');
+test("앱을 내놓은 뒤에는 최신 릴리스로 넘겨주는지만 보고 파일은 받지 않는다", async () => {
+  const asked = [];
+  const say = (name, answer) => () => {
+    asked.push(name);
+    return answer;
+  };
+  site["/apps/sorifold/download"] = page(302, "", { location: "/dmg" });
+  site["/apps/sorifold/latest.json"] = page(302, "", { location: "/latest" });
+  site["/dmg"] = say("dmg", page(200));
+  site["/latest"] = say("latest", page(302, "", { location: "/file" }));
+  site["/file"] = say("file", page(200, '{"version":"1.0.0"}'));
   await watch();
-  assert.equal(open().length, 0);
+  assert.equal(hub.issues.length, 0);
+  assert.deepEqual(asked, ["latest"]);
+
+  // 내놓은 릴리스가 없다
+  delete site["/latest"];
+  await watch();
+  assert.deepEqual(titles(), ["장애: 설치된 앱이 새 버전을 확인하지 못합니다"]);
+  assert.match(hub.issues[0].body, /릴리스의 답이 404/);
 });
 
 test("DB 가 답하지 않으면 장애다. 그동안 열린 오류 이슈는 건드리지 않는다", async () => {
@@ -332,17 +347,27 @@ test("어드민에서 해결로 표시하면 닫고, 다시 나면 다시 연다
 });
 
 test("브라우저 오류와 막아 낸 요청은 한두 번으로 이슈가 되지 않는다", async () => {
+  // open_errors() 가 거르는 수와 어긋나면 이슈가 될 오류를 놓치거나 목록이 쓸데없이 찬다
+  const least = Number(
+    readFileSync(
+      new URL(
+        "../supabase/migrations/20261231160000_open_errors.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ).match(/e\.count >= (\d+)/)[1],
+  );
   const browser = { fingerprint: "a".repeat(16), source: "browser" };
   const blocked = { fingerprint: "b".repeat(16), kind: "security" };
   site["/api/health"] = health([
-    row({ ...browser, count: 2 }),
+    row({ ...browser, count: least - 1 }),
     row({ ...blocked, count: 2 }),
   ]);
   await watch();
   assert.equal(hub.issues.length, 0);
 
   site["/api/health"] = health([
-    row({ ...browser, count: 3 }),
+    row({ ...browser, count: least }),
     row({ ...blocked, count: 3 }),
   ]);
   await watch();
@@ -352,11 +377,17 @@ test("브라우저 오류와 막아 낸 요청은 한두 번으로 이슈가 되
   );
 });
 
-test("오류가 쏟아지면 한 번에 다섯, 모두 열 개까지만 열고 나머지는 하나에 모은다", async () => {
-  const many = Array.from({ length: 40 }, (_, i) =>
-    row({ fingerprint: i.toString(16).padStart(16, "0") }),
+/** 서로 다른 오류 여럿 */
+const rows = (length, letter, change) =>
+  Array.from({ length }, (_, i) =>
+    row({
+      fingerprint: `${letter}${i.toString(16).padStart(15, "0")}`,
+      ...change,
+    }),
   );
-  site["/api/health"] = health(many);
+
+test("오류가 쏟아지면 한 번에 다섯, 모두 열 개까지만 열고 나머지는 하나에 모은다", async () => {
+  site["/api/health"] = health(rows(40, "0"));
   assert.equal((await watch()).opened, 5);
   assert.equal((await watch()).opened, 5);
   assert.equal((await watch()).opened, 1);
@@ -365,15 +396,24 @@ test("오류가 쏟아지면 한 번에 다섯, 모두 열 개까지만 열고 �
   assert.match(open().at(-1).body, /30가지/);
 });
 
+test("지어낸 오류와 막아 낸 요청이 자리를 채워도 서버 오류는 이슈가 된다", async () => {
+  const noise = [
+    ...rows(12, "b", { kind: "security", count: 3 }),
+    ...rows(40, "f", { source: "browser", count: 3 }),
+  ];
+  site["/api/health"] = health(noise);
+  for (let i = 0; i < 6; i++) await watch();
+  assert.equal(open().length, 21);
+
+  site["/api/health"] = health([row(), ...noise]);
+  assert.equal((await watch()).opened, 1);
+  assert.equal(titles().at(-1), "오류: 서버에서 오류가 났습니다 (01234567)");
+});
+
 test("오류 목록이 꽉 차서 잘렸으면 보이지 않는다고 닫지 않는다", async () => {
   site["/api/health"] = health([row()]);
   await watch();
-  const others = Array.from({ length: 100 }, (_, i) =>
-    row({
-      fingerprint: `f${i.toString(16).padStart(15, "0")}`,
-      source: "browser",
-    }),
-  );
+  const others = rows(100, "f", { source: "browser" });
   site["/api/health"] = health(others);
   await watch();
   assert.deepEqual(titles(), ["오류: 서버에서 오류가 났습니다 (01234567)"]);
@@ -397,21 +437,24 @@ test("손으로 닫은 오류는 하루 동안, 또 그 뒤로 다시 나지 않
   assert.equal(hub.issues.length, 2);
 });
 
-test("어드민이 로그인 없이 열리면 보안 이슈를 만들되 무엇이 열렸는지는 쓰지 않는다", async () => {
+test("어드민이 로그인 없이 열리면 이슈도 까닭도 남기지 않고 실패로 끝낸다", async () => {
+  const fine = await watch();
   admin = page(200, SECRET);
-  const { lines } = await watch();
-  assert.deepEqual(titles(), ["보안: 지금 바로 확인할 것이 있습니다"]);
-  assert.deepEqual(hub.issues[0].labels, ["보안"]);
-  assert.ok(!hub.issues[0].body.includes(servers[1].url));
-  assert.doesNotMatch(
-    hub.issues[0].title + hub.issues[0].body,
-    /어드민|admin|Access|로그인/i,
-  );
-  assert.doesNotMatch(lines.join("\n"), /어드민|admin|Access/i);
+  const { failed, lines } = await watch();
+  assert.equal(failed, 1);
+  assert.equal(hub.issues.length, 0);
+  assert.deepEqual(lines, fine.lines);
 
   admin = page(403);
-  await watch();
-  assert.equal(open().length, 0);
+  assert.equal((await watch()).failed, 0);
+});
+
+test("어드민이 열려 있어도 다른 문제는 그대로 알린다", async () => {
+  admin = page(200);
+  site["/en"] = page(500);
+  const did = await watch();
+  assert.equal(did.failed, 1);
+  assert.deepEqual(titles(), ["장애: 영어 홈이 열리지 않습니다"]);
 });
 
 test("어드민이 자기 안에서 돌리다 내용을 열어도 알아챈다", async () => {
@@ -422,21 +465,16 @@ test("어드민이 자기 안에서 돌리다 내용을 열어도 알아챈다",
       ++hops % 2 ? page(302, "", { location: "/inbox" }) : page(200, "x"),
     ),
   );
-  await watch({ admin: server.url });
+  const did = await watch({ admin: server.url });
   server.server.close();
-  assert.equal(open().length, 1);
+  assert.equal(did.failed, 1);
 });
 
-test("어드민 주소가 없거나 판단할 수 없으면 넘어가고, 열린 보안 이슈를 닫지도 않는다", async () => {
-  await watch({ admin: "http://admin.invalid" });
-  assert.equal(hub.issues.length, 0);
-
-  admin = page(200);
-  await watch();
-  await watch({ admin: "http://admin.invalid" });
+test("어드민 주소가 없거나 판단할 수 없으면 넘어간다", async () => {
+  assert.equal((await watch({ admin: "http://admin.invalid" })).failed, 0);
   admin = page(500);
-  await watch();
-  assert.equal(open().length, 1);
+  assert.equal((await watch()).failed, 0);
+  assert.equal(hub.issues.length, 0);
 });
 
 test("health 가 이상한 값을 주면 통째로 버리고, 그 글을 옮기지 않는다", async () => {
@@ -548,23 +586,26 @@ test("커밋이 오래 없으면 예약 실행이 꺼지기 전에 알린다", a
   assert.equal(open().length, 0);
 });
 
+/** npm audit 에서 고른 줄 하나 */
+const pack = (name, severity = "high", size = 1) => ({
+  name,
+  severity,
+  size,
+  place: "사이트",
+  fix: "`npm audit fix`",
+});
+const audit = (rows) => ({ audit: async () => rows });
+
 test("의존성: 하나에 모으고, 늘 때만 댓글을 달고, 확인하지 못했으면 닫지 않는다", async () => {
-  const row = (name, severity = "high") => ({
-    name,
-    severity,
-    place: "사이트",
-    fix: "`npm audit fix`",
-  });
-  const audit = (rows) => ({ audit: async () => rows });
-  await watch(audit([row("@supabase/x"), row("ws")]));
+  await watch(audit([pack("@supabase/x"), pack("ws")]));
   assert.deepEqual(titles(), ["보안: 업데이트가 필요한 의존성이 있습니다"]);
   assert.match(hub.issues[0].body, /\| `@supabase\/x` \| high \|/);
 
-  await watch(audit([row("ws")]));
+  await watch(audit([pack("ws")]));
   assert.equal(hub.issues[0].comments.length, 0);
   assert.doesNotMatch(hub.issues[0].body, /supabase/);
 
-  await watch(audit([row("ws"), row("next", "critical")]));
+  await watch(audit([pack("ws"), pack("next", "critical", 1002)]));
   assert.equal(hub.issues[0].comments.length, 1);
 
   await watch(audit(null));
@@ -574,17 +615,38 @@ test("의존성: 하나에 모으고, 늘 때만 댓글을 달고, 확인하지 
   // 넘어가기로 하고 손으로 닫으면 늘어날 때까지 묻지 않는다
   closeIssue(hub.issues[0], "wooncloud");
   await watch({
-    ...audit([row("ws"), row("next", "critical")]),
+    ...audit([pack("ws"), pack("next", "critical", 1002)]),
     now: NOW + 3 * DAY,
   });
   assert.equal(hub.issues.length, 1);
   await watch({
-    ...audit([row("ws"), row("sharp"), row("next", "critical")]),
+    ...audit([pack("ws"), pack("sharp"), pack("next", "critical", 1002)]),
     now: NOW + 3 * DAY,
   });
   assert.equal(hub.issues.length, 2);
+
+  // 이미 critical 인 패키지에 권고만 더해져도 알린다
+  await watch(
+    audit([pack("ws"), pack("sharp"), pack("next", "critical", 2002)]),
+  );
+  assert.equal(hub.issues[1].comments.length, 1);
   await watch(audit([]));
   assert.equal(open().length, 0);
+});
+
+test("의존성: 손으로 닫은 뒤 고친 만큼 새 권고가 가려지지 않는다", async () => {
+  await watch(audit([pack("ws"), pack("next", "critical", 3009)]));
+  closeIssue(hub.issues[0], "wooncloud");
+
+  await watch({ ...audit([pack("ws")]), now: NOW + 3 * DAY });
+  await watch({ ...audit([pack("ws")]), now: NOW + 4 * DAY });
+  assert.equal(open().length, 0);
+
+  await watch({
+    ...audit([pack("ws"), pack("next", "critical", 1000)]),
+    now: NOW + 5 * DAY,
+  });
+  assert.equal(open().length, 1);
 });
 
 test("연습에서는 읽기만 한다", async () => {
@@ -601,15 +663,30 @@ test("npm audit 의 답에서 high 이상만 고르고 이상한 이름은 옮�
       a: {
         name: "next",
         severity: "critical",
+        via: [
+          { severity: "critical" },
+          { severity: "critical" },
+          { severity: "high" },
+          { severity: "low" },
+          "postcss",
+        ],
         fixAvailable: { isSemVerMajor: true },
       },
-      b: { name: "`x` @wooncloud", severity: "high", fixAvailable: false },
-      c: { name: "low", severity: "moderate", fixAvailable: true },
+      b: {
+        name: "`x` @wooncloud",
+        severity: "high",
+        via: ["next"],
+        fixAvailable: false,
+      },
+      c: { name: "low", severity: "moderate", via: [], fixAvailable: true },
     },
   });
   assert.deepEqual(
-    rows.map(({ name }) => name),
-    ["next", "이름을 읽지 못한 패키지"],
+    rows.map(({ name, size }) => [name, size]),
+    [
+      ["next", 2001],
+      ["이름을 읽지 못한 패키지", 1],
+    ],
   );
   assert.equal(readAudit({ error: { code: "ENOTFOUND" } }), null);
   assert.equal(readAudit(null), null);

@@ -19,9 +19,15 @@ const TIMEOUT_MS = 15_000;
 const ATTEMPTS = 3;
 /** 한 번 돌 때 새로 여는 이슈의 한도 */
 const MAX_NEW = 5;
-/** 함께 열어 두는 오류 이슈의 한도. 넘친 것은 이슈 하나에 모은다 */
+/**
+ * 함께 열어 두는 오류 이슈의 한도. 넘친 것은 이슈 하나에 모은다.
+ * 브라우저 오류는 누구나 지어낼 수 있어, 서버 오류의 자리를 뺏지 못하게 갈래마다 따로 센다
+ */
 const MAX_ERRORS = 10;
-/** 이슈를 만드는 가장 적은 횟수. 브라우저 오류와 막아 낸 요청은 한두 번이면 넘어간다 */
+/**
+ * 이슈를 만드는 가장 적은 횟수. 브라우저 오류와 막아 낸 요청은 한두 번이면 넘어간다.
+ * browser 는 supabase/migrations 의 open_errors() 에 적힌 수와 맞춰 둔다
+ */
 const LEAST = { server: 1, browser: 3, security: 3 };
 /** open_errors() 가 한 번에 주는 가장 많은 수. 꽉 차면 목록에 없다고 해서 풀린 것이 아니다 */
 const LIST_LIMIT = 100;
@@ -48,12 +54,11 @@ const PAGES = [
     text: "wooncloud",
   },
   {
-    // 앱을 내놓은 뒤에는 GitHub 릴리스로 넘어가므로 끝까지 따라가 파일이 있는지 본다
+    // 앱을 내놓은 뒤에는 GitHub 릴리스로 넘긴다
     path: "/apps/sorifold/latest.json",
     down: "설치된 앱이 새 버전을 확인하지 못합니다",
-    ok: [200, 204],
-    follow: true,
-    json: (body) => typeof body?.version === "string",
+    ok: [204, 302],
+    release: true,
   },
   {
     path: "/apps/sorifold/download",
@@ -131,9 +136,10 @@ const ok = { state: "ok" };
 const unknown = { state: "unknown" };
 const bad = (why, rest) => ({ state: "bad", why, ...rest });
 
-const get = (url, redirect = "manual") =>
+const get = (url, method = "GET") =>
   fetch(url, {
-    redirect,
+    method,
+    redirect: "manual",
     headers: { "user-agent": AGENT },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
@@ -149,22 +155,17 @@ function whyFailed(error) {
 
 async function checkPage(site, page) {
   try {
-    const response = await get(
-      `${site}${page.path}${page.query ?? ""}`,
-      page.follow ? "follow" : "manual",
-    );
+    const response = await get(`${site}${page.path}${page.query ?? ""}`);
     const body = await response.text();
     if (!(page.ok ?? [200]).includes(response.status))
       return bad(`서버의 답이 ${response.status}입니다`);
     if (page.text && !body.includes(page.text))
       return bad("엉뚱한 내용이 나옵니다");
-    if (page.json && response.status === 200) {
-      try {
-        if (page.json(JSON.parse(body))) return ok;
-      } catch {
-        // 아래에서 함께 알린다
-      }
-      return bad("엉뚱한 내용이 나옵니다");
+    const next = page.release && response.headers.get("location");
+    if (next) {
+      // 파일까지 받으면 GitHub 가 세는 내려받기 수가 늘어난다. 최신 릴리스로 넘겨주는 데까지만 본다
+      const { status } = await get(new URL(next, site), "HEAD");
+      if (status !== 302) return bad(`GitHub 릴리스의 답이 ${status}입니다`);
     }
     return ok;
   } catch (error) {
@@ -281,6 +282,7 @@ async function checkAll(probes, delayMs) {
   return results;
 }
 
+const WEIGHT = { high: 1, critical: 1000 };
 const NPM_NAME = /^(@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/i;
 
 /** npm audit --json 의 답에서 high 이상만 고른다. 읽지 못하면 null */
@@ -289,9 +291,14 @@ export function readAudit(report) {
   if (!found || typeof found !== "object") return null;
   return Object.values(found)
     .filter(({ severity }) => severity === "high" || severity === "critical")
-    .map(({ name, severity, fixAvailable }) => ({
+    .map(({ name, severity, via, fixAvailable }) => ({
       name: NPM_NAME.test(name) ? name : "이름을 읽지 못한 패키지",
       severity,
+      // 이미 critical 인 패키지에 새 권고가 더해져도 알아채게 패키지가 아니라 권고를 센다.
+      // 다른 패키지 때문에 걸린 것은 via 에 그 이름만 있다
+      size:
+        via.reduce((sum, one) => sum + (WEIGHT[one.severity] ?? 0), 0) ||
+        WEIGHT[severity],
       fix: !fixAvailable
         ? "고친 버전이 아직 없음"
         : fixAvailable.isSemVerMajor
@@ -425,6 +432,8 @@ function healthProblems({ state, why }) {
 }
 
 const errorKey = ({ fingerprint }) => `error:${fingerprint}`;
+const errorGroup = ({ kind, source }) =>
+  kind === "security" ? "security" : source;
 
 function errorProblem(error, admin) {
   const { fingerprint, kind, source, count, first, last } = error;
@@ -433,6 +442,7 @@ function errorProblem(error, admin) {
   const count10 = `지금까지 ${count.toLocaleString("ko-KR")}번 ${security ? "있었고" : "났고"} 마지막은 ${when(last)}입니다.`;
   return {
     key: errorKey(error),
+    group: errorGroup(error),
     label: security ? "보안" : "오류",
     title: security
       ? `보안: 이상한 요청이 몰려와 사이트가 막았습니다 (${short})`
@@ -460,18 +470,21 @@ function errorProblem(error, admin) {
 /** 이슈로 만들 오류를 고른다. open 은 이미 열린 이슈의 key 다 */
 function errorProblems(errors, admin, open, isMuted) {
   const wanted = errors
-    .filter(
-      ({ kind, source, count }) =>
-        count >= LEAST[kind === "security" ? "security" : source],
-    )
+    .filter((error) => error.count >= LEAST[errorGroup(error)])
     .map((error) => errorProblem(error, admin));
   const old = wanted.filter(({ key }) => open.has(key));
   const fresh = wanted.filter(({ key }) => !open.has(key));
   const news = fresh.filter((problem) => !isMuted(problem));
 
-  const room = Math.max(0, MAX_ERRORS - old.length);
-  const rest = news.length - room;
-  const problems = [...old, ...news.slice(0, room)];
+  const left = {
+    server: MAX_ERRORS,
+    browser: MAX_ERRORS,
+    security: MAX_ERRORS,
+  };
+  for (const { group } of old) left[group] -= 1;
+  const fits = news.filter(({ group }) => left[group]-- > 0);
+  const rest = news.length - fits.length;
+  const problems = [...old, ...fits];
   if (rest > 0)
     problems.push({
       key: "errors-more",
@@ -485,19 +498,6 @@ function errorProblems(errors, admin, open, isMuted) {
     });
   return problems;
 }
-
-/** 공개된 곳에 무엇이 열려 있는지 알리지 않는다. 할 일은 설명서의 차례를 따른다 */
-const guardProblem = (docsUrl) => ({
-  key: "guard",
-  label: "보안",
-  title: "보안: 지금 바로 확인할 것이 있습니다",
-  what: "보안 점검을 통과하지 못했습니다. 공개된 곳이라 어느 점검인지는 적지 않습니다.",
-  todo: [
-    `감시 설명서의 [보안 점검](${docsUrl}#보안-점검)을 위에서부터 차례로 따라 합니다. 다른 일보다 먼저 합니다.`,
-  ],
-  size: 1,
-  worse: never,
-});
 
 function certProblem(host, days) {
   const left =
@@ -534,9 +534,10 @@ const idleProblem = (days) => ({
   worse: never,
 });
 
+const auditSize = (rows) => rows.reduce((sum, row) => sum + row.size, 0);
+
 function auditProblem(rows) {
-  const critical = rows.filter(({ severity }) => severity === "critical");
-  const size = critical.length * 1000 + rows.length;
+  const size = auditSize(rows);
   return {
     key: "audit",
     label: "보안",
@@ -561,14 +562,12 @@ function auditProblem(rows) {
     refresh: true,
     worse: (last) => size > last,
     worseText:
-      "더 심각한 것이 나왔거나 수가 늘었습니다. 위의 표를 고쳐 두었습니다.",
+      "새 권고가 나왔거나 더 심각해졌습니다. 위의 표를 고쳐 두었습니다. 이미 있던 패키지에 더해진 것은 `npm audit --omit=dev`에 나옵니다.",
     quiet: (closed) => size <= closed.size,
   };
 }
 
 function closingText(key, issue, now) {
-  if (key === "guard")
-    return "점검을 다시 통과해 닫습니다. 그동안 들어온 사람이 있는지는 감시 설명서의 보안 점검 차례로 확인해 주세요.";
   if (key === "audit") return "심각도가 high 이상인 것이 더는 없어 닫습니다.";
   if (key === "idle") return "새 커밋이 올라와 닫습니다.";
   if (key.startsWith("error:"))
@@ -620,6 +619,7 @@ function github({ api, repo, token, dryRun, log, retryMs }) {
     );
     return found.map((issue) => ({
       ...readMark(issue.body),
+      body: issue.body,
       number: issue.number,
       createdAt: Date.parse(issue.created_at),
       closedAt: Date.parse(issue.closed_at),
@@ -724,8 +724,9 @@ export async function run({
   );
   const names = { ok: "정상", bad: "문제", unknown: "모름" };
   for (const [id, { state }] of results)
-    // 실행 기록도 누구나 본다. 보안 점검의 결과는 이슈로만 알린다
+    // 이슈도 실행 기록도 누구나 본다. 어드민이 열려 있으면 까닭은 적지 않고 실행만 실패로 끝낸다
     if (id !== "admin") log(`${names[state]}  ${id}`);
+  if (results.get("admin").state === "bad") did.failed += 1;
 
   const vulnerable = audit ? await audit() : null;
   if (audit) log(vulnerable ? "읽음  npm audit" : "모름  npm audit");
@@ -757,7 +758,6 @@ export async function run({
   const pages = siteProblems(results, site, openKeys);
   // 급한 것부터. 한 번에 여는 수에 한도가 있어 차례가 뜻을 가진다
   const problems = [
-    ...(results.get("admin").state === "bad" ? [guardProblem(docsUrl)] : []),
     ...pages.problems,
     ...(pages.down ? [] : healthProblems(health)),
     ...certHosts.flatMap((host) => {
@@ -786,7 +786,6 @@ export async function run({
     // 이제 보지 않는 주소의 이슈도 닫는다
     if (family === "page") return (results.get(id) ?? ok).state === "ok";
     if (family === "cert") return (results.get(key) ?? ok).state === "ok";
-    if (key === "guard") return results.get("admin").state === "ok";
     if (key === "idle") return idleDays < IDLE_DAYS;
     if (key === "audit") return vulnerable != null;
     return false;
@@ -803,6 +802,19 @@ export async function run({
       log(`실패: ${title}. ${error.message}`);
     }
   };
+
+  // 손으로 닫아 둔 뒤 줄었으면 적어 둔 크기도 낮춘다. 그대로 두면 그 뒤에 나온 권고가 예전 합에 가려진다
+  const shelved = openKeys.has("audit") ? null : lastClosed("audit");
+  const left = vulnerable && auditSize(vulnerable);
+  if (vulnerable && shelved && !shelved.closedByBot && left < shelved.size)
+    await act("updated", `#${shelved.number}`, () =>
+      hub.update(shelved.number, {
+        body: shelved.body.replace(
+          mark("audit", shelved.size),
+          mark("audit", left),
+        ),
+      }),
+    );
 
   let room = MAX_NEW;
   for (const problem of problems) {
@@ -876,6 +888,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       : [],
   });
   console.log(JSON.stringify(did));
-  // 감시가 제 일을 못 했을 때만 실패로 끝낸다. GitHub 가 실패를 이메일로 알린다
-  process.exitCode = did.failed ? 1 : 0;
+  // 실패로 끝내면 GitHub 가 이메일로 알린다
+  if (did.failed) {
+    console.log(
+      "실패로 끝냅니다. docs/watch.md 의 '실행이 실패하면'을 봅니다.",
+    );
+    process.exitCode = 1;
+  }
 }

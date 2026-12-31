@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import ErrorBeacon from "@/components/ErrorBeacon";
 import ThemeProvider from "@/components/site/ThemeProvider";
 import VisitBeacon from "@/components/site/VisitBeacon";
 import { apps } from "@/lib/data/apps";
@@ -124,6 +125,7 @@ export default function RootLayout({
       <body>
         <ThemeProvider>{children}</ThemeProvider>
         <VisitBeacon />
+        <ErrorBeacon />
 
         {/* Google Analytics */}
         <Script

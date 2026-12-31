@@ -70,6 +70,8 @@ export function referrerHost(value: unknown): string | undefined {
 export async function track(headers: Headers, event: SiteEvent): Promise<void> {
   const agent = headers.get("user-agent") ?? "";
   if (!enabled()) return;
+  // 감시(scripts/watch.mjs)가 살펴본 것은 세지 않는다
+  if (agent.startsWith("wooncloud-watch")) return;
   // 업데이트 확인은 앱이 보내므로 브라우저 이름이 없다
   const fromApp = event.kind === "update_check";
   if (!fromApp && (!agent || BOT.test(agent))) return;

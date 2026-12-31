@@ -23,6 +23,9 @@ as $$
   select e.fingerprint, e.kind, e.source, e.count, e.first_seen, e.last_seen
   from public.site_errors e
   where e.resolved_at is null
+    -- 이슈가 되지 않는 한두 번짜리 브라우저 오류가 자리를 채우지 않게 한다.
+    -- 3 은 scripts/watch.mjs 의 LEAST.browser 와 맞춰 둔다
+    and (e.source = 'server' or e.count >= 3)
   -- 브라우저 오류는 남이 지어내기 쉽다. 쏟아져도 서버 오류가 밀려나지 않게 'server' 를 앞에 둔다
   order by e.source desc, e.last_seen desc
   -- 이 수만큼 꽉 차면 뒤가 잘린 것으로 본다. scripts/watch.mjs 의 LIST_LIMIT 과 맞춰 둔다
