@@ -139,9 +139,10 @@ const project: ProjectCase = {
   ],
 };
 
-export const generateMetadata = ({ params }: LangProps) =>
-  caseMetadata(project.meta, "/portfolio/project/erp", params.lang);
+export const generateMetadata = async ({ params }: LangProps) =>
+  caseMetadata(project.meta, "/portfolio/project/erp", (await params).lang);
 
-export default function ErpIntranetSystemPage({ params }: LangProps) {
-  return <ProjectPageShell lang={params.lang} project={project} />;
+export default async function ErpIntranetSystemPage({ params }: LangProps) {
+  const { lang } = await params;
+  return <ProjectPageShell lang={lang} project={project} />;
 }

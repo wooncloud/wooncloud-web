@@ -93,9 +93,14 @@ const project: ProjectCase = {
   ],
 };
 
-export const generateMetadata = ({ params }: LangProps) =>
-  caseMetadata(project.meta, "/portfolio/project/hyundai-pms", params.lang);
+export const generateMetadata = async ({ params }: LangProps) =>
+  caseMetadata(
+    project.meta,
+    "/portfolio/project/hyundai-pms",
+    (await params).lang,
+  );
 
-export default function HyundaiPmsProjectPage({ params }: LangProps) {
-  return <ProjectPageShell lang={params.lang} project={project} />;
+export default async function HyundaiPmsProjectPage({ params }: LangProps) {
+  const { lang } = await params;
+  return <ProjectPageShell lang={lang} project={project} />;
 }

@@ -152,9 +152,16 @@ const project: ProjectCase = {
   ],
 };
 
-export const generateMetadata = ({ params }: LangProps) =>
-  caseMetadata(project.meta, "/portfolio/project/blackeagles", params.lang);
+export const generateMetadata = async ({ params }: LangProps) =>
+  caseMetadata(
+    project.meta,
+    "/portfolio/project/blackeagles",
+    (await params).lang,
+  );
 
-export default function BlackEaglesVRSimulationPage({ params }: LangProps) {
-  return <ProjectPageShell lang={params.lang} project={project} />;
+export default async function BlackEaglesVRSimulationPage({
+  params,
+}: LangProps) {
+  const { lang } = await params;
+  return <ProjectPageShell lang={lang} project={project} />;
 }

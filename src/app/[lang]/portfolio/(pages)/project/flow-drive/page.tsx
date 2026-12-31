@@ -149,9 +149,14 @@ const project: ProjectCase = {
   ],
 };
 
-export const generateMetadata = ({ params }: LangProps) =>
-  caseMetadata(project.meta, "/portfolio/project/flow-drive", params.lang);
+export const generateMetadata = async ({ params }: LangProps) =>
+  caseMetadata(
+    project.meta,
+    "/portfolio/project/flow-drive",
+    (await params).lang,
+  );
 
-export default function FlowDriveProjectPage({ params }: LangProps) {
-  return <ProjectPageShell lang={params.lang} project={project} />;
+export default async function FlowDriveProjectPage({ params }: LangProps) {
+  const { lang } = await params;
+  return <ProjectPageShell lang={lang} project={project} />;
 }

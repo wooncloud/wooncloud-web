@@ -1,7 +1,6 @@
-import { reportBlocked, reportError, reportRenderError } from "@/lib/report";
+import { reportBlocked, reportError } from "@/lib/report";
 
 export const dynamic = "force-dynamic";
-export const fetchCache = "force-no-store";
 
 const PATH = "/api/error";
 const MAX_CHARS = 4000;
@@ -58,7 +57,7 @@ export async function POST(request: Request) {
   } catch {
     return reply(400);
   }
-  const { name, message, path, digest } = body ?? {};
+  const { name, message, path } = body ?? {};
   if (typeof message !== "string" || typeof path !== "string")
     return reply(400);
 
@@ -73,8 +72,6 @@ export async function POST(request: Request) {
   if (over === "one") await reportBlocked("BlockedTooMany", PATH);
   if (over) return reply(429);
 
-  if (typeof digest === "string" && /^\d{1,20}$/.test(digest))
-    await reportRenderError(digest, path);
-  else await reportError({ name, message }, { path, source: "browser" });
+  await reportError({ name, message }, { path, source: "browser" });
   return reply(204);
 }

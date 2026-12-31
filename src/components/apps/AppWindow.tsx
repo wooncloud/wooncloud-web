@@ -27,7 +27,8 @@ export default function AppWindow({
         alt={screen.alt[lang]}
         width={screen.width}
         height={screen.height}
-        priority={priority}
+        preload={priority}
+        fetchPriority={priority ? "high" : undefined}
         sizes={`(min-width: 640px) ${sizes}, 640px`}
         className="h-80 w-full object-cover object-left-top sm:h-auto"
       />

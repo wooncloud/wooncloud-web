@@ -74,9 +74,10 @@ const experience: ExperienceCase = {
   },
 };
 
-export const generateMetadata = ({ params }: LangProps) =>
-  caseMetadata(experience.meta, experience.path, params.lang);
+export const generateMetadata = async ({ params }: LangProps) =>
+  caseMetadata(experience.meta, experience.path, (await params).lang);
 
-export default function ItmCorpExperiencePage({ params }: LangProps) {
-  return <ExperiencePageShell lang={params.lang} experience={experience} />;
+export default async function ItmCorpExperiencePage({ params }: LangProps) {
+  const { lang } = await params;
+  return <ExperiencePageShell lang={lang} experience={experience} />;
 }

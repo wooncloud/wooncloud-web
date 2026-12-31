@@ -2,7 +2,6 @@ import { getApp, releaseFileUrl } from "@/lib/data/apps";
 import { track } from "@/lib/track";
 
 export const dynamic = "force-dynamic";
-export const fetchCache = "force-no-store";
 
 /**
  * 앱 안의 업데이터가 새 버전을 물어보는 주소. 이미 설치된 앱에 박히므로 바꾸지 않는다.
@@ -11,9 +10,9 @@ export const fetchCache = "force-no-store";
  */
 export async function GET(
   request: Request,
-  { params }: { params: { slug: string } },
+  { params }: { params: Promise<{ slug: string }> },
 ) {
-  const app = getApp(params.slug);
+  const app = getApp((await params).slug);
   if (!app) return new Response(null, { status: 404 });
 
   await track(request.headers, {

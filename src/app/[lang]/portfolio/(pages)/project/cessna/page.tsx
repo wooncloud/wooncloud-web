@@ -127,11 +127,12 @@ const project: ProjectCase = {
   ],
 };
 
-export const generateMetadata = ({ params }: LangProps) =>
-  caseMetadata(project.meta, "/portfolio/project/cessna", params.lang);
+export const generateMetadata = async ({ params }: LangProps) =>
+  caseMetadata(project.meta, "/portfolio/project/cessna", (await params).lang);
 
-export default function KyungwoonCessnaMaintenanceSimPage({
+export default async function KyungwoonCessnaMaintenanceSimPage({
   params,
 }: LangProps) {
-  return <ProjectPageShell lang={params.lang} project={project} />;
+  const { lang } = await params;
+  return <ProjectPageShell lang={lang} project={project} />;
 }
