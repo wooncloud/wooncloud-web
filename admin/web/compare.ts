@@ -3,7 +3,7 @@ import type { Range } from "../shared/period.ts";
 /**
  * 앞 기간과 견주는 규칙.
  * - 앞 기간의 기록이 온전하지 않으면 견주지 않는다.
- * - 차이가 우연히 생길 만한 크기면 "비슷함"이라고 한다. 건수는 제곱근만큼 흔들리므로
+ * - 차이가 우연히 생길 만한 크기면 same 이고 앞 기간의 수만 보인다. 건수는 제곱근만큼 흔들리므로
  *   차이가 2 × √(지금 + 앞) 을 넘어야 달라졌다고 본다.
  * - 앞 기간이 30 이 안 되면 비율은 커 보이기만 하므로 차이를 수로만 적는다.
  */
@@ -29,6 +29,27 @@ export function compare(now: number, prev: number, comparable: boolean, days = 1
     ...shown,
     percent: prev >= ENOUGH ? Math.round((diff / prev) * 100) : null,
   };
+}
+
+interface Ratio {
+  part: number;
+  whole: number;
+}
+
+/**
+ * 이탈률 같은 비율(share)이나 한 사람 앞의 평균(mean)을 견준다.
+ * 어느 쪽이든 30명이 안 되면 견주지 않고, 차이가 표준오차의 두 배를 넘어야 달라졌다고 본다.
+ */
+export function compareRatio(now: Ratio, prev: Ratio, comparable: boolean, as: "share" | "mean"): Comparison {
+  if (!comparable || now.whole < ENOUGH || prev.whole < ENOUGH) return { kind: "none" };
+  const before = prev.part / prev.whole;
+  const diff = now.part / now.whole - before;
+  const all = (now.part + prev.part) / (now.whole + prev.whole);
+  const spread = as === "share" ? all * (1 - all) : all;
+  const error = Math.sqrt(spread * (1 / now.whole + 1 / prev.whole));
+  return diff === 0 || Math.abs(diff) <= 2 * error
+    ? { kind: "same", prev: before, diff }
+    : { kind: "changed", prev: before, diff, percent: null };
 }
 
 /** 가운데 몇인지. 30 이 안 되면 비율로 바꾸지 않고 수를 그대로 보이고, 아무도 없으면 짓지 않는다 */

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it, mock } from "node:test";
@@ -57,6 +57,7 @@ describe("배포본", () => {
   const token = (audience = AUD) =>
     new SignJWT({}).setProtectedHeader({ alg: "RS256", kid: "k1" }).setIssuedAt().setIssuer(TEAM)
       .setAudience(audience).setExpirationTime("5m").sign(key);
+  const font = async () => `/fonts/${(await readdir(join(root, "dist/web/fonts")))[0]}`;
   const visit = (path: string, jwt?: string) =>
     server.fetch(`https://admin.wooncloud.com${path}`, { headers: jwt ? { "Cf-Access-Jwt-Assertion": jwt } : {} });
 
@@ -66,7 +67,7 @@ describe("배포본", () => {
   });
 
   it("화면 파일까지 로그인 없이는 아무것도 나가지 않는다", async () => {
-    for (const path of ["/", "/index.html", "/app.js", "/styles.css", "/logo.webp", "/inquiries", "/api/todo", "/api/inquiries/1"])
+    for (const path of ["/", "/index.html", "/app.js", "/styles.css", "/icon.png", "/icons/sorifold.webp", await font(), "/inquiries", "/api/todo", "/api/inquiries/1"])
       for (const jwt of [undefined, "a.b.c", await token("0".repeat(64))]) {
         const response = await visit(path, jwt);
         assert.equal(response.status, 403, path);
@@ -87,7 +88,14 @@ describe("배포본", () => {
     }
     const script = await visit("/app.js", jwt);
     assert.match(script.headers.get("content-type") ?? "", /javascript/);
+    assert.equal(script.headers.get("cache-control"), "no-store");
     await script.arrayBuffer();
+    // 글꼴은 함께 내보내고, 그것만 브라우저에 두게 한다
+    const type = await visit(await font(), jwt);
+    assert.equal(type.headers.get("content-type"), "font/woff2");
+    assert.match(type.headers.get("cache-control") ?? "", /^private, max-age/);
+    assert.match(type.headers.get("content-security-policy") ?? "", /font-src 'self'/);
+    await type.arrayBuffer();
     const todo = await visit("/api/todo", jwt);
     assert.deepEqual(await todo.json(), { ok: 1 });
     assert.equal(outside.filter((url) => url.startsWith(TEAM)).length, 1, "공개 키는 한 번만 받는다");

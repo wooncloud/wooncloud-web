@@ -3,13 +3,13 @@ import type { Inquiry, InquiryList, InquiryRow, InquiryStatus } from "../../shar
 import { apps, appName, GENERAL } from "../../shared/apps.ts";
 import { post, useApi } from "../data.ts";
 import { elapsed, kindLabel, num, statusLabel, when } from "../format.ts";
-import { go, withQuery } from "../router.ts";
-import { Empty, Failed, Fresh, Icon, PageHead, Skeleton } from "../ui.tsx";
+import { AppIcon, Icon } from "../icons.tsx";
 import { mailLink } from "../mail.ts";
+import { Wait } from "../marks.tsx";
+import { go, withQuery } from "../router.ts";
+import { Empty, Failed, Fresh, IconButton, PageTitle, Skeleton } from "../ui.tsx";
 
 const STATUSES = ["new", "replied", "closed"] as const;
-/** 이만큼 기다리게 했으면 눈에 띄게 한다 */
-const LATE_DAYS = 3;
 
 /** 누가 답을 기다리고 있나? */
 export function InquiriesPage({ url, onChange }: { url: URL; onChange: () => void }) {
@@ -39,41 +39,34 @@ export function InquiriesPage({ url, onChange }: { url: URL; onChange: () => voi
   };
 
   return (
-    <div class={id ? "inquiries is-open" : "inquiries"}>
-      <div class="inquiry-side">
-        <PageHead title="문의" />
-        <Filters url={url} status={status} data={data} />
-        {lost && lost !== id && (
-          <p class="notice is-bad" role="alert">
-            <span>메모를 저장하지 못했습니다. 적던 글은 이 창에 남아 있습니다.</span>
-            <a class="more" href={withQuery(url, { id: lost })}>
-              그 문의 열기
-            </a>
-          </p>
-        )}
-        {error ? (
-          <Failed error={error} retry={loaded.reload} />
-        ) : !data ? (
-          <Skeleton rows={5} height={76} />
-        ) : !data.rows.length ? (
-          <Nothing status={status} filtered={filtered} />
-        ) : (
-          <Fresh loading={loading}>
-            <p class="note list-note">
-              {num(data.total)}건 · {status === "new" ? "오래 기다린 것부터" : "새것부터"}
-            </p>
-            <Rows key={path} path={path} first={data} url={url} picked={id} />
-          </Fresh>
-        )}
+    <>
+      <PageTitle title="문의" />
+      <Filters url={url} status={status} data={data} />
+      {lost && lost !== id && (
+        <p class="notice is-bad" role="alert">
+          저장하지 못한 메모가 있습니다
+          <a class="button" href={withQuery(url, { id: lost })}>
+            열기
+          </a>
+        </p>
+      )}
+      <div class={id ? "inquiries is-open" : "inquiries"}>
+        <section class="pane is-list inquiry-list" aria-label="문의 목록">
+          {error ? (
+            <Failed error={error} retry={loaded.reload} />
+          ) : !data ? (
+            <Skeleton height={300} />
+          ) : !data.rows.length ? (
+            <Empty>{filtered ? "조건에 맞는 문의가 없습니다" : status === "new" ? "답할 문의가 없습니다" : "아직 문의가 없습니다"}</Empty>
+          ) : (
+            <Fresh loading={loading}>
+              <Rows key={path} path={path} first={data} url={url} picked={id} />
+            </Fresh>
+          )}
+        </section>
+        {id && <Detail key={id} id={id} onBack={back} onChange={changed} drafts={drafts} setLost={setLost} />}
       </div>
-      <div class="inquiry-main">
-        {id ? (
-          <Detail key={id} id={id} onBack={back} onChange={changed} drafts={drafts} setLost={setLost} />
-        ) : data && !data.rows.length ? null : (
-          <p class="inquiry-hint">왼쪽에서 문의를 고르면 여기에 펼쳐집니다.</p>
-        )}
-      </div>
-    </div>
+    </>
   );
 }
 
@@ -94,60 +87,54 @@ function Filters({ url, status, data }: { url: URL; status: string; data?: Inqui
     return () => clearTimeout(wait);
   }, [text]);
 
-  const count = (value: number | undefined) => (data ? ` ${num(value ?? 0)}` : "");
   const total = data && Object.values(data.status).reduce((sum, value) => sum + value, 0);
   const slugs = [...new Set([...apps.map(({ slug }) => slug), GENERAL, ...Object.keys(data?.app ?? {})])];
   const pick = (key: string) => (event: { currentTarget: HTMLSelectElement }) =>
     go(withQuery(url, { [key]: event.currentTarget.value || null, id: null }));
+  const states = [
+    ...STATUSES.map((id) => ({ id, label: statusLabel[id], count: data?.status[id] ?? 0 })),
+    { id: "all", label: "모두", count: total ?? 0 },
+  ];
 
   return (
-    <div class="filters">
-      <div class="segmented" role="group" aria-label="상태">
-        {STATUSES.map((value) => (
+    <div class="bar">
+      <div class="seg" role="group" aria-label="상태">
+        {states.map(({ id, label, count }) => (
           <button
-            key={value}
+            key={id}
             type="button"
-            aria-pressed={status === value}
-            onClick={() => go(withQuery(url, { status: value === "new" ? null : value, id: null }))}
+            aria-pressed={status === id}
+            onClick={() => go(withQuery(url, { status: id === "new" ? null : id, id: null }))}
           >
-            {statusLabel[value]}
-            <span class="count">{count(data?.status[value])}</span>
+            {label} {data && <span class="count">{num(count)}</span>}
           </button>
         ))}
-        <button type="button" aria-pressed={status === "all"} onClick={() => go(withQuery(url, { status: "all", id: null }))}>
-          모두<span class="count">{count(total)}</span>
-        </button>
       </div>
-      <div class="filter-row">
-        <label class="field">
-          <span class="sr-only">앱</span>
-          <select value={params.get("app") ?? ""} onChange={pick("app")}>
-            <option value="">모든 앱</option>
-            {slugs.map((slug) => (
-              <option key={slug} value={slug}>
-                {appName(slug)}
-                {data && ` (${num(data.app[slug] ?? 0)})`}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label class="field">
-          <span class="sr-only">종류</span>
-          <select value={params.get("kind") ?? ""} onChange={pick("kind")}>
-            <option value="">모든 종류</option>
-            {(["question", "bug", "idea"] as const).map((kind) => (
-              <option key={kind} value={kind}>
-                {kindLabel[kind]}
-                {data && ` (${num(data.kind[kind] ?? 0)})`}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label class="field field-search">
-          <span class="sr-only">이름, 이메일, 내용, 메모에서 찾기</span>
+      <div class="fields">
+        <select aria-label="앱" value={params.get("app") ?? ""} onChange={pick("app")}>
+          <option value="">모든 앱</option>
+          {slugs.map((slug) => (
+            <option key={slug} value={slug}>
+              {appName(slug)}
+              {data && ` (${num(data.app[slug] ?? 0)})`}
+            </option>
+          ))}
+        </select>
+        <select aria-label="종류" value={params.get("kind") ?? ""} onChange={pick("kind")}>
+          <option value="">모든 종류</option>
+          {(["question", "bug", "idea"] as const).map((kind) => (
+            <option key={kind} value={kind}>
+              {kindLabel[kind]}
+              {data && ` (${num(data.kind[kind] ?? 0)})`}
+            </option>
+          ))}
+        </select>
+        <label class="search">
+          <Icon name="search" size={16} />
           <input
             type="search"
-            placeholder="이름, 이메일, 내용, 메모"
+            aria-label="이름, 이메일, 내용, 메모에서 찾기"
+            placeholder="찾기"
             maxLength={100}
             value={text}
             onInput={(event) => setText(event.currentTarget.value)}
@@ -157,15 +144,6 @@ function Filters({ url, status, data }: { url: URL; status: string; data?: Inqui
     </div>
   );
 }
-
-const Nothing = ({ status, filtered }: { status: string; filtered: boolean }) =>
-  filtered ? (
-    <Empty title="조건에 맞는 문의가 없습니다">앱, 종류, 찾는 말을 바꿔 보세요.</Empty>
-  ) : status === "new" ? (
-    <Empty title="답할 문의가 없습니다">새 문의가 오면 여기에 놓입니다.</Empty>
-  ) : (
-    <Empty title="아직 문의가 없습니다">wooncloud.com/support 에서 보낸 문의가 여기에 쌓입니다.</Empty>
-  );
 
 function Rows({ path, first, url, picked }: { path: string; first: InquiryList; url: URL; picked: string | null }) {
   const [rest, setRest] = useState<InquiryRow[]>([]);
@@ -184,27 +162,36 @@ function Rows({ path, first, url, picked }: { path: string; first: InquiryList; 
 
   return (
     <>
-      <ul class="inquiry-list">
+      <ul>
         {rows.map((row) => (
           <li key={row.id}>
-            <a data-id={row.id} href={withQuery(url, { id: String(row.id) })} aria-current={picked === String(row.id) ? "true" : undefined}>
-              <span class="inquiry-top">
-                <span>
-                  {appName(row.app)} · {kindLabel[row.kind]}
-                </span>
-                <Waiting row={row} />
+            <a
+              class="row inquiry-row"
+              data-id={row.id}
+              href={withQuery(url, { id: String(row.id) })}
+              aria-current={picked === String(row.id) ? "true" : undefined}
+            >
+              <AppIcon slug={row.app} />
+              <span class="inquiry-name">
+                <span class="t">{row.name}</span>
+                {row.has_memo && (
+                  <>
+                    <Icon name="note" size={15} />
+                    <span class="sr-only">메모 있음</span>
+                  </>
+                )}
               </span>
-              <span class="inquiry-name">{row.name}</span>
-              <span class="inquiry-preview">{row.preview}</span>
-              {row.has_memo && <span class="inquiry-memo">메모 있음</span>}
+              <span class="t inquiry-preview">{row.preview}</span>
+              <span class="m inquiry-kind">{kindLabel[row.kind]}</span>
+              <Answered row={row} />
             </a>
           </li>
         ))}
       </ul>
       {more.error && <Failed error={more.error} retry={more.reload} />}
       {rows.length < first.total && (
-        <button type="button" class="button wide" disabled={more.loading} onClick={() => setOffset(rows.length)}>
-          {more.loading ? "불러오는 중" : `더 보기 (${num(first.total - rows.length)}건 남음)`}
+        <button type="button" class="more" disabled={more.loading} onClick={() => setOffset(rows.length)}>
+          {more.loading ? "불러오는 중" : `${num(first.total - rows.length)}건 더`}
         </button>
       )}
     </>
@@ -212,18 +199,11 @@ function Rows({ path, first, url, picked }: { path: string; first: InquiryList; 
 }
 
 /** 답할 것이면 얼마나 기다렸는지, 답했으면 며칠 걸렸는지 */
-function Waiting({ row }: { row: Pick<InquiryRow, "status" | "created_at" | "replied_at"> }) {
-  if (row.status === "new") {
-    const { days, text } = elapsed(row.created_at);
-    return (
-      <span class={days >= LATE_DAYS ? "wait is-late" : "wait"}>{text ? `${text}째 기다림` : "방금 옴"}</span>
-    );
-  }
-  if (row.replied_at) {
-    const took = elapsed(row.created_at, Date.parse(row.replied_at)).text;
-    return <span class="wait">{took ? `${took} 만에 답함` : "바로 답함"}</span>;
-  }
-  return <span class="wait">{statusLabel[row.status]}</span>;
+function Answered({ row }: { row: Pick<InquiryRow, "status" | "created_at" | "replied_at"> }) {
+  if (row.status === "new") return <Wait since={row.created_at} />;
+  if (!row.replied_at) return <span class="wait">{statusLabel[row.status]}</span>;
+  const took = elapsed(row.created_at, Date.parse(row.replied_at)).text;
+  return <span class="wait">{took ? `${took} 만에 답함` : "바로 답함"}</span>;
 }
 
 function Detail({
@@ -242,7 +222,7 @@ function Detail({
   const loaded = useApi<Inquiry>(/^\d{1,15}$/.test(id) ? `/api/inquiries/${id}` : "/api/inquiries/0", { keep: false });
   const { data, error } = loaded;
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [message, setMessage] = useState<{ text: string; bad?: boolean; seen?: boolean } | null>(null);
 
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const top = useRef<HTMLButtonElement>(null);
@@ -262,7 +242,8 @@ function Detail({
     return sent.then(
       (next) => {
         loaded.replace(next);
-        setMessage({ text: done });
+        // 상태는 단추에서 바로 보이므로 소리로만 알린다
+        setMessage({ text: done, seen: "status" in body });
         onChange();
         return true;
       },
@@ -278,83 +259,64 @@ function Detail({
     setBusy(false);
   };
   const saveMemo = async (memo: string) => {
-    if (await save({ memo }, "메모를 저장했습니다.")) {
+    if (await save({ memo }, "메모 저장함")) {
       if (drafts.get(id) === memo) drafts.delete(id);
       setLost(null);
     } else setLost(id);
   };
 
   return (
-    <article class="inquiry">
+    <article class="pane inquiry">
       <button ref={top} type="button" class="more inquiry-back" onClick={onBack}>
-        <Icon name="back" size={16} /> 목록으로
+        <Icon name="back" size={16} /> 목록
       </button>
       {error ? (
         <Failed error={error} retry={loaded.reload} />
       ) : !data ? (
-        <Skeleton rows={6} height={28} />
+        <Skeleton height={300} />
       ) : (
         <>
           <header class="inquiry-head">
-            <p class="inquiry-top">
-              <span>
-                {appName(data.app)} · {kindLabel[data.kind]}
-              </span>
-              <Waiting row={data} />
-            </p>
-            <h2>{data.name}</h2>
-            <p class="inquiry-mail">{data.email}</p>
-          </header>
-          <dl class="facts">
+            <AppIcon slug={data.app} />
             <div>
-              <dt>받은 때</dt>
-              <dd>{when(data.created_at)}</dd>
+              <h2>{data.name}</h2>
+              <p class="m">{data.email}</p>
             </div>
-            {data.app_version && (
-              <div>
-                <dt>앱 버전</dt>
-                <dd>{data.app_version}</dd>
-              </div>
-            )}
-            {data.os && (
-              <div>
-                <dt>OS</dt>
-                <dd>{data.os}</dd>
-              </div>
-            )}
-            {data.replied_at && (
-              <div>
-                <dt>답한 때</dt>
-                <dd>{when(data.replied_at)}</dd>
-              </div>
-            )}
-          </dl>
+            {data.status === "new" && <Wait since={data.created_at} />}
+            <IconButton icon="close" label="닫고 목록 보기" onClick={onBack} />
+          </header>
+          <ul class="facts">
+            <li>{kindLabel[data.kind]}</li>
+            <li>
+              {appName(data.app)} {data.app_version}
+            </li>
+            {data.os && <li>{data.os}</li>}
+            <li>{when(data.created_at)}</li>
+            {data.replied_at && <li>{when(data.replied_at)} 답함</li>}
+          </ul>
           <p class="inquiry-message">{data.message}</p>
           <div class="actions">
             <a class="button is-main" href={mailLink(data)}>
               <Icon name="mail" size={16} /> 메일로 답하기
             </a>
-            {data.status !== "replied" && (
-              <button type="button" class="button" disabled={busy} onClick={() => move("replied", "답함으로 옮겼습니다.")}>
-                답함으로 표시
-              </button>
-            )}
-            {data.status !== "closed" && (
-              <button type="button" class="button" disabled={busy} onClick={() => move("closed", "닫았습니다.")}>
-                닫기
-              </button>
-            )}
-            {data.status !== "new" && (
-              <button type="button" class="button" disabled={busy} onClick={() => move("new", "답할 것으로 되돌렸습니다.")}>
-                답할 것으로 되돌리기
-              </button>
-            )}
+            <div class="seg" role="group" aria-label="상태 바꾸기">
+              {STATUSES.map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  aria-pressed={data.status === status}
+                  disabled={busy}
+                  onClick={() => data.status !== status && move(status, `${statusLabel[status]}으로 옮김`)}
+                >
+                  {statusLabel[status]}
+                </button>
+              ))}
+            </div>
+            <p class={message?.bad ? "saved is-bad" : message?.seen ? "sr-only" : "saved"} role="status">
+              {message?.text}
+            </p>
           </div>
-          {data.status === "new" && <p class="note">메일을 보낸 뒤 답함으로 표시해 주세요. 보냈는지는 여기서 알 수 없습니다.</p>}
           <Memo saved={data.memo} draft={drafts.get(id)} keep={(memo) => drafts.set(id, memo)} save={saveMemo} />
-          <p class={message?.bad ? "saved is-bad" : "saved"} role="status">
-            {message?.text}
-          </p>
         </>
       )}
     </article>
@@ -398,12 +360,18 @@ function Memo({
         void submit();
       }}
     >
-      <label for="memo">메모</label>
+      <div class="memo-head">
+        <label for="memo">메모</label>
+        {dirty && (
+          <button type="submit" class="button" disabled={over > 0}>
+            저장
+          </button>
+        )}
+      </div>
       <textarea
         id="memo"
         rows={3}
         value={text}
-        placeholder="나만 봅니다"
         aria-invalid={over > 0}
         onInput={(event) => {
           setText(event.currentTarget.value);
@@ -414,12 +382,9 @@ function Memo({
       />
       {over > 0 && (
         <p class="field-error" role="alert">
-          2,000자까지 적을 수 있습니다. {num(over)}자를 줄여 주세요.
+          {num(over)}자 넘침
         </p>
       )}
-      <button type="submit" class="button" disabled={!dirty || over > 0}>
-        메모 저장
-      </button>
     </form>
   );
 }

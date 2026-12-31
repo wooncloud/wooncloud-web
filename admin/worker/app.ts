@@ -4,6 +4,7 @@ const POLICY = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
+  "font-src 'self'",
   "img-src 'self' data:",
   "connect-src 'self'",
   "base-uri 'none'",
@@ -11,11 +12,12 @@ const POLICY = [
   "frame-ancestors 'none'",
 ].join("; ");
 
-/** 모든 답에 붙는 머리말. 문의가 오가는 곳이라 어디에도 남기지 않는다 */
+/** 모든 답에 붙는 머리말. 문의가 오가는 곳이라 어디에도 남기지 않는다. 공개 사이트에도 있는 글꼴만 브라우저에 둔다 */
 export function secure(response: Response): Response {
   const headers = new Headers(response.headers);
+  const font = response.ok && headers.get("Content-Type") === "font/woff2";
   headers.set("Content-Security-Policy", POLICY);
-  headers.set("Cache-Control", "no-store");
+  headers.set("Cache-Control", font ? "private, max-age=31536000, immutable" : "no-store");
   headers.set("Cross-Origin-Opener-Policy", "same-origin");
   headers.set("Cross-Origin-Resource-Policy", "same-origin");
   headers.set("Permissions-Policy", "camera=(), geolocation=(), microphone=()");

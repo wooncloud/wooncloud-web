@@ -1,281 +1,391 @@
-import { useEffect, useId, useRef, useState } from "preact/hooks";
-import type { Slot, Unit } from "../shared/types.ts";
-import { ENOUGH } from "./compare.ts";
-import { axisDay, fullDay, num, slotHour } from "./format.ts";
+import { useCallback, useEffect, useId, useRef, useState } from "preact/hooks";
+import { shiftDay, type Range } from "../shared/period.ts";
+import type { Unit } from "../shared/types.ts";
+import { canCompare, ENOUGH } from "./compare.ts";
+import { axisDay, fullDay, num, slotHour, span } from "./format.ts";
+import type { Point } from "./points.ts";
 import { ticks } from "./ticks.ts";
+import { hideTip, showTip, type Tip } from "./tip.tsx";
+import { IconButton, Pane } from "./ui.tsx";
 
-const HEIGHT = 220;
-const PAD = { top: 12, right: 10, bottom: 24, left: 40 };
+type Values = (number | null)[];
+type Mark = [index: number, text: string];
+type Span = [from: number, to: number];
+
+const TOP = 22;
+const BOTTOM = 28;
+const RIGHT = 4;
+
+/** 이어진 곳끼리 나눈 [처음, 끝]. 모르는 자리에서는 선을 끊는다 */
+function runs(values: Values, from: number, to: number): Span[] {
+  const out: Span[] = [];
+  for (let index = from; index < to; index += 1) {
+    if (values[index] === null) continue;
+    const last = out.at(-1);
+    if (last && last[1] === index - 1) last[1] = index;
+    else out.push([index, index]);
+  }
+  return out;
+}
+
+/** 위쪽만 둥근 막대 */
+function column(left: number, top: number, base: number, thick: number) {
+  const r = Math.min(4, thick / 2, base - top);
+  const right = left + thick;
+  return `M${left} ${base}V${top + r}Q${left} ${top} ${left + r} ${top}H${right - r}Q${right} ${top} ${right} ${top + r}V${base}`;
+}
 
 /**
- * 날짜별(하루만 볼 때는 시간별) 그래프. 띄엄띄엄한 건수는 막대로, 이어지는 흐름은 선으로 그린다.
- * 앞 기간은 회색으로 같은 자리에 겹친다. 마우스, 손가락, 화살표 키로 한 칸씩 읽고, 표로도 볼 수 있다.
+ * 그래프 하나. 이어지는 흐름은 선으로, 띄엄띄엄한 횟수는 막대로 그린다. 지금은 잉크, 앞 기간은 회색이다.
+ * 마우스, 손가락, 화살표 키로 한 칸씩 읽는다.
  */
-export function TimeChart({
-  series,
-  metric,
-  unit,
-  label,
-  prevLabel,
-  since,
-  partial,
-  shape = "line",
-}: {
-  series: Slot[];
-  metric: string;
-  unit: Unit;
+function Plot({ label, now, prev = [], slots, shape, height, open = false, whole = true, peak = true, weekends = [], marks, read }: {
   label: string;
-  /** 비우면 앞 기간을 그리지 않는다 */
-  prevLabel?: string;
-  /** 기록을 시작한 날. 그 앞은 0 이 아니라 모르는 것이므로 그리지 않는다 */
-  since: string | null;
-  /** 마지막 칸이 아직 다 차지 않았는지 */
-  partial: boolean;
-  shape?: "line" | "bar";
+  now: Values;
+  prev?: Values;
+  slots: number;
+  shape: "line" | "bar";
+  height: number;
+  /** 마지막 칸이 아직 다 차지 않았는지. 점선으로 그어 줄어든 것으로 읽히지 않게 한다 */
+  open?: boolean;
+  whole?: boolean;
+  /** 가장 높은 곳에 수를 적을지 */
+  peak?: boolean;
+  weekends?: Span[];
+  marks: (gap: number) => Mark[];
+  read: (index: number) => Omit<Tip, "x" | "y"> & { said: string };
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [at, setAt] = useState<number | null>(null);
-  const [table, setTable] = useState(false);
+  const gone = useCallback(() => setAt(null), []);
   const id = useId();
-
   useEffect(() => {
     if (!box.current) return;
     const watch = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
     watch.observe(box.current);
-    return () => watch.disconnect();
-  }, [table]);
+    return () => {
+      watch.disconnect();
+      hideTip();
+    };
+  }, []);
 
-  const now = series.map((slot) => slot[metric] ?? 0);
-  const prev = prevLabel ? series.map((slot) => slot[`prev_${metric}`] ?? 0) : [];
-  // 하루를 볼 때는 아직 오지 않은 시간도 자리를 비워 둔다
-  const slots = unit === "hour" ? 24 : series.length;
-  const scale = ticks(Math.max(...now, ...prev, 0));
+  const bar = shape === "bar";
+  const two = prev.some((value) => value !== null);
+  const last = now.length - 1;
+  const highest = Math.max(0, ...now.map((value) => value ?? 0));
+  const scale = ticks(Math.max(highest, ...prev.map((value) => value ?? 0)), whole);
   const top = scale[scale.length - 1];
-  const inner = Math.max(0, width - PAD.left - PAD.right);
+  const left = Math.max(26, num(top).length * 8 + 12);
+  const inner = Math.max(0, width - left - RIGHT);
   const band = inner / slots;
-  const x = (index: number) =>
-    shape === "bar" || slots === 1
-      ? PAD.left + band * (index + 0.5)
-      : PAD.left + (inner * index) / (slots - 1);
-  const y = (value: number) => PAD.top + (HEIGHT - PAD.top - PAD.bottom) * (1 - value / top);
-  const base = y(0);
+  const gap = bar ? band : inner / Math.max(1, slots - 1);
+  const x = (index: number) => (bar ? left + band * (index + 0.5) : left + gap * index);
+  const base = height - BOTTOM;
+  const y = (value: number) => base - (base - TOP) * (value / top);
+  const spot = (values: Values, index: number) => `${x(index).toFixed(1)} ${y(values[index] ?? 0).toFixed(1)}`;
+  // h0 은 홀로 떨어진 한 점도 둥근 점으로 보이게 한다
+  const line = (values: Values, [from, to]: Span) =>
+    `M${spot(values, from)}h0${Array.from({ length: to - from }, (_, index) => `L${spot(values, from + index + 1)}`).join("")}`;
+  const full = open && last > 0 ? last : now.length;
+  const thick = Math.max(2, Math.min(two ? 14 : 24, (band - 4) / (two ? 2 : 1) - 1));
 
-  const slotName = (slot: Slot) => (unit === "hour" ? slotHour(slot.at) : fullDay(slot.at));
-  const isNow = (index: number) => partial && index === series.length - 1;
-  const known = (index: number) => since !== null && series[index].at.slice(0, 10) >= since;
-  const first = Math.max(0, series.findIndex((_, index) => known(index)));
-  const every = Math.max(1, Math.ceil(slots / Math.max(2, Math.floor(inner / 64))));
-  /** from 부터 to 앞까지 잇는 선 */
-  const line = (values: number[], from = 0, to = values.length) =>
-    values
-      .slice(from, to)
-      .map((value, index) => `${index ? "L" : "M"}${x(from + index).toFixed(1)} ${y(value).toFixed(1)}`)
-      .join("");
-  const thick = Math.min(24, Math.max(2, band - 2));
-
-  // 양 끝의 글자가 잘리지 않게 안쪽으로 붙인다
-  const anchor = (index: number) =>
-    shape === "bar" || slots === 1 ? "middle" : index === 0 ? "start" : index === slots - 1 ? "end" : "middle";
-  // 아직 다 차지 않은 마지막 칸으로 가는 선은 점선으로 그어, 줄어든 것으로 읽히지 않게 한다
-  const whole = partial && now.length - first > 1 ? now.length - 1 : now.length;
-
-  const pick = (clientX: number) => {
-    const left = box.current?.getBoundingClientRect().left ?? 0;
-    const spot = clientX - left - PAD.left;
-    const index = shape === "bar" ? Math.floor(spot / band) : Math.round((spot / inner) * (slots - 1));
-    setAt(Math.min(Math.max(index, 0), series.length - 1));
+  const chosen = at !== null && at <= last ? at : null;
+  const move = (index: number, clientY?: number) => {
+    const next = Math.min(Math.max(index, 0), last);
+    const { said: _, ...tip } = read(next);
+    const { left: edge, top: ceiling } = box.current!.getBoundingClientRect();
+    setAt(next);
+    showTip({ x: edge + x(next), y: clientY ?? ceiling + y(now[next] ?? 0) + 20, gone, ...tip });
   };
-  const chosen = at !== null && at < series.length ? at : null;
-  const total = now.reduce((sum, value) => sum + value, 0);
+  const point = (event: PointerEvent) => {
+    const across = event.clientX - box.current!.getBoundingClientRect().left - left;
+    move(bar ? Math.floor(across / band) : Math.round(across / gap), event.clientY);
+  };
+  const best = peak && highest > 0 ? now.indexOf(highest) : -1;
+  // 끝에 걸려 하루만 보이는 주말보다 온전한 주말에 이름을 단다
+  const named = weekends.find(([from, to]) => to > from) ?? weekends[0];
+  // 오른쪽 끝의 글자가 잘리지 않게 안쪽으로 붙인다. 왼쪽은 눈금 자리가 있어 넉넉하다
+  const anchor = (index: number) => (!bar && index === slots - 1 ? "end" : "middle");
 
   return (
-    <figure class="chart">
-      <figcaption class="chart-head">
-        <span class="legend">
-          <span class={`key key-${shape}`} aria-hidden="true" /> {label}
-          {prevLabel && (
+    <div
+      ref={box}
+      class="plot"
+      style={{ height: `${height}px` }}
+      tabIndex={0}
+      role="group"
+      aria-label={`${label} 그래프. 좌우 화살표 키로 읽습니다`}
+      aria-describedby={id}
+      onPointerMove={point}
+      onPointerDown={point}
+      // 손가락은 떼어도 값을 남긴다. 다른 곳을 누르면 닫힌다
+      onPointerLeave={(event) => event.pointerType !== "touch" && hideTip()}
+      onPointerCancel={hideTip}
+      onBlur={hideTip}
+      onKeyDown={(event) => {
+        const moves: Record<string, number> = {
+          ArrowLeft: (chosen ?? last + 1) - 1,
+          ArrowRight: (chosen ?? -1) + 1,
+          Home: 0,
+          End: last,
+        };
+        if (!(event.key in moves)) return;
+        event.preventDefault();
+        move(moves[event.key]);
+      }}
+    >
+      {width > 0 && (
+        <svg width={width} height={height} aria-hidden="true">
+          {weekends.map((days) => {
+            const start = Math.max(left, x(days[0]) - gap / 2);
+            const end = Math.min(width - RIGHT, x(days[1]) + gap / 2);
+            return (
+              <g key={days[0]}>
+                <rect class="weekend" x={start} y={TOP} width={end - start} height={base - TOP} />
+                {days === named && (
+                  <text x={(start + end) / 2} y={TOP - 7} text-anchor="middle">
+                    주말
+                  </text>
+                )}
+              </g>
+            );
+          })}
+          {scale.map((value) => (
+            <g key={value}>
+              <path class={value ? "grid" : "axis"} d={`M${left} ${Math.round(y(value)) + 0.5}H${width - RIGHT}`} />
+              <text x={left - 10} y={y(value) + 4.5} text-anchor="end">
+                {num(value)}
+              </text>
+            </g>
+          ))}
+          {marks(gap).map(([index, text]) => (
+            <text key={index} x={x(index)} y={height - 6} text-anchor={anchor(index)}>
+              {text}
+            </text>
+          ))}
+          {bar ? (
             <>
-              <span class="key key-prev" aria-hidden="true" /> {prevLabel}
-            </>
-          )}
-        </span>
-        <button type="button" class="more" aria-pressed={table} onClick={() => setTable(!table)}>
-          {table ? "그래프로 보기" : "표로 보기"}
-        </button>
-      </figcaption>
-      {table ? (
-        <div class="scroll-box" tabIndex={0} role="region" aria-label={`${label} 표`}>
-          <table class="plain-table">
-            <thead>
-              <tr>
-                <th scope="col">{unit === "hour" ? "시각" : "날짜"}</th>
-                <th scope="col">{label}</th>
-                {prevLabel && <th scope="col">{prevLabel}</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {series.map((slot, index) => (
-                <tr key={slot.at}>
-                  <th scope="row">
-                    {slotName(slot)}
-                    {isNow(index) && " (지금까지)"}
-                  </th>
-                  <td>{known(index) ? num(now[index]) : "기록 전"}</td>
-                  {prevLabel && <td>{num(prev[index])}</td>}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div
-          ref={box}
-          class="plot"
-          style={{ height: `${HEIGHT}px` }}
-          tabIndex={0}
-          role="group"
-          aria-label={`${label} 그래프. 좌우 화살표 키로 한 칸씩 읽습니다.`}
-          aria-describedby={id}
-          onPointerMove={(event) => pick(event.clientX)}
-          onPointerDown={(event) => pick(event.clientX)}
-          onPointerLeave={() => setAt(null)}
-          onBlur={() => setAt(null)}
-          onKeyDown={(event) => {
-            const moves: Record<string, number> = {
-              ArrowLeft: (chosen ?? series.length) - 1,
-              ArrowRight: (chosen ?? -1) + 1,
-              Home: 0,
-              End: series.length - 1,
-            };
-            if (event.key === "Escape") setAt(null);
-            if (!(event.key in moves)) return;
-            event.preventDefault();
-            setAt(Math.min(Math.max(moves[event.key], 0), series.length - 1));
-          }}
-        >
-          {width > 0 && (
-            <svg width={width} height={HEIGHT} aria-hidden="true">
-              {scale.map((value) => (
-                <g key={value}>
-                  <line class={value ? "grid" : "axis"} x1={PAD.left} x2={width - PAD.right} y1={y(value)} y2={y(value)} />
-                  <text class="tick" x={PAD.left - 8} y={y(value)} dy="0.32em" text-anchor="end">
-                    {num(value)}
-                  </text>
-                </g>
-              ))}
-              {Array.from({ length: slots }, (_, index) =>
-                index % every === 0 ? (
-                  <text key={index} class="tick" x={x(index)} y={HEIGHT - 6} text-anchor={anchor(index)}>
-                    {unit === "hour" ? `${index}시` : axisDay(series[index].at)}
-                  </text>
-                ) : null,
-              )}
-              {shape === "bar" ? (
-                <>
-                  {now.map((value, index) =>
-                    value > 0 ? (
-                      <path
-                        key={index}
-                        class={chosen === index ? "column is-on" : "column"}
-                        d={column(x(index), y(value), base, thick)}
-                      />
-                    ) : null,
-                  )}
-                  {prev.map((value, index) => (
-                    <g key={index}>
-                      <line class="prev-case" x1={x(index) - thick / 2 - 3} x2={x(index) + thick / 2 + 3} y1={y(value)} y2={y(value)} />
-                      <line class="prev-mark" x1={x(index) - thick / 2 - 3} x2={x(index) + thick / 2 + 3} y1={y(value)} y2={y(value)} />
-                    </g>
-                  ))}
-                </>
-              ) : (
-                <>
-                  {prevLabel && <path class="prev-line" d={line(prev)} />}
-                  {now.length - first > 1 && <path class="wash" d={`${line(now, first)}L${x(now.length - 1)} ${base}L${x(first)} ${base}Z`} />}
-                  <path class="now-line" d={line(now, first, whole)} />
-                  {whole < now.length && (
+              {chosen !== null && <rect class="wash" x={x(chosen) - band / 2} y={TOP} width={band} height={base - TOP} />}
+              {now.map((value, index) => (
+                <g key={index}>
+                  {Boolean(prev[index]) && <path class="column is-prev" d={column(x(index) - thick - 1, y(prev[index]!), base, thick)} />}
+                  {Boolean(value) && (
                     <path
-                      class="now-line is-open"
-                      d={line(now, whole - 1)}
+                      class={open && index === last ? "column is-open" : "column"}
+                      d={column(x(index) + (two ? 1 : -thick / 2), y(value!), base, thick)}
                     />
                   )}
-                  <circle class="dot" cx={x(now.length - 1)} cy={y(now[now.length - 1])} r={4} />
-                </>
-              )}
-              {chosen !== null && shape === "line" && (
-                <>
-                  <line class="crosshair" x1={x(chosen)} x2={x(chosen)} y1={PAD.top} y2={base} />
-                  {prevLabel && <circle class="dot dot-prev" cx={x(chosen)} cy={y(prev[chosen])} r={4} />}
-                  {known(chosen) && <circle class="dot" cx={x(chosen)} cy={y(now[chosen])} r={5} />}
-                </>
-              )}
-            </svg>
+                </g>
+              ))}
+            </>
+          ) : (
+            <>
+              {runs(now, 0, full).map((run) => (
+                <path key={run[0]} class="wash" d={`${line(now, run)}L${x(run[1])} ${base}L${x(run[0])} ${base}Z`} />
+              ))}
+              {runs(prev, 0, prev.length).map((run) => <path key={run[0]} class="line is-prev" d={line(prev, run)} />)}
+              {runs(now, 0, full).map((run) => <path key={run[0]} class="line" d={line(now, run)} />)}
+              {full <= last && runs(now, last - 1, last + 1).filter(([from, to]) => to > from).map((run) => <path key="open" class="line is-open" d={line(now, run)} />)}
+              {chosen !== null && <path class="cross" d={`M${Math.round(x(chosen)) + 0.5} ${TOP}V${base}`} />}
+              {typeof now[last] === "number" && <circle class={open ? "dot is-open" : "dot"} cx={x(last)} cy={y(now[last])} r={4} />}
+              {chosen !== null && typeof prev[chosen] === "number" && <circle class="dot is-ring is-prev" cx={x(chosen)} cy={y(prev[chosen])} r={4} />}
+              {chosen !== null && typeof now[chosen] === "number" && <circle class="dot is-ring" cx={x(chosen)} cy={y(now[chosen])} r={5} />}
+            </>
           )}
-          {total === 0 && !prev.some(Boolean) && <p class="plot-empty">이 기간에는 없습니다.</p>}
-          {chosen !== null && width > 0 && (
-            <div class="tooltip" style={{ left: `${Math.min(Math.max(x(chosen), 84), width - 84)}px` }}>
-              <p>
-                {slotName(series[chosen])}
-                {isNow(chosen) && " (지금까지)"}
-              </p>
-              <p>
-                <span class={`key key-${shape}`} /> <strong>{known(chosen) ? num(now[chosen]) : "기록 전"}</strong> {label}
-              </p>
-              {prevLabel && (
-                <p>
-                  <span class="key key-prev" /> <strong>{num(prev[chosen])}</strong> {prevLabel}
-                </p>
-              )}
-            </div>
+          {best >= 0 && (
+            <text
+              class="peak"
+              x={best === last && !bar ? x(best) + 4 : Math.max(left + 10, x(best) + (bar && two ? 8 : 0))}
+              y={y(highest) - 9}
+              text-anchor={best === last && !bar ? "end" : "middle"}
+            >
+              {num(highest)}
+            </text>
           )}
-          <p id={id} class="sr-only" aria-live="polite">
-            {chosen !== null &&
-              `${slotName(series[chosen])} ${label} ${known(chosen) ? num(now[chosen]) : "기록 전"}${prevLabel ? `, ${prevLabel} ${num(prev[chosen])}` : ""}`}
-          </p>
-        </div>
+        </svg>
+      )}
+      {!highest && !prev.some(Boolean) && <p class="plot-empty">없음</p>}
+      <p id={id} class="sr-only" aria-live="polite">
+        {chosen !== null && read(chosen).said}
+      </p>
+    </div>
+  );
+}
+
+const HOURS: Mark[] = [0, 6, 12, 18, 23].map((hour) => [hour, `${hour}시`]);
+
+const TableButton = ({ on, onPick }: { on: boolean; onPick: (on: boolean) => void }) => (
+  <IconButton icon={on ? "chart" : "table"} label="표로 보기" title={on ? "그래프로 보기" : "표로 보기"} pressed={on} onClick={() => onPick(!on)} />
+);
+
+/** 그래프와 같은 자리에 놓는 표. 첫 칸이 줄의 이름이다 */
+const Table = ({ label, height, head, rows }: { label: string; height: number; head: string[]; rows: string[][] }) => (
+  <div class="scroll-box" style={{ height: `${height}px` }} tabIndex={0} role="region" aria-label={`${label} 표`}>
+    <table>
+      <thead>
+        <tr>
+          {head.map((name) => (
+            <th key={name} scope="col">
+              {name}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([name, ...values]) => (
+          <tr key={name}>
+            <th scope="row">{name}</th>
+            {values.map((value, index) => (
+              <td key={index}>{value}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
+
+/** 고른 기간의 추세와 앞 기간. 날짜별로, 하루만 볼 때는 시간별로 그린다. 표로도 볼 수 있다 */
+export function TimeChart({ points, range, unit, since, label, shape: daily = "line", whole = true, height = 300 }: {
+  points: Point[];
+  range: Range;
+  unit: Unit;
+  since: string | null;
+  label: string;
+  shape?: "line" | "bar";
+  whole?: boolean;
+  height?: number;
+}) {
+  const [table, setTable] = useState(false);
+  const hourly = unit === "hour";
+  // 한 시간에 몇 명뿐인 수를 선으로 이으면 없는 오르내림이 보인다
+  const shape = hourly ? "bar" : daily;
+  const now = points.map((point) => point.now);
+  const prev = points.map((point) => point.prev);
+  const two = canCompare(since, range);
+  const last = points.length - 1;
+  const small = innerWidth < 768;
+  const tall = small ? 220 : height;
+
+  const day = (index: number) => points[index].at.slice(0, 10);
+  const prevDay = (index: number) => shiftDay(day(index), -range.days);
+  const until = (index: number) => (range.partial && index === last ? " 지금까지" : "");
+  const text = (index: number) => (now[index] === null ? (since && day(index) < since ? "기록 전" : "–") : num(now[index]));
+  const before = (index: number) => (prev[index] === null ? "–" : num(prev[index]));
+  const name = (index: number) => (hourly ? slotHour(points[index].at) : fullDay(day(index))) + until(index);
+  const read = (index: number) => ({
+    title: hourly ? name(index) : undefined,
+    rows: [
+      { key: "now" as const, value: text(index), label: hourly ? fullDay(day(index)) : name(index) },
+      ...(two ? [{ key: "prev" as const, value: before(index), label: fullDay(prevDay(index)) }] : []),
+    ],
+    said: `${name(index)} ${label} ${text(index)}${two ? `, 이전 기간 ${before(index)}` : ""}`,
+  });
+
+  // 날짜 눈금은 월요일에 맞춘다. 자리가 넉넉하면 날마다 적는다
+  const marks = (gap: number): Mark[] => {
+    if (hourly) return HOURS;
+    const end: Mark = [last, range.partial ? "오늘" : axisDay(day(last))];
+    const every = gap >= 50 || last < 7 ? 1 : 7 * Math.max(1, Math.ceil(52 / (gap * 7)));
+    const first = every === 1 ? 0 : (8 - weekday(day(0))) % 7;
+    const out: Mark[] = [];
+    for (let index = first; index < last; index += every)
+      if (shape === "bar" ? every === 1 || (last - index) * gap > 40 : (last - index) * gap > (range.partial ? 46 : 58)) out.push([index, axisDay(day(index))]);
+    return [...out, end];
+  };
+  const weekends = hourly || points.length > 31 ? [] : runs(points.map((_, index) => (weekday(day(index)) % 6 ? null : 0)), 0, points.length);
+
+  const box = shape === "bar" ? "key is-box" : "key";
+  return (
+    <figure class="chart">
+      <figcaption class="legend">
+        <span class={box}>{span(range.from, range.to)}</span>
+        {two ? (
+          <span class={`${box} is-prev`}>{span(range.prevFrom, range.prevTo)}</span>
+        ) : (
+          <span>이전 기간 기록 없음</span>
+        )}
+        <TableButton on={table} onPick={setTable} />
+      </figcaption>
+      {table ? (
+        <Table
+          label={label}
+          height={tall}
+          head={[hourly ? "시각" : "날짜", label, ...(two ? ["이전 기간"] : [])]}
+          rows={points.map((_, index) => [name(index), text(index), ...(two ? [before(index)] : [])])}
+        />
+      ) : (
+        <Plot
+          key={`${label}${unit}`}
+          label={label}
+          now={now}
+          prev={two ? prev : []}
+          slots={hourly ? 24 : points.length}
+          shape={shape}
+          height={tall}
+          open={range.partial}
+          whole={whole}
+          weekends={weekends}
+          marks={marks}
+          read={read}
+        />
       )}
     </figure>
   );
 }
 
-/** 위쪽만 둥근 막대 */
-function column(center: number, top: number, base: number, thick: number) {
-  const r = Math.min(4, thick / 2, base - top);
-  const left = center - thick / 2;
-  const right = center + thick / 2;
-  return `M${left} ${base}V${top + r}Q${left} ${top} ${left + r} ${top}H${right - r}Q${right} ${top} ${right} ${top + r}V${base}Z`;
+const weekday = (day: string) => new Date(day).getUTCDay();
+
+/** 하루 가운데 언제 오는지. 몇 명 안 될 때 "가장 많은 시각"은 우연이라 적지 않는다 */
+export function HourChart({ hours }: { hours: number[] }) {
+  const [table, setTable] = useState(false);
+  return (
+    <Pane
+      title="시간대"
+      class="is-wide"
+      caps={
+        <>
+          방문자
+          <TableButton on={table} onPick={setTable} />
+        </>
+      }
+    >
+      {table ? (
+        <Table label="시간대별 방문자" height={180} head={["시각", "방문자"]} rows={hours.map((value, hour) => [`${hour}시`, num(value)])} />
+      ) : (
+        <Plot
+          label="시간대별 방문자"
+          now={hours}
+          slots={24}
+          shape="bar"
+          height={180}
+          peak={hours.reduce((sum, value) => sum + value, 0) >= ENOUGH}
+          marks={() => HOURS}
+          read={(hour) => ({
+            rows: [{ value: num(hours[hour]), label: `${hour}시` }],
+            said: `${hour}시 ${num(hours[hour])}명`,
+          })}
+        />
+      )}
+    </Pane>
+  );
 }
 
-/** 하루 가운데 언제 오는지. 스물네 칸짜리 작은 막대 */
-export function HourChart({ hours }: { hours: number[] }) {
-  const top = Math.max(1, ...hours);
-  // 몇 명 안 될 때 "가장 많은 시각"은 우연이라 말하지 않는다
-  const enough = hours.reduce((sum, value) => sum + value, 0) >= ENOUGH;
-  const peak = enough ? hours.indexOf(Math.max(...hours)) : -1;
-  if (!hours.some(Boolean)) return <p class="quiet">이 기간에는 없습니다.</p>;
+/** 칸 안의 작은 추세선. 아직 다 차지 않은 마지막 칸은 뺀다 */
+export function Spark({ points, partial }: { points: Point[]; partial: boolean }) {
+  const all = points.map((point) => point.now);
+  const now = partial && all.length > 2 ? all.slice(0, -1) : all;
+  const top = Math.max(1, ...now.map((value) => value ?? 0));
+  const x = (index: number) => ((index / Math.max(1, now.length - 1)) * 100).toFixed(1);
+  const d = runs(now, 0, now.length)
+    .map(([from, to]) =>
+      now.slice(from, to + 1).map((value, index) => `${index ? "L" : "M"}${x(from + index)} ${(39 - ((value ?? 0) / top) * 37).toFixed(1)}`).join(""),
+    )
+    .join("");
   return (
-    <div class="hours">
-      {enough && (
-        <p class="note">
-          {peak}시 무렵에 가장 많습니다 ({num(hours[peak])}명).
-        </p>
-      )}
-      <ol>
-        {hours.map((value, hour) => (
-          <li key={hour} title={`${hour}시 ${num(value)}명`}>
-            <span class={hour === peak ? "hour-bar is-peak" : "hour-bar"} style={{ height: `${(value / top) * 100}%` }} aria-hidden="true" />
-            <span class="sr-only">
-              {hour}시 {num(value)}명
-            </span>
-          </li>
-        ))}
-      </ol>
-      <div class="hours-axis" aria-hidden="true">
-        {[0, 6, 12, 18].map((hour) => (
-          <span key={hour}>{hour}시</span>
-        ))}
-      </div>
-    </div>
+    <svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+      <path d={d} />
+    </svg>
   );
 }
