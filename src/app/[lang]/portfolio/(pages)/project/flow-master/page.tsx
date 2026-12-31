@@ -1,5 +1,5 @@
 import ProjectPageShell from "@/components/ProjectPageShell";
-import flowMaster from "@/assets/images/project/flow/master.webp";
+import flowMaster from "@/assets/images/project/flow/master-admin.webp";
 import { caseMetadata, type ProjectCase } from "@/lib/caseStudy";
 import type { LangProps } from "@/lib/i18n";
 
