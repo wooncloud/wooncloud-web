@@ -9,14 +9,14 @@ export const GENERAL = "general";
 export type InquiryKind = "question" | "bug" | "idea";
 
 const kindNames: Record<InquiryKind, Localized> = {
-  question: { ko: "문의", en: "Question" },
+  question: { ko: "질문", en: "Question" },
   bug: { ko: "버그", en: "Bug" },
   idea: { ko: "제안", en: "Idea" },
 };
 
 const appNames: Record<string, Localized> = {
   ...Object.fromEntries(apps.map((app) => [app.slug, app.name])),
-  [GENERAL]: { ko: "앱과 무관한 문의", en: "Not about an app" },
+  [GENERAL]: { ko: "그 밖에", en: "Not about an app" },
 };
 
 const choices = <T extends string>(names: Record<T, Localized>, lang: Lang) =>

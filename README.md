@@ -21,20 +21,22 @@
 - 프로젝트 포트폴리오
 - 자격증 및 학력
 - 소셜 링크 (Blog, GitHub, LinkedIn)
-- 앱 소개, 내려받기, 업데이트 주소 (`/apps`)
+- 앱 소개, 내려받기, 업데이트 주소 (`/apps/<slug>`)
 - 앱 문의 (`/support`)
 
 ## 앱을 더하거나 내놓기
 
-`src/lib/data/apps.ts`에 앱을 한 덩어리 더하면 앱 페이지, 홈 목록, sitemap, 문의 선택지, `/apps/<slug>/download`, `/apps/<slug>/latest.json`이 함께 생깁니다. 글은 `{ ko, en }`으로 두 언어를 함께 적고, `paper`에는 다른 앱과 겹치지 않는 색종이 색을 고릅니다. 색은 `src/app/globals.css`의 `[data-paper]`에 있습니다. `release`를 적고 `status`를 `"released"`로 바꾸면 내려받기가 열립니다.
+`src/lib/data/apps.ts`에 앱을 한 덩어리 더하면 앱 페이지, 홈 목록, sitemap, 문의 선택지, `/apps/<slug>/download`, `/apps/<slug>/latest.json`이 함께 생깁니다. 글은 `{ ko, en }`으로 두 언어를 함께 적습니다. 아이콘은 여백 없이 꽉 찬 정사각형 webp(한 변 400px 이상)로 두고, 모서리는 한 변의 22.6%로 둥글립니다. `release`를 적고 `status`를 `"released"`로 바꾸면 내려받기가 열립니다.
+
+앱 목록은 홈에 있습니다. `/apps`와 `/en/apps`는 홈으로 넘깁니다.
 
 `/apps/<slug>/latest.json`은 이미 설치된 앱이 새 버전을 물어보는 주소라 바꾸지 않습니다.
 
 ## 언어와 테마
 
-한국어 주소에는 아무것도 붙이지 않고(`/apps`) 영어 주소에는 `/en`을 붙입니다(`/en/apps`). 페이지는 모두 `src/app/[lang]`에 있고, `next.config.mjs`의 rewrites가 한국어 주소를 안쪽의 `/ko`로 잇습니다. 사이트 안의 링크는 `src/components/LangLink.tsx`를 씁니다.
+한국어 주소에는 아무것도 붙이지 않고(`/support`) 영어 주소에는 `/en`을 붙입니다(`/en/support`). 페이지는 모두 `src/app/[lang]`에 있고, `next.config.mjs`의 rewrites가 한국어 주소를 안쪽의 `/ko`로 잇습니다. 사이트 안의 링크는 `src/components/LangLink.tsx`를 씁니다.
 
-라이트와 다크는 처음에 기기 설정을 따르고, 헤더에서 고르면 그것을 기억합니다. 언어도 헤더에서 바꿉니다. 색은 `src/app/globals.css`의 변수로 정합니다.
+라이트와 다크는 처음에 기기 설정을 따르고, 헤더에서 고르면 그것을 기억합니다. 언어도 헤더에서 바꿉니다. 색은 `src/app/globals.css`의 변수로 정하고, 회색은 모두 무채색입니다.
 
 ## 글꼴
 

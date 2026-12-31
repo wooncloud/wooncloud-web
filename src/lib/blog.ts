@@ -29,7 +29,7 @@ function tag(item: string, name: string): string {
  * 실리게 한다(검색엔진이 블로그 글을 발견하는 경로). 하루 단위 ISR.
  * 블로그가 응답하지 않으면 빈 배열 — 섹션만 빠지고 페이지는 멀쩡하다.
  */
-export async function getRecentPosts(limit = 6): Promise<BlogPost[]> {
+export async function getRecentPosts(): Promise<BlogPost[]> {
   try {
     const res = await fetch(FEED_URL, { next: { revalidate: 86400 } });
     if (!res.ok) return [];
@@ -44,7 +44,7 @@ export async function getRecentPosts(limit = 6): Promise<BlogPost[]> {
           .replaceAll("-", "."),
       }))
       .filter((post) => post.title && post.url.startsWith(`${BLOG_URL}/`))
-      .slice(0, limit);
+      .slice(0, 6);
   } catch {
     return [];
   }

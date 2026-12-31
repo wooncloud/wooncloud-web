@@ -10,11 +10,16 @@ const nextConfig = {
       ["/ko", "/"],
       ["/ko/:path*", "/:path*"],
     ];
-    return moved.map(([source, destination]) => ({
-      source,
-      destination,
-      permanent: true,
-    }));
+    return [
+      ...moved.map(([source, destination]) => ({
+        source,
+        destination,
+        permanent: true,
+      })),
+      // 앱 목록은 홈에 있다. 앱이 늘면 다시 둘 수 있으므로 영구로 넘기지 않는다
+      { source: "/apps", destination: "/", permanent: false },
+      { source: "/en/apps", destination: "/en", permanent: false },
+    ];
   },
   async rewrites() {
     return [

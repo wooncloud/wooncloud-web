@@ -10,7 +10,7 @@ export const siteName: Record<Lang, string> = {
 };
 
 /** globals.css 의 --background 와 같은 색. 브라우저 창틀에 쓴다 */
-export const themeColor = { light: "#f3f5f7", dark: "#1b1c22" };
+export const themeColor = { light: "#ffffff", dark: "#000000" };
 
 export const ogImage: Record<Lang, string> = {
   ko: `${SITE_URL}/og-image.png`,
@@ -29,7 +29,7 @@ interface PageMetadata {
   title: string;
   description: string;
   keywords?: string[];
-  /** 언어를 붙이지 않은 주소. 예: /apps */
+  /** 언어를 붙이지 않은 주소. 예: /support */
   path: string;
 }
 

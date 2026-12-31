@@ -14,7 +14,7 @@ const text = {
 };
 
 const linkClass =
-  "flex h-11 min-w-11 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current]:text-foreground aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8 sm:justify-center sm:px-3";
+  "flex h-11 min-w-11 items-center rounded-md px-2.5 text-[0.9375rem] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current]:text-foreground aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8 sm:justify-center sm:px-3";
 
 export default function SiteHeader() {
   const lang = useLang();
@@ -25,7 +25,7 @@ export default function SiteHeader() {
     <header className="wrap flex flex-wrap items-center pt-2 sm:h-20 sm:flex-nowrap sm:pt-0">
       <Link
         href="/"
-        className="-ml-1 flex h-11 items-center gap-1.5 rounded-md pr-2 text-lg font-extrabold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="-ml-1 flex h-11 items-center gap-1.5 rounded-md pr-2 text-lg font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {/* 로고는 흰 바탕 위의 검은 선이라, 바탕을 화면에 녹여 선만 남긴다 */}
         <Image
