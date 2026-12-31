@@ -1,63 +1,71 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowUp, ListTree } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { ListTree, ArrowUp } from "lucide-react";
-import { navSections } from "@/lib/data/navigation";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { useLang } from "@/lib/useLang";
 
-export default function FloatingButton() {
+const text = {
+  ko: { contents: "목차", open: "목차 열기", top: "맨 위로 이동" },
+  en: { contents: "Contents", open: "Open contents", top: "Back to top" },
+};
+
+interface FloatingButtonProps {
+  sections: { id: string; title: string }[];
+}
+
+export default function FloatingButton({ sections }: FloatingButtonProps) {
   const [open, setOpen] = useState(false);
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "start" });
-      setOpen(false);
-    }
-  };
+  const t = text[useLang()];
 
   return (
-    <div className="fixed z-10 bottom-4 right-4">
-      <div className="flex flex-col gap-2">
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger asChild>
-            <Button size="icon" className="rounded-full" aria-label="목차 열기">
-              <ListTree />
-            </Button>
-          </SheetTrigger>
-          <SheetContent>
-            <nav className="mt-6">
-              <ul className="space-y-2">
-                {navSections.map((section) => (
-                  <li key={section.id}>
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start text-left"
-                      onClick={() => scrollToSection(section.id)}
-                    >
-                      <span className="text-xl font-bold">{section.label}</span>
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </SheetContent>
-        </Sheet>
-
-        <Button
-          size="icon"
-          className="rounded-full"
-          onClick={scrollToTop}
-          aria-label="맨 위로 이동"
-        >
-          <ArrowUp />
-        </Button>
-      </div>
+    <div className="fixed bottom-4 right-4 z-10 flex flex-col gap-2">
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger asChild>
+          <Button
+            size="icon"
+            variant="outline"
+            className="h-11 w-11 rounded-full shadow-sm"
+            aria-label={t.open}
+          >
+            <ListTree />
+          </Button>
+        </SheetTrigger>
+        <SheetContent aria-describedby={undefined}>
+          <SheetTitle>{t.contents}</SheetTitle>
+          <ul className="mt-4 space-y-1">
+            {sections.map(({ id, title }) => (
+              <li key={id}>
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="lg"
+                  className="w-full justify-start px-3 text-base"
+                >
+                  <a href={`#${id}`} onClick={() => setOpen(false)}>
+                    {title}
+                  </a>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </SheetContent>
+      </Sheet>
+      <Button
+        size="icon"
+        variant="outline"
+        className="h-11 w-11 rounded-full shadow-sm"
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        aria-label={t.top}
+      >
+        <ArrowUp />
+      </Button>
     </div>
   );
 }
