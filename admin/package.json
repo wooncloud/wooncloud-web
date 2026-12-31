@@ -1,0 +1,30 @@
+{
+  "name": "wooncloud-admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/local.mjs",
+    "build": "node build.mjs",
+    "types": "wrangler types --include-runtime",
+    "check": "npm run types && tsc -p tsconfig.json && tsc -p web/tsconfig.json",
+    "test": "node --test 'test/*.test.ts'",
+    "test:db": "node --test 'test/db/*.test.ts'",
+    "deploy": "wrangler deploy"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "jose": "^6.3.1",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "ws": "^8.23.4"
+  }
+}
