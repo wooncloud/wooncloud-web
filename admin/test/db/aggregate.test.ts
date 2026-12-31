@@ -136,15 +136,17 @@ describe("90일치 자료를 따로 센 값과 견준다", () => {
         call(`public.admin_visits(${range}, '{"referrer":"google.com","country":"KR","device":"desktop"}')`),
         call(`public.admin_apps(${range})`),
       ]);
-      assert.deepEqual(overview.now, totals(cur));
+      // 자정 바로 뒤에는 오늘 자료가 아직 없다
+      const got = overview.now ?? totals([]);
+      assert.deepEqual(got, totals(cur));
       assert.deepEqual(overview.prev, prev.length ? totals(prev) : null);
       // 날마다의 수를 더하면 기간의 수와 같다. 시간마다의 방문자는 겹칠 수 있어 하루짜리에서는 빼고 본다
       const sum = (key: string) => overview.series.reduce((total: number, item: Record<string, number>) => total + item[key], 0);
-      assert.equal(sum("views"), overview.now.views);
+      assert.equal(sum("views"), got.views);
       assert.equal(sum("prev_downloads"), overview.prev?.downloads ?? 0);
       if (days > 1) {
         assert.equal(overview.series.length, days);
-        assert.equal(sum("visitors"), overview.now.visitors);
+        assert.equal(sum("visitors"), got.visitors);
         assert.equal(sum("prev_visitors"), overview.prev?.visitors ?? 0);
       }
 

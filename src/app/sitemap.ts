@@ -13,7 +13,6 @@ type Page = {
 
 const pages: Page[] = [
   { path: "/", changeFrequency: "weekly", priority: 1.0 },
-  { path: "/apps", changeFrequency: "weekly", priority: 0.9 },
   ...apps.map(
     (app): Page => ({
       path: appPath(app.slug),

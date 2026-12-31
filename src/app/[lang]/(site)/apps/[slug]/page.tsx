@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import Link from "@/components/LangLink";
 import AppAction from "@/components/apps/AppAction";
+import AppIcon from "@/components/apps/AppIcon";
 import AppWindow from "@/components/apps/AppWindow";
 import JsonLd from "@/components/site/JsonLd";
 import { Button } from "@/components/ui/button";
@@ -16,21 +16,19 @@ interface Props {
 const text = {
   ko: {
     person: "운구름",
-    features: "할 수 있는 일",
+    features: "기능",
     screens: "화면",
-    requirements: "필요한 것",
-    support: "문의",
-    supportLead: "궁금한 점이나 버그, 있었으면 하는 기능을 보내 주세요.",
-    supportButton: (name: string) => `${name} 문의 보내기`,
+    requirements: "요구 사항",
+    os: "운영체제",
+    support: (name: string) => `${name} 문의하기`,
   },
   en: {
     person: "wooncloud",
-    features: "What it does",
+    features: "Features",
     screens: "Screens",
-    requirements: "What you need",
-    support: "Support",
-    supportLead: "Send a question, a bug or a feature you’d like to see.",
-    supportButton: (name: string) => `Send a message about ${name}`,
+    requirements: "Requirements",
+    os: "System",
+    support: (name: string) => `Ask about ${name}`,
   },
 };
 
@@ -52,22 +50,6 @@ export async function generateMetadata({ params }: Props) {
   });
 }
 
-/** 왼쪽에 제목, 오른쪽에 내용. 앱 페이지의 모든 묶음이 같은 세로줄에 맞춰 선다 */
-function Row({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="grid gap-x-12 gap-y-6 lg:grid-cols-[14rem_1fr]">
-      <h2 className="text-2xl font-extrabold tracking-tight">{title}</h2>
-      <div>{children}</div>
-    </section>
-  );
-}
-
 export default async function AppPage({ params }: Props) {
   const { lang, slug } = await params;
   const app = getApp(slug);
@@ -76,9 +58,16 @@ export default async function AppPage({ params }: Props) {
   const t = text[lang];
   const name = app.name[lang];
   const [mainScreen, ...otherScreens] = app.screens;
+  const released = app.status === "released";
+  const requirements = [
+    ...(released ? [{ label: t.os, value: app.os[lang] }] : []),
+    ...app.requirements
+      .filter(({ only }) => !only || only === lang)
+      .map(({ label, value }) => ({ label: label[lang], value: value[lang] })),
+  ];
 
   return (
-    <article>
+    <article className="wrap">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -87,7 +76,7 @@ export default async function AppPage({ params }: Props) {
           description: app.tagline[lang],
           url: `${SITE_URL}${langPath(lang, appPath(app.slug))}`,
           image: `${SITE_URL}${app.icon}`,
-          operatingSystem: app.os[lang],
+          ...(released && { operatingSystem: app.os[lang] }),
           author: {
             "@type": "Person",
             name: t.person,
@@ -96,122 +85,98 @@ export default async function AppPage({ params }: Props) {
         }}
       />
 
-      <header
-        data-paper={app.paper}
-        className="sheet mx-auto max-w-[82rem] pt-3 sm:pt-0"
-      >
-        <div className="sheet-upper">
-          <div className="wrap flex flex-col gap-x-10 gap-y-5 pb-8 pt-10 sm:flex-row sm:items-center sm:pb-12 sm:pt-14">
-            <Image
-              src={app.icon}
-              alt=""
-              width={176}
-              height={176}
-              preload
-              fetchPriority="high"
-              className="h-24 w-24 sm:h-36 sm:w-36 lg:h-44 lg:w-44"
-            />
-            <div>
-              <h1 className="text-[clamp(3.25rem,10vw,7rem)] font-extrabold leading-none tracking-[-0.04em] text-paper-mark">
-                {name}
-              </h1>
-              <p className="mt-4 text-balance text-xl font-semibold leading-snug sm:text-2xl sm:leading-snug">
-                {app.tagline[lang]}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="sheet-lower">
-          <div
-            className={`wrap grid gap-x-12 gap-y-6 pt-8 sm:pt-10 lg:grid-cols-[1fr_22rem] ${mainScreen ? "pb-44 sm:pb-64" : "pb-12 sm:pb-16"}`}
-          >
-            <p className="max-w-[44rem] text-lg leading-relaxed">
-              {app.summary[lang]}
-            </p>
-            <AppAction app={app} lang={lang} />
-          </div>
-        </div>
+      <header className="flex flex-col items-center pt-10 text-center md:pt-16">
+        <AppIcon app={app} size={128} priority className="w-24 md:w-32" />
+        <h1 className="mt-5 text-[2rem] font-bold leading-tight tracking-[-0.03em] md:mt-6 md:text-[2.5rem]">
+          {name}
+        </h1>
+        <p className="mt-1.5 text-[1.0625rem] text-muted-foreground">
+          {app.tagline[lang]}
+        </p>
+        <AppAction app={app} lang={lang} />
       </header>
 
       {mainScreen && (
-        <div className="wrap relative -mt-32 sm:-mt-52">
+        <figure className="mt-12 md:mt-16">
           <AppWindow
             screen={mainScreen}
             lang={lang}
             priority
             sizes="(min-width: 1216px) 1168px, 100vw"
           />
-          <p className="mt-4 text-muted-foreground">
+          <figcaption className="mt-3.5 text-[0.9375rem] text-muted-foreground md:text-center">
             {mainScreen.caption[lang]}
-          </p>
-        </div>
+          </figcaption>
+        </figure>
       )}
 
-      <div className="wrap space-y-20 pt-20 sm:space-y-28 sm:pt-28">
-        <Row title={t.features}>
-          <dl className="space-y-8">
-            {app.features.map(({ title, body }) => (
-              <div
-                key={title.en}
-                className="grid gap-x-10 gap-y-1.5 md:grid-cols-[16rem_1fr]"
-              >
-                <dt className="text-balance text-lg font-bold leading-relaxed">
-                  {title[lang]}
-                </dt>
-                <dd className="max-w-[36rem] leading-relaxed text-muted-foreground md:pt-0.5">
-                  {body[lang]}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Row>
+      <section className="mt-16 grid gap-10 md:mt-24 lg:grid-cols-3">
+        <p className="text-xl font-medium leading-relaxed tracking-tight">
+          {app.summary[lang]}
+        </p>
+        <div className="grid gap-10 md:grid-cols-2 lg:col-span-2">
+          <h2 className="sr-only">{t.features}</h2>
+          {app.features.map(({ title, body }) => (
+            <div key={title.en}>
+              <h3 className="text-[1.0625rem] font-semibold leading-relaxed">
+                {title[lang]}
+              </h3>
+              <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">
+                {body[lang]}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        {otherScreens.length > 0 && (
-          <Row title={t.screens}>
-            <div className="space-y-14 sm:space-y-20">
-              {otherScreens.map((screen) => (
-                <figure key={screen.src}>
-                  <AppWindow
-                    screen={screen}
-                    lang={lang}
-                    sizes="(min-width: 1216px) 896px, 100vw"
-                  />
-                  <figcaption className="mt-5 grid gap-x-10 gap-y-1 md:grid-cols-[16rem_1fr]">
-                    <span className="text-lg font-bold leading-relaxed">
+      {otherScreens.length > 0 && (
+        <section className="mt-16 md:mt-24">
+          <h2 className="sr-only">{t.screens}</h2>
+          <div className="grid gap-10 md:grid-cols-3">
+            {otherScreens.map((screen) => (
+              <figure key={screen.src}>
+                <AppWindow
+                  screen={screen}
+                  lang={lang}
+                  sizes="(min-width: 1216px) 363px, (min-width: 768px) 33vw, 100vw"
+                />
+                <figcaption className="mt-3.5 text-[0.9375rem] leading-relaxed text-muted-foreground">
+                  {screen.title && (
+                    <span className="block text-[1.0625rem] font-semibold text-foreground">
                       {screen.title[lang]}
                     </span>
-                    <span className="max-w-[36rem] leading-relaxed text-muted-foreground md:pt-0.5">
-                      {screen.caption[lang]}
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </Row>
-        )}
+                  )}
+                  {screen.caption[lang]}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
-        <Row title={t.requirements}>
-          <dl className="space-y-4">
-            {app.requirements.map(({ label, value }) => (
+      {requirements.length > 0 && (
+        <section className="mt-16 grid gap-x-10 gap-y-5 border-t pt-10 md:mt-24 lg:grid-cols-3">
+          <h2 className="text-xl font-bold leading-snug tracking-tight">
+            {t.requirements}
+          </h2>
+          <dl className="space-y-3 text-[0.9375rem] leading-relaxed lg:col-span-2">
+            {requirements.map(({ label, value }) => (
               <div
-                key={label.en}
-                className="grid gap-x-10 gap-y-0.5 md:grid-cols-[16rem_1fr]"
+                key={label}
+                className="grid grid-cols-[7rem_1fr] gap-x-6 sm:grid-cols-[11rem_1fr]"
               >
-                <dt className="font-bold">{label[lang]}</dt>
-                <dd className="max-w-[36rem] text-muted-foreground">
-                  {value[lang]}
-                </dd>
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd>{value}</dd>
               </div>
             ))}
           </dl>
-        </Row>
+        </section>
+      )}
 
-        <Row title={t.support}>
-          <p className="text-muted-foreground">{t.supportLead}</p>
-          <Button asChild variant="outline" size="lg" className="mt-5">
-            <Link href={supportPath(app.slug)}>{t.supportButton(name)}</Link>
-          </Button>
-        </Row>
+      <div className="mt-16 text-center md:mt-20">
+        <Button asChild variant="outline" size="lg">
+          <Link href={supportPath(app.slug)}>{t.support(name)}</Link>
+        </Button>
       </div>
     </article>
   );

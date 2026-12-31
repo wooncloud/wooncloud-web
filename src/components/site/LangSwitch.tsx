@@ -20,7 +20,7 @@ function Switch({ query }: { query: string }) {
       href={langPath(to, path) + (query && `?${query}`)}
       hrefLang={to}
       scroll={false}
-      className="flex h-11 items-center rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex h-11 items-center rounded-md px-2.5 text-[0.9375rem] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span lang={to}>{name}</span>
       <span className="sr-only">{hint}</span>

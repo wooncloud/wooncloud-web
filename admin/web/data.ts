@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 /** 로그인이 끝나면 Access 가 요청을 로그인 화면으로 돌린다. 그때는 새로 고쳐야 다시 들어온다 */
 export class LoggedOut extends Error {
   constructor() {
-    super("로그인이 끝났습니다. 새로 고치면 다시 로그인할 수 있습니다.");
+    super("로그인이 끝났습니다.");
   }
 }
 
@@ -13,7 +13,7 @@ async function send<T>(path: string, init: RequestInit): Promise<T> {
     response = await fetch(path, { ...init, redirect: "manual" });
   } catch (error) {
     if ((error as Error).name === "AbortError") throw error;
-    throw new Error("서버에 닿지 못했습니다. 인터넷 연결을 확인해 주세요.");
+    throw new Error("서버에 닿지 못했습니다.");
   }
   const json = response.headers.get("Content-Type")?.includes("json");
   if (response.type === "opaqueredirect" || (!json && [401, 403].includes(response.status)))

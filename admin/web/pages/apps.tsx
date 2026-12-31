@@ -1,270 +1,319 @@
+import { useRef } from "preact/hooks";
 import type { AppDetail, AppList, AppTotals, Releases } from "../../shared/types.ts";
 import { apps as known, appName } from "../../shared/apps.ts";
-import { TimeChart } from "../chart.tsx";
+import { shiftDay } from "../../shared/period.ts";
+import { Spark, TimeChart } from "../chart.tsx";
 import { canCompare, compare, countedDays, ENOUGH, share } from "../compare.ts";
-import { useApi } from "../data.ts";
-import { average, dimValue, num, plainDay } from "../format.ts";
+import { useApi, type Loaded } from "../data.ts";
+import { average, averages, dimValue, newerFirst, num } from "../format.ts";
+import { AppIcon, Icon } from "../icons.tsx";
+import { counted, points } from "../points.ts";
 import { go, withQuery } from "../router.ts";
-import { BarList, Delta, Empty, Failed, Fresh, Icon, PageHead, PeriodPicker, prevLine, prevName, Section, Skeleton } from "../ui.tsx";
+import { Info } from "../tip.tsx";
+import { Cell, Empty, Failed, Fresh, PageTitle, Pane, PeriodBar, Skeleton, TabPane, Track, useMore } from "../ui.tsx";
 
 const none: AppTotals = { viewers: 0, downloads: 0, downloaders: 0, converted: 0, devices: 0 };
-const metrics = [
-  { id: "downloads", label: "내려받기", shape: "bar" },
-  { id: "viewers", label: "소개 본 사람", shape: "line" },
-  { id: "devices", label: "쓰인 설치본", shape: "line" },
-] as const;
 
 /** 어느 앱의 소개가 내려받기로 이어지나? 쓰는 사람은 새 버전으로 옮겨 갔나? */
 export function AppsPage({ url }: { url: URL }) {
   const query = new URLSearchParams([...url.searchParams].filter(([key]) => ["period", "from", "to"].includes(key)));
-  const loaded = useApi<AppList>(`/api/apps?${query}`);
-  const { data, error, loading } = loaded;
+  const list = useApi<AppList>(`/api/apps?${query}`);
+  const { data } = list;
 
   const slugs = [...new Set([...known.map(({ slug }) => slug), ...(data?.apps ?? []).map(({ app }) => app)])];
-  const totals = (slug: string) => data?.apps.find(({ app }) => app === slug)?.now ?? none;
-  const asked = url.searchParams.get("app");
+  const viewers = (slug: string) => data?.apps.find(({ app }) => app === slug)?.now?.viewers ?? 0;
   // 고르지 않았으면 소개를 가장 많이 본 앱을 편다
-  const picked = asked ?? slugs.reduce((best, slug) => (totals(slug).viewers > totals(best).viewers ? slug : best));
-  const days = data ? countedDays(data.range, data.since) : 1;
+  const picked =
+    url.searchParams.get("app") ?? (data ? slugs.reduce((best, slug) => (viewers(slug) > viewers(best) ? slug : best)) : null);
+
+  const empty = data?.since === null;
+  const detail = useApi<AppDetail>(picked && !empty ? `/api/app?${new URLSearchParams([...query, ["app", picked]])}` : null);
+  const repo = empty ? undefined : known.find((app) => app.slug === picked)?.releases;
+  const files = useApi<Releases>(repo ? `/api/releases?app=${picked}` : null, { keep: false });
+  const reload = () => {
+    list.reload();
+    detail.reload();
+    files.reload();
+  };
+
+  // 칸의 수와 그래프는 따로 온다. 둘 다 올 때까지 앞서 함께 받은 것을 두어 서로 다른 기간이 섞이지 않게 한다
+  const loading = list.loading || detail.loading;
+  const shown = useRef<{ totals?: AppList["apps"][number]; detail: AppDetail }>(undefined);
+  if (!loading && data && detail.data) shown.current = { totals: data.apps.find(({ app }) => app === picked), detail: detail.data };
+  const error = list.error ?? detail.error;
 
   return (
     <>
-      <PageHead title="앱" />
-      <PeriodPicker url={url} range={data?.range} loaded={loaded} />
+      <PageTitle title="앱" />
+      <PeriodBar url={url} loaded={{ at: list.at, reload }}>
+        {data && !empty && (
+          <div class="seg picker" role="group" aria-label="앱">
+            {slugs.map((slug) => (
+              <button
+                key={slug}
+                type="button"
+                aria-pressed={slug === picked}
+                onClick={() => go(withQuery(url, { app: slug }))}
+              >
+                <AppIcon slug={slug} named={false} />
+                <span>{appName(slug)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </PeriodBar>
       {error ? (
-        <Failed error={error} retry={loaded.reload} />
-      ) : !data ? (
-        <Skeleton rows={6} height={40} />
-      ) : data.since === null ? (
-        <Empty title="아직 앱 기록이 없습니다">
-          누군가 앱 소개를 보거나 내려받거나, 설치한 앱이 새 버전을 물으면 여기에 쌓입니다.
-        </Empty>
+        <Failed error={error} retry={reload} />
+      ) : empty ? (
+        <section class="board is-empty">
+          <Empty>아직 기록이 없습니다</Empty>
+        </section>
+      ) : !shown.current ? (
+        <Skeleton height={500} />
       ) : (
         <Fresh loading={loading}>
-          <table class="table stack">
-            <thead>
-              <tr>
-                <th scope="col">앱</th>
-                <th scope="col">소개 본 사람</th>
-                <th scope="col">그날 내려받은 비율</th>
-                <th scope="col">내려받기</th>
-                <th scope="col">쓰이는 앱{data.range.days > 1 && " (하루 평균)"}</th>
-                <th scope="col">많이 쓰는 버전</th>
-              </tr>
-            </thead>
-            <tbody>
-              {slugs.map((slug) => {
-                const now = totals(slug);
-                return (
-                  <tr key={slug} class={slug === picked ? "is-picked" : ""}>
-                    <th scope="row">
-                      <a href={withQuery(url, { app: slug })} aria-current={slug === picked ? "true" : undefined}>
-                        {appName(slug)}
-                      </a>
-                    </th>
-                    <td data-label="소개 본 사람">{num(now.viewers)}</td>
-                    <td data-label="그날 내려받은 비율">{share(now.converted, now.viewers)}</td>
-                    <td data-label="내려받기">{num(now.downloads)}</td>
-                    <td data-label="쓰이는 앱">{num(average(now.devices / Math.max(days, 1)))}</td>
-                    <td data-label="많이 쓰는 버전">{data.apps.find(({ app }) => app === slug)?.version ?? "–"}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          <p class="quiet">
-            비율은 소개를 본 바로 그날 내려받은 사람만 셉니다. 날을 넘겨 내려받은 사람은 이어 볼 수 없습니다. 본 사람이 30명이 안 되면 비율 대신 사람 수를 적습니다.
-          </p>
+          <Board url={url} data={shown.current.detail} now={shown.current.totals?.now ?? none} prev={shown.current.totals?.prev ?? none} />
+          <div class="pair">
+            <Sources rows={shown.current.detail.sources} />
+            <Lists url={url} data={shown.current.detail} />
+          </div>
+          {repo && <Github repo={repo} files={files} />}
         </Fresh>
-      )}
-      {data && data.since !== null && !error && (
-        <Detail
-          key={picked}
-          url={url}
-          slug={picked}
-          query={query}
-          now={totals(picked)}
-          prev={data.apps.find(({ app }) => app === picked)?.prev ?? none}
-        />
       )}
     </>
   );
 }
 
-function Detail({ url, slug, query, now, prev }: { url: URL; slug: string; query: URLSearchParams; now: AppTotals; prev: AppTotals }) {
-  const loaded = useApi<AppDetail>(`/api/app?${new URLSearchParams([...query, ["app", slug]])}`);
-  const { data, error, loading } = loaded;
-  const metric = metrics.find(({ id }) => id === url.searchParams.get("metric")) ?? metrics[0];
-
+function Board({ url, data, now, prev }: { url: URL; data: AppDetail; now: AppTotals; prev: AppTotals }) {
+  const { range, since } = data;
+  const comparable = canCompare(since, range);
+  const days = Math.max(countedDays(range, since), 1);
+  const metrics = [
+    { id: "viewers", label: "본 사람", shape: "line", per: 1, info: `앱 소개를 본 사람${range.days > 1 ? ", 날마다 더한 수" : ""}` },
+    { id: "downloads", label: "내려받기", shape: "bar", per: 1, info: undefined },
+    { id: "devices", label: "사용 중", shape: "line", per: days, info: `업데이트를 확인한 기기${range.days > 1 ? ", 하루 평균" : ""}` },
+  ] as const;
+  const picked = metrics.find(({ id }) => id === url.searchParams.get("metric")) ?? metrics[0];
+  const cell = ({ id, label, per, info }: (typeof metrics)[number]) => (
+    <Cell
+      name={label}
+      info={info}
+      value={num(average(now[id] / per))}
+      result={compare(now[id], prev[id], comparable, per)}
+      range={range}
+      on={picked.id === id}
+      onPick={() => go(withQuery(url, { metric: id === "viewers" ? null : id }), { replace: true })}
+    >
+      {data.unit === "day" && <Spark points={points(data, counted(id))} partial={range.partial} />}
+    </Cell>
+  );
+  const direct = now.downloaders - now.converted;
+  const [viewers, downloads, devices] = metrics;
   return (
-    <section class="detail" aria-labelledby="app-detail">
-      <h2 id="app-detail" class="detail-title">{appName(slug)}</h2>
-      {error ? (
-        <Failed error={error} retry={loaded.reload} />
-      ) : !data ? (
-        <Skeleton rows={3} height={72} />
-      ) : (
-        <Fresh loading={loading}>
-          <Path now={now} />
-          <div class="chart-tools">
-            <div class="segmented" role="group" aria-label="그래프에 놓을 수 고르기">
-              {metrics.map(({ id, label }) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={metric.id === id}
-                  onClick={() => go(withQuery(url, { metric: id === "downloads" ? null : id }), { replace: true })}
-                >
-                  {label}
-                </button>
-              ))}
+    <section class="board">
+      <div class="cells" role="group" aria-label="그래프에 놓을 수">
+        {cell(viewers)}
+        {/* 날마다의 사람 수는 DB 가 돌려주지 않아 그래프로 그릴 수 없다. 횟수로 대신 그리지 않고 누르지 않는 칸으로 둔다 */}
+        <Cell
+          name="받은 사람"
+          info={`소개를 본 그날 받은 사람${direct > 0 ? `. 보지 않고 받은 ${num(direct)}명은 뺌` : ""}`}
+          value={num(now.converted)}
+          result={compare(now.converted, prev.converted, comparable)}
+          range={range}
+        >
+          {now.viewers > 0 && (
+            <div class="cell-rate">
+              {now.viewers >= ENOUGH && <p>전환 {share(now.converted, now.viewers)}</p>}
+              <Part whole={now.viewers} part={now.converted} top={now.viewers} />
             </div>
-            {metric.id !== "devices" && (
-              <p class="chart-sum">
-                <strong>{num(now[metric.id])}</strong>{" "}
-                <Delta result={compare(now[metric.id], prev[metric.id], canCompare(data.since, data.range))} name={prevName(data.range)} />
-              </p>
-            )}
-          </div>
-          <TimeChart
-            series={data.series}
-            metric={metric.id}
-            unit={data.unit}
-            label={metric.label}
-            prevLabel={canCompare(data.since, data.range) ? prevLine(data.range) : undefined}
-            since={data.since}
-            partial={data.range.partial}
-            shape={metric.shape}
-          />
-
-          {!canCompare(data.since, data.range) && data.since && (
-            <p class="quiet">{plainDay(data.since)}부터 기록해서 앞 기간과는 아직 견주지 않습니다.</p>
           )}
-
-          <div class="grid-2">
-            <Section title="어디서 온 사람이 내려받나" note="그날 사이트에 처음 들어온 곳">
-              <BarList
-                head={["들어온 곳", "소개 본 사람", "내려받은 사람"]}
-                rows={data.sources.map((row) => ({
-                  key: `${row.via} ${row.value}`,
-                  label: row.via === "utm" ? `${row.value} (utm_source)` : dimValue("referrer", row.value),
-                  value: row.viewers,
-                  cells: [
-                    num(row.viewers),
-                    num(row.converted) + (row.viewers >= ENOUGH ? ` (${share(row.converted, row.viewers)})` : ""),
-                  ],
-                }))}
-                empty="이 기간에 소개를 본 사람이 없습니다."
-              />
-            </Section>
-            <Section
-              title="쓰이는 버전"
-              note={data.range.days > 7 ? "막대는 마지막 7일. 옛 버전이 줄어드는지 봅니다" : "이 기간에 새 버전을 물어본 설치본. 날마다 센 수를 더했습니다"}
-            >
-              <BarList
-                head={["버전", data.range.days > 7 ? "마지막 7일" : "이 기간", "마지막으로 본 날"]}
-                rows={data.versions.map((row) => ({
-                  key: row.version,
-                  label: row.version || "버전을 알리지 않음",
-                  value: row.recent,
-                  cells: [num(row.recent), plainDay(row.last_day)],
-                }))}
-                empty="이 기간에 새 버전을 물어본 앱이 없습니다."
-              />
-            </Section>
-          </div>
-          <div class="grid-3">
-            <Section title="내려받은 기기">
-              <BarList
-                head={["OS", "사람"]}
-                rows={data.download_os.map((row) => ({ key: row.value, label: dimValue("os", row.value), value: row.people, cells: [num(row.people)] }))}
-                empty="이 기간에 내려받은 사람이 없습니다."
-              />
-              {data.download_os.some((row) => row.people > 0 && row.value !== "macos" && row.value !== "") && (
-                <p class="note after-bars">맥이 아닌 기기에서는 앱을 열 수 없습니다.</p>
-              )}
-            </Section>
-            <Section title="내려받은 나라">
-              <Countries rows={data.download_countries} head="사람" empty="이 기간에 내려받은 사람이 없습니다." />
-            </Section>
-            <Section title="쓰는 나라">
-              <Countries rows={data.device_countries} head="설치본" empty="이 기간에 새 버전을 물어본 앱이 없습니다." />
-            </Section>
-          </div>
-          <Github slug={slug} />
-        </Fresh>
-      )}
+        </Cell>
+        {cell(downloads)}
+        {cell(devices)}
+      </div>
+      <TimeChart
+        points={points(data, counted(picked.id))}
+        range={range}
+        unit={data.unit}
+        since={since}
+        label={picked.label}
+        shape={picked.shape}
+        height={260}
+      />
     </section>
   );
 }
 
-const Countries = ({ rows, head, empty }: { rows: { value: string; people: number }[]; head: string; empty: string }) => (
-  <BarList
-    head={["나라", head]}
-    show={5}
-    rows={rows.map((row) => ({ key: row.value, label: dimValue("country", row.value), value: row.people, cells: [num(row.people)] }))}
-    empty={empty}
-  />
+/** 회색이 소개를 본 사람, 그 안의 잉크가 그날 받은 사람 */
+const Part = ({ whole, part, top }: { whole: number; part: number; top: number }) => (
+  <span class="track" aria-hidden="true">
+    <i class="is-quiet" style={{ width: `${(whole / top) * 100}%`, minWidth: "2px" }} />
+    {part > 0 && <i class={part < whole ? "is-inner" : ""} style={{ width: `${(part / top) * 100}%`, minWidth: "2px" }} />}
+  </span>
 );
 
-/** 소개를 본 사람에서 내려받은 사람까지 */
-function Path({ now }: { now: AppTotals }) {
-  const direct = now.downloaders - now.converted;
-  if (!now.viewers && !now.downloaders) return <p class="path-text">이 기간에는 소개를 본 사람도 내려받은 사람도 없습니다.</p>;
+/** 어디서 온 사람이 내려받나 */
+function Sources({ rows }: { rows: AppDetail["sources"] }) {
+  const { seen, button } = useMore(rows, 6);
+  const top = Math.max(1, ...rows.map((row) => row.viewers));
+  const rate = rows.some((row) => row.viewers >= ENOUGH);
   return (
-    <div class="path-block">
-      <p class="path-text">
-        {now.viewers ? (
-          <>
-            소개를 본 <strong>{num(now.viewers)}명</strong> 가운데 <strong>{num(now.converted)}명</strong>이 그날 내려받았습니다
-            {now.viewers >= ENOUGH && ` (${share(now.converted, now.viewers)})`}.
-          </>
-        ) : (
-          "소개를 본 사람은 없습니다."
-        )}
-        {direct > 0 && ` 소개를 거치지 않고 내려받은 사람이 ${num(direct)}명 더 있습니다.`}
-      </p>
-      {now.viewers > 0 && (
-        <span class="meter" aria-hidden="true">
-          <span style={{ width: `${(now.converted / now.viewers) * 100}%` }} />
-        </span>
-      )}
-    </div>
+    <section class={rate ? "pane sources has-rate" : "pane sources"} aria-labelledby="sources">
+      <div class="pane-head">
+        <h2 id="sources">유입</h2>
+        <span class="key is-box is-prev">본 사람</span>
+        <span class="key is-box">받은 사람</span>
+        {rate && <span>전환</span>}
+      </div>
+      {!rows.length && <Empty>없습니다</Empty>}
+      {seen.map((row) => {
+        const name = row.via === "utm" ? row.value : dimValue("referrer", row.value);
+        return (
+          <div key={`${row.via} ${row.value}`} class="row">
+            <span class="named">
+              <span class="t" title={name}>
+                {name}
+              </span>
+              {row.via === "utm" && <span class="m">캠페인</span>}
+            </span>
+            <Part whole={row.viewers} part={row.converted} top={top} />
+            <span class="m">
+              <span class="sr-only">본 사람 </span>
+              {num(row.viewers)}
+            </span>
+            <span class="n">
+              <span class="sr-only">받은 사람 </span>
+              {num(row.converted)}
+            </span>
+            {rate && (
+              <span class="m">
+                {row.viewers >= ENOUGH && (
+                  <>
+                    <span class="sr-only">전환 </span>
+                    {share(row.converted, row.viewers)}
+                  </>
+                )}
+              </span>
+            )}
+          </div>
+        );
+      })}
+      {button}
+    </section>
+  );
+}
+
+const lists = [
+  { id: "version", label: "버전" },
+  { id: "using", label: "쓰는 나라" },
+  { id: "loaded", label: "받은 나라" },
+  { id: "os", label: "받은 OS" },
+] as const;
+
+function Lists({ url, data }: { url: URL; data: AppDetail }) {
+  const { id } = lists.find((list) => list.id === url.searchParams.get("list")) ?? lists[0];
+  const { range, since } = data;
+  const country = (row: { value: string; people: number }) => ({ key: row.value, name: dimValue("country", row.value), value: row.people });
+  const rows: Record<typeof id, ListRow[]> = {
+    // 새 버전부터 놓고 가장 새것만 진하게 그려, 옮겨 갔는지 한눈에 보이게 한다
+    version: [...data.versions].sort((a, b) => newerFirst(a.version, b.version)).map((row, index) => ({
+      key: row.version,
+      name: row.version || "알 수 없음",
+      value: row.recent,
+      quiet: index > 0,
+    })),
+    using: data.device_countries.map(country),
+    loaded: data.download_countries.map(country),
+    os: data.download_os.map((row) => ({ key: row.value, name: dimValue("os", row.value), value: row.people })),
+  };
+  // 버전과 쓰는 나라는 날마다 센 기기를 더해 온다. 위의 "사용 중"과 맞도록 하루 평균으로 나눈다. 버전은 마지막 이레만 센다
+  const week = shiftDay(range.to, -6);
+  const days = { version: countedDays({ from: range.from > week ? range.from : week, to: range.to }, since), using: countedDays(range, since), loaded: 1, os: 1 }[id];
+  return (
+    <TabPane
+      label="쓰는 버전과 받은 기기"
+      tabs={lists}
+      picked={id}
+      onPick={(next) => go(withQuery(url, { list: next === "version" ? null : next }), { replace: true })}
+      caps={days > 1 && `${days}일 평균`}
+    >
+      <List key={id} rows={rows[id]} days={Math.max(days, 1)} />
+    </TabPane>
+  );
+}
+
+interface ListRow {
+  key: string;
+  name: string;
+  value: number;
+  quiet?: boolean;
+}
+
+function List({ rows, days }: { rows: ListRow[]; days: number }) {
+  const { seen, button } = useMore(rows, 7);
+  const top = Math.max(1, ...rows.map((row) => row.value));
+  const whole = rows.reduce((sum, row) => sum + row.value, 0);
+  const rate = whole >= ENOUGH;
+  const write = averages(rows.map((row) => row.value / days));
+  if (!rows.length) return <Empty>없습니다</Empty>;
+  return (
+    <>
+      {seen.map((row) => (
+        <div key={row.key} class={rate ? "row facet is-short has-share" : "row facet is-short"}>
+          <span class="t" title={row.name}>
+            {row.name}
+          </span>
+          <Track value={row.value} top={top} quiet={row.quiet} />
+          <span class="n">{write(row.value / days)}</span>
+          {rate && <span class="m">{share(row.value, whole)}</span>}
+        </div>
+      ))}
+      {button}
+    </>
   );
 }
 
 /** GitHub 가 세는 수. 저장소가 아직 없으면 아무것도 그리지 않는다 */
-function Github({ slug }: { slug: string }) {
-  const repo = known.find((app) => app.slug === slug)?.releases;
-  const { data, error } = useApi<Releases>(repo ? `/api/releases?app=${slug}` : null);
-  if (!repo || (!error && !data?.found)) return null;
+function Github({ repo, files }: { repo: string; files: Loaded<Releases> }) {
+  const { data, error } = files;
+  if (!error && !data?.found) return null;
+  const rows = (data?.releases ?? []).flatMap((release) =>
+    release.files.map((file) => ({ key: `${release.tag}/${file.name}`, name: `${release.tag} ${file.name}`, value: file.downloads })),
+  );
   return (
-    <Section
-      title="GitHub 가 센 내려받기"
-      note="올린 뒤로 지금까지의 합. 고른 기간과 상관없고, 앱이 스스로 받은 것도 섞일 수 있습니다"
-      aside={
-        <a class="more" href={`https://github.com/${repo}/releases`} target="_blank" rel="noopener noreferrer">
-          GitHub 에서 보기 <Icon name="out" size={14} />
-        </a>
+    <Pane
+      title="GitHub"
+      class="is-wide"
+      caps={
+        <>
+          <Info name="GitHub 가 센 내려받기" text="올린 뒤로 지금까지의 합. 앱이 스스로 받은 것도 섞일 수 있다" />
+          <a class="icon-button" href={`https://github.com/${repo}/releases`} target="_blank" rel="noopener noreferrer" aria-label="GitHub 에서 보기" title="GitHub 에서 보기">
+            <Icon name="out" />
+          </a>
+        </>
       }
     >
-      {error ? (
-        <p class="quiet">{error.message}</p>
-      ) : (
-        <BarList
-          head={["파일", "내려받기"]}
-          mono
-          rows={(data?.releases ?? []).flatMap((release) =>
-            release.files.map((file) => ({
-              key: `${release.tag}/${file.name}`,
-              label: `${release.tag} ${file.name}`,
-              value: file.downloads,
-              cells: [num(file.downloads)],
-            })),
-          )}
-          empty="아직 올린 파일이 없습니다."
-        />
-      )}
-    </Section>
+      {error ? <Failed error={error} text="가져오지 못했습니다" retry={files.reload} /> : <Files rows={rows} />}
+    </Pane>
+  );
+}
+
+function Files({ rows }: { rows: { key: string; name: string; value: number }[] }) {
+  const { seen, button } = useMore(rows, 6);
+  const top = Math.max(1, ...rows.map((row) => row.value));
+  if (!rows.length) return <Empty>없습니다</Empty>;
+  return (
+    <>
+      {seen.map((row) => (
+        <div key={row.key} class="row facet">
+          <span class="t" title={row.name}>
+            {row.name}
+          </span>
+          <Track value={row.value} top={top} />
+          <span class="n">{num(row.value)}</span>
+        </div>
+      ))}
+      {button}
+    </>
   );
 }

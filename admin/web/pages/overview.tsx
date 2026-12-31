@@ -1,24 +1,22 @@
 import type { AppTotals, Overview, OverviewTotals, Todo } from "../../shared/types.ts";
 import { apps as known, appName } from "../../shared/apps.ts";
-import { TimeChart } from "../chart.tsx";
-import { canCompare, compare, countedDays } from "../compare.ts";
+import { Spark, TimeChart } from "../chart.tsx";
+import { canCompare, compare, countedDays, ENOUGH, share } from "../compare.ts";
 import { useApi, type Loaded } from "../data.ts";
-import { ago, average, elapsed, errorLabel, kindLabel, num, plainDay } from "../format.ts";
+import { ago, average, averages, kindLabel, num } from "../format.ts";
+import { AppIcon, Icon } from "../icons.tsx";
+import { counted, points } from "../points.ts";
 import { go, pageHref, withQuery } from "../router.ts";
-import { Delta, Empty, Failed, Fresh, Icon, PageHead, PeriodPicker, prevLine, prevName, Section, Skeleton } from "../ui.tsx";
+import { hover } from "../tip.tsx";
+import { Cell, Empty, Failed, Fresh, PageTitle, Pane, PeriodBar, Skeleton, TabPane } from "../ui.tsx";
+import { ErrorMark, Wait } from "../marks.tsx";
 
 const metrics = [
-  { id: "visitors", label: "방문자", note: "날마다 센 사람을 더한 수", shape: "line" },
-  { id: "views", label: "페이지 보기", note: "페이지가 열린 횟수", shape: "line" },
-  { id: "downloads", label: "내려받기", note: "내려받기를 누른 횟수", shape: "bar" },
-  { id: "devices", label: "쓰이는 앱", note: "하루 평균, 새 버전을 물어본 설치본", shape: "line" },
+  { id: "visitors", label: "방문자", shape: "line" },
+  { id: "views", label: "조회", shape: "line" },
+  { id: "downloads", label: "내려받기", shape: "bar" },
+  { id: "devices", label: "사용 중", shape: "line" },
 ] as const;
-
-/** 하루만 볼 때는 더하거나 고르게 나눈 수가 아니다 */
-const oneDay: Partial<Record<string, string>> = {
-  visitors: "그날 온 사람",
-  devices: "그날 새 버전을 물어본 설치본",
-};
 
 const none: OverviewTotals = { visitors: 0, views: 0, downloads: 0, devices: 0 };
 const noApp: AppTotals = { viewers: 0, downloads: 0, downloaders: 0, converted: 0, devices: 0 };
@@ -28,180 +26,207 @@ export function OverviewPage({ url, todo }: { url: URL; todo: Loaded<Todo> }) {
   const query = new URLSearchParams([...url.searchParams].filter(([key]) => ["period", "from", "to"].includes(key)));
   const loaded = useApi<Overview>(`/api/overview?${query}`);
   const { data, error, loading } = loaded;
-  const metric = metrics.find(({ id }) => id === url.searchParams.get("metric")) ?? metrics[0];
+  const reload = () => {
+    loaded.reload();
+    todo.reload();
+  };
 
   return (
     <>
-      <PageHead title="한눈에" />
-      <TodoPanel url={url} todo={todo} />
-      <PeriodPicker url={url} range={data?.range} loaded={loaded} />
+      <PageTitle title="한눈에" />
+      <PeriodBar url={url} loaded={{ at: loaded.at, reload }} />
       {error ? (
         <Failed error={error} retry={loaded.reload} />
       ) : !data ? (
-        <Skeleton rows={3} height={88} />
+        <Skeleton height={460} />
       ) : data.since === null ? (
-        <Empty title="아직 기록이 없습니다">
-          누군가 wooncloud.com 을 열거나, 앱을 내려받거나, 설치한 앱이 새 버전을 물으면 여기에 쌓입니다.
-        </Empty>
+        <section class="board is-empty">
+          <Empty>아직 기록이 없습니다</Empty>
+        </section>
       ) : (
         <Fresh loading={loading}>
-          <Numbers url={url} data={data} picked={metric.id} />
-          <TimeChart
-            series={data.series}
-            metric={metric.id}
-            unit={data.unit}
-            label={metric.id === "devices" ? "쓰인 설치본" : metric.label}
-            prevLabel={canCompare(data.since, data.range) ? prevLine(data.range) : undefined}
-            since={data.since}
-            partial={data.range.partial}
-            shape={metric.shape}
-          />
-          <AppRows url={url} data={data} />
+          <Board url={url} data={data} />
         </Fresh>
       )}
+      <div class="pair">
+        <TodoPane url={url} todo={todo} />
+        {data && data.since !== null && (
+          <Fresh loading={loading}>
+            <AppsPane url={url} data={data} />
+          </Fresh>
+        )}
+      </div>
     </>
   );
 }
 
-function TodoPanel({ url, todo }: { url: URL; todo: Loaded<Todo> }) {
-  const { data, error } = todo;
-  if (error) return <Failed error={error} retry={todo.reload} />;
-  if (!data)
-    return (
-      <div class="todo is-waiting" role="status">
-        <span class="sr-only">손댈 것을 불러오는 중</span>
-      </div>
-    );
-  const { inquiries, errors } = data;
-  const broken = errors.error + errors.security;
-  if (!inquiries.count && !broken)
-    return (
-      <p class="todo-clear">
-        <Icon name="check" /> 답할 문의도 열린 오류도 없습니다.
-      </p>
-    );
+function Board({ url, data }: { url: URL; data: Overview }) {
+  const picked = metrics.find(({ id }) => id === url.searchParams.get("metric")) ?? metrics[0];
+  const { range, since } = data;
+  const comparable = canCompare(since, range);
+  const now = data.now ?? none;
+  const prev = data.prev ?? none;
+  const days = Math.max(countedDays(range, since), 1);
+  const info: Partial<Record<string, string>> = {
+    visitors: range.days > 1 ? "날마다 센 사람을 더한 수" : undefined,
+    devices: `업데이트를 확인한 기기${range.days > 1 ? ", 하루 평균" : ""}`,
+  };
   return (
-    <section class="todo" aria-label="지금 손댈 것">
-      <div class="todo-half">
-        <h2>
-          <a href={pageHref(url, "/inquiries")}>
-            <strong>{num(inquiries.count)}</strong> 답할 문의
-          </a>
-        </h2>
-        {inquiries.oldest ? (
-          <p class="todo-note">가장 오래된 것은 {elapsed(inquiries.oldest).text || "방금"}{elapsed(inquiries.oldest).text && "째 기다립니다"}</p>
-        ) : (
-          <p class="todo-note">모두 답했습니다</p>
-        )}
-        <ul>
-          {inquiries.rows.map((row) => (
-            <li key={row.id}>
-              <a href={pageHref(url, "/inquiries", { id: String(row.id) })}>
-                <span class="todo-title">
-                  {appName(row.app)} · {kindLabel[row.kind]}
-                </span>
-                <span class="todo-text">{row.preview}</span>
-                <span class="todo-time">{ago(row.created_at)}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+    <section class="board">
+      <div class="cells" role="group" aria-label="그래프에 놓을 수">
+        {metrics.map(({ id, label }) => {
+          const per = id === "devices" ? days : 1;
+          return (
+            <Cell
+              key={id}
+              name={label}
+              info={info[id]}
+              value={num(average(now[id] / per))}
+              result={compare(now[id], prev[id], comparable, per)}
+              range={range}
+              on={picked.id === id}
+              onPick={() => go(withQuery(url, { metric: id === "visitors" ? null : id }), { replace: true })}
+            >
+              {data.unit === "day" && <Spark points={points(data, counted(id))} partial={range.partial} />}
+            </Cell>
+          );
+        })}
       </div>
-      <div class="todo-half">
-        <h2>
-          <a href={pageHref(url, "/errors")}>
-            <strong>{num(broken)}</strong> 열린 오류
-          </a>
-        </h2>
-        <p class="todo-note">
-          {broken ? `오류 ${num(errors.error)} · 보안 신호 ${num(errors.security)}` : "모두 해결했습니다"}
-        </p>
-        <ul>
-          {errors.rows.map((row) => (
-            <li key={row.fingerprint}>
-              <a href={pageHref(url, "/errors")}>
-                <span class="todo-title">
-                  {errorLabel[row.kind]} · {num(row.count)}번
-                </span>
-                <span class="todo-text">
-                  {row.name}
-                  {row.path && ` · ${row.path}`}
-                </span>
-                <span class="todo-time">{ago(row.last_seen)}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <TimeChart points={points(data, counted(picked.id))} range={range} unit={data.unit} since={since} label={picked.label} shape={picked.shape} />
     </section>
   );
 }
 
-function Numbers({ url, data, picked }: { url: URL; data: Overview; picked: string }) {
-  const comparable = canCompare(data.since, data.range);
-  const now = data.now ?? none;
-  const prev = data.prev ?? none;
-  const days = countedDays(data.range, data.since);
+function TodoPane({ url, todo }: { url: URL; todo: Loaded<Todo> }) {
+  const { data, error } = todo;
+  if (error) return <Failed error={error} retry={todo.reload} />;
+  if (!data) return <Skeleton height={228} />;
+  const { inquiries, errors } = data;
+  const broken = errors.error + errors.security;
+  if (!inquiries.count && !broken)
+    return (
+      <Pane title="할 일">
+        <Empty>
+          <Icon name="check" /> 남은 일이 없습니다
+        </Empty>
+      </Pane>
+    );
+
+  const asked = url.searchParams.get("todo");
+  const picked = asked === "errors" || (asked !== "inquiries" && !inquiries.count) ? "errors" : "inquiries";
+  const [total, path, rows] = picked === "errors" ? [broken, "/errors", errors.rows] : [inquiries.count, "/inquiries", inquiries.rows];
   return (
-    <>
-      <div class="tiles" role="group" aria-label="그래프에 놓을 수 고르기">
-        {metrics.map(({ id, label, note }) => {
-          const per = id === "devices" ? Math.max(days, 1) : 1;
-          return (
-            <button
-              key={id}
-              type="button"
-              class="tile"
-              aria-pressed={picked === id}
-              onClick={() => go(withQuery(url, { metric: id === "visitors" ? null : id }), { replace: true })}
-            >
-              <span class="tile-label">{label}</span>
-              <span class="tile-value">{num(average(now[id] / per))}</span>
-              <Delta result={compare(now[id], prev[id], comparable, per)} name={prevName(data.range)} />
-              <span class="tile-note">{data.range.days === 1 ? (oneDay[id] ?? note) : note}</span>
-            </button>
-          );
-        })}
-      </div>
-      {!comparable && data.since && (
-        <p class="quiet">
-          {plainDay(data.since)}부터 기록해서 앞 기간과는 아직 견주지 않습니다.
-        </p>
+    <TabPane
+      label="할 일"
+      tabs={[
+        { id: "inquiries", label: `답할 문의 ${num(inquiries.count)}` },
+        { id: "errors", label: `열린 오류 ${num(broken)}` },
+      ]}
+      picked={picked}
+      onPick={(id) => go(withQuery(url, { todo: id }), { replace: true })}
+    >
+      {!total && <Empty>없습니다</Empty>}
+      {picked === "inquiries"
+        ? inquiries.rows.map((row) => (
+            <a key={row.id} class="row todo" href={pageHref(url, "/inquiries", { id: String(row.id) })}>
+              <AppIcon slug={row.app} />
+              <span class="t">{row.preview}</span>
+              <span class="m">{kindLabel[row.kind]}</span>
+              <Wait since={row.created_at} />
+            </a>
+          ))
+        : errors.rows.map((row) => (
+            <a key={row.fingerprint} class="row todo is-error" href={pageHref(url, "/errors")}>
+              <ErrorMark kind={row.kind} />
+              <span class="t">
+                {row.name} {row.path && <span class="m">{row.path}</span>}
+              </span>
+              <span class="n">{num(row.count)}회</span>
+              <span class="m">{ago(row.last_seen)}</span>
+            </a>
+          ))}
+      {total > rows.length && (
+        <a class="more" href={pageHref(url, path)}>
+          {num(total - rows.length)}건 더
+        </a>
       )}
-    </>
+    </TabPane>
   );
 }
 
-function AppRows({ url, data }: { url: URL; data: Overview }) {
-  const days = countedDays(data.range, data.since);
+/** 앱끼리 견준다. 앱 색은 여기에서만 쓴다. 막대의 눈금은 앞 기간의 자리다 */
+function AppsPane({ url, data }: { url: URL; data: Overview }) {
+  const { range, since } = data;
+  const comparable = canCompare(since, range);
+  const days = Math.max(countedDays(range, since), 1);
   const slugs = [...new Set([...known.map(({ slug }) => slug), ...data.apps.map(({ app }) => app)])];
+  const rows = slugs.map((slug) => {
+    const app = data.apps.find(({ app }) => app === slug);
+    return { slug, now: app?.now ?? noApp, prev: comparable ? (app?.prev ?? noApp) : null };
+  });
+  const column = (id: keyof AppTotals, label: string, per = 1) => {
+    const values = rows.map(({ now }) => now[id] / per);
+    return { id, label, per, write: averages(values), top: Math.max(...values, ...rows.map(({ prev }) => (prev?.[id] ?? 0) / per), 1 / per) };
+  };
+  const rate = rows.some(({ now }) => now.viewers >= ENOUGH);
+  const columns = [column("viewers", "본 사람"), column("converted", "받은 사람"), column("devices", "사용 중", days)];
+  const [viewers, converted, devices] = columns;
+  const meter = ({ id, label, per, write, top }: (typeof columns)[number], { slug, now, prev }: (typeof rows)[number]) => (
+    <span class="meter">
+      <span class="track">
+        <i class={`is-${slug}`} style={{ width: `${(now[id] / per / top) * 100}%`, minWidth: now[id] ? "2px" : 0 }} />
+        {prev !== null && prev[id] > 0 && <i class="was" style={{ left: `${(prev[id] / per / top) * 100}%` }} />}
+      </span>
+      <span class="sr-only">{label} </span>
+      <span class="n">{write(now[id] / per)}</span>
+    </span>
+  );
   return (
-    <Section title="앱" note="이 기간에 앱마다 소개를 보고, 내려받고, 쓴 수">
-      <table class="table stack">
-        <thead>
-          <tr>
-            <th scope="col">앱</th>
-            <th scope="col">소개 본 사람</th>
-            <th scope="col">내려받기</th>
-            <th scope="col">쓰이는 앱{data.range.days > 1 && " (하루 평균)"}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {slugs.map((slug) => {
-            const now = data.apps.find(({ app }) => app === slug)?.now ?? noApp;
-            return (
-              <tr key={slug}>
-                <th scope="row">
-                  <a href={pageHref(url, "/apps", { app: slug })}>{appName(slug)}</a>
-                </th>
-                <td data-label="소개 본 사람">{num(now.viewers)}</td>
-                <td data-label="내려받기">{num(now.downloads)}</td>
-                <td data-label="쓰이는 앱">{num(average(now.devices / Math.max(days, 1)))}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </Section>
+    <section class={rate ? "pane app-table has-rate" : "pane app-table"} aria-labelledby="apps">
+      <div class="app-row is-head">
+        <div class="app-title">
+          <h2 id="apps">앱</h2>
+          {comparable && <span class="key is-was">이전</span>}
+        </div>
+        <span aria-hidden="true">{viewers.label}</span>
+        <span aria-hidden="true">{converted.label}</span>
+        {rate && (
+          <span class="rate" aria-hidden="true">
+            전환
+          </span>
+        )}
+        <span aria-hidden="true">{devices.label}</span>
+      </div>
+      {rows.map((row) => (
+        <a
+          key={row.slug}
+          class="row app-row"
+          href={pageHref(url, "/apps", { app: row.slug })}
+          {...hover(() => ({
+            title: appName(row.slug),
+            rows: columns.map(({ id, label, per, write }) => ({
+              value: write(row.now[id] / per),
+              label: row.prev ? `${label}, 이전 ${write(row.prev[id] / per)}` : label,
+            })),
+          }))}
+        >
+          <AppIcon slug={row.slug} named={false} />
+          <span class="t">{appName(row.slug)}</span>
+          {meter(viewers, row)}
+          {meter(converted, row)}
+          {rate && (
+            <span class="rate m">
+              {row.now.viewers >= ENOUGH && (
+                <>
+                  <span class="sr-only">전환 </span>
+                  {share(row.now.converted, row.now.viewers)}
+                </>
+              )}
+            </span>
+          )}
+          {meter(devices, row)}
+        </a>
+      ))}
+    </section>
   );
 }

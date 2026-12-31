@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import AppIcon from "@/components/apps/AppIcon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,19 +26,20 @@ interface Problem {
 
 const text = {
   ko: {
-    app: "어떤 앱인가요?",
-    version: "앱 버전 (몰라도 됩니다)",
-    versionExample: "예: 0.1.0",
-    os: (os: string) => `쓰고 계신 ${os} 정보도 함께 보냅니다.`,
+    lead: "답은 이메일로 드립니다.",
+    app: "앱",
+    version: "앱 버전 (선택)",
+    versionExample: "0.1.0",
+    os: (os: string) => `${os} 정보도 함께 보냅니다.`,
     kind: "종류",
     name: "이름",
-    email: "답을 받을 이메일",
+    email: "이메일",
     message: "내용",
     trap: "이 칸은 비워 두세요",
-    send: "문의 보내기",
+    send: "보내기",
     sending: "보내는 중",
     privacy:
-      "이름, 이메일, 내용과 앱 버전, OS 정보를 저장합니다. 답을 드리고 앱을 고치는 데만 씁니다.",
+      "이름, 이메일, 내용, 앱 버전, OS 정보를 저장하고 답변과 앱 수정에만 씁니다.",
     failed: "문의를 보내지 못했습니다. 잠시 뒤에 다시 보내 주세요.",
     offline: "문의를 보내지 못했습니다. 인터넷 연결을 확인해 주세요.",
     done: "문의를 받았습니다",
@@ -46,29 +47,31 @@ const text = {
     again: "하나 더 보내기",
   },
   en: {
-    app: "Which app is it about?",
+    lead: "I’ll reply by email.",
+    app: "App",
     version: "App version (optional)",
-    versionExample: "Example: 0.1.0",
-    os: (os: string) => `Your system details (${os}) will be sent too.`,
-    kind: "What kind of message is it?",
+    versionExample: "0.1.0",
+    os: (os: string) => `Your system version (${os}) will be included.`,
+    kind: "Type",
     name: "Name",
-    email: "Email for the reply",
+    email: "Email",
     message: "Message",
     trap: "Leave this field empty",
-    send: "Send message",
+    send: "Send",
     sending: "Sending",
     privacy:
-      "Your name, email, message, app version and system details are stored. They’re used only to reply to you and fix the apps.",
+      "Your name, email, message, app version and system details are stored, and used only to reply and to fix the apps.",
     failed: "Your message couldn’t be sent. Try again in a little while.",
     offline: "Your message couldn’t be sent. Check your internet connection.",
     done: "Message received",
     reply: ["The reply will go to ", "."],
-    again: "Send another message",
+    again: "Send another",
   },
 };
 
+// 고대비 모드에서는 바탕색과 그림자가 사라진다. 그때는 굵은 테두리가 선택을, outline-none 의 투명한 테두리가 초점을 나타낸다
 const choiceClass =
-  "flex cursor-pointer items-center rounded-md border border-input bg-card font-semibold transition-colors hover:border-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background";
+  "flex cursor-pointer items-center rounded-md border border-input font-medium transition-colors hover:border-foreground has-[:checked]:border-foreground has-[:checked]:bg-muted has-[:checked]:shadow-[inset_0_0_0_1px_hsl(var(--foreground))] has-[:focus-visible]:outline-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background forced-colors:has-[:checked]:border-[3px]";
 
 /** 적던 문의. 언어를 바꾸면 폼이 새로 만들어지므로 이 탭의 메모리에 들고 있다가 다시 채운다 */
 let draft: Partial<Record<string, string>> = {};
@@ -95,8 +98,15 @@ export default function SupportForm({
   const aboutApp = app !== "" && app !== GENERAL;
   const os = fromApp && aboutApp ? prefill.os : "";
 
+  // 화면이 바뀌면 누른 단추가 사라지므로 초점을 새 화면으로 옮긴다
+  const wasSent = useRef(false);
   useEffect(() => {
     if (sentTo) doneRef.current?.focus();
+    else if (wasSent.current)
+      formRef.current
+        ?.querySelector<HTMLElement>('[name="app"]:checked')
+        ?.focus();
+    wasSent.current = sentTo !== null;
   }, [sentTo]);
 
   // 오류 글이 칸에 이어진 뒤에 초점을 옮겨야 화면 낭독기가 함께 읽는다
@@ -152,10 +162,10 @@ export default function SupportForm({
       <div
         ref={doneRef}
         tabIndex={-1}
-        className="self-start rounded-md border bg-card p-6 focus:outline-none sm:p-8"
+        className="mt-8 border-t pt-8 focus:outline-none"
       >
-        <h2 className="text-2xl font-extrabold tracking-tight">{t.done}</h2>
-        <p className="mt-2 leading-relaxed text-muted-foreground">
+        <h2 className="text-xl font-bold tracking-tight">{t.done}</h2>
+        <p className="mt-1.5 text-muted-foreground">
           {t.reply[0]}
           <span className="break-all font-semibold text-foreground">
             {sentTo}
@@ -187,163 +197,150 @@ export default function SupportForm({
     );
 
   return (
-    <form
-      ref={formRef}
-      onSubmit={handleSubmit}
-      onChange={keepDraft}
-      noValidate
-      className="relative space-y-7 lg:pt-6"
-    >
-      <fieldset className="space-y-2">
-        <legend className="mb-2 font-semibold leading-snug">{t.app}</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {getInquiryApps(lang).map(({ id, label }) => {
-            const info = getApp(id);
-            return (
-              <label
-                key={id}
-                data-paper={info?.paper}
-                className={`${choiceClass} min-h-16 gap-2.5 px-3 py-2 leading-tight ${
-                  info
-                    ? "has-[:checked]:border-paper-day has-[:checked]:bg-paper-day has-[:checked]:text-[#1b1c22]"
-                    : "has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground"
-                }`}
-              >
+    <>
+      <p className="mb-8 mt-1.5 text-muted-foreground md:mb-10">{t.lead}</p>
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        onChange={keepDraft}
+        noValidate
+        className="relative space-y-7"
+      >
+        <fieldset className="space-y-2">
+          <legend className="mb-2 font-semibold leading-snug">{t.app}</legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {getInquiryApps(lang).map(({ id, label }) => {
+              const info = getApp(id);
+              return (
+                <label
+                  key={id}
+                  className={`${choiceClass} min-h-14 gap-2.5 px-3 py-2 leading-tight`}
+                >
+                  <input
+                    type="radio"
+                    name="app"
+                    value={id}
+                    checked={app === id}
+                    onChange={() => setApp(id)}
+                    className="sr-only"
+                    {...invalid("app")}
+                  />
+                  {info && <AppIcon app={info} size={32} className="w-8" />}
+                  {label}
+                </label>
+              );
+            })}
+          </div>
+          {fieldError("app")}
+        </fieldset>
+
+        {aboutApp && (
+          <div className="space-y-2">
+            <Label htmlFor="support-version">{t.version}</Label>
+            <Input
+              key={app}
+              id="support-version"
+              name="version"
+              defaultValue={saved.version ?? (fromApp ? prefill.version : "")}
+              maxLength={limits.version}
+              placeholder={t.versionExample}
+              autoComplete="off"
+              {...invalid("version")}
+            />
+            {fieldError("version")}
+            {os && <p className="text-muted-foreground">{t.os(os)}</p>}
+          </div>
+        )}
+
+        <fieldset className="space-y-2">
+          <legend className="mb-2 font-semibold leading-snug">{t.kind}</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {getInquiryKinds(lang).map(({ id, label }, index) => (
+              <label key={id} className={`${choiceClass} h-12 justify-center`}>
                 <input
                   type="radio"
-                  name="app"
+                  name="kind"
                   value={id}
-                  checked={app === id}
-                  onChange={() => setApp(id)}
+                  defaultChecked={saved.kind ? saved.kind === id : index === 0}
                   className="sr-only"
-                  {...invalid("app")}
+                  {...invalid("kind")}
                 />
-                {info && (
-                  <Image
-                    src={info.icon}
-                    alt=""
-                    width={40}
-                    height={40}
-                    className="h-10 w-10 shrink-0"
-                  />
-                )}
                 {label}
               </label>
-            );
-          })}
-        </div>
-        {fieldError("app")}
-      </fieldset>
+            ))}
+          </div>
+          {fieldError("kind")}
+        </fieldset>
 
-      {aboutApp && (
+        <div className="grid gap-x-4 gap-y-7 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="support-name">{t.name}</Label>
+            <Input
+              id="support-name"
+              name="name"
+              defaultValue={saved.name}
+              maxLength={limits.name}
+              autoComplete="name"
+              {...invalid("name")}
+            />
+            {fieldError("name")}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="support-email">{t.email}</Label>
+            <Input
+              id="support-email"
+              name="email"
+              type="email"
+              defaultValue={saved.email}
+              maxLength={limits.email}
+              autoComplete="email"
+              {...invalid("email")}
+            />
+            {fieldError("email")}
+          </div>
+        </div>
+
         <div className="space-y-2">
-          <Label htmlFor="support-version">{t.version}</Label>
-          <Input
-            key={app}
-            id="support-version"
-            name="version"
-            defaultValue={saved.version ?? (fromApp ? prefill.version : "")}
-            maxLength={limits.version}
-            placeholder={t.versionExample}
-            autoComplete="off"
-            {...invalid("version")}
+          <Label htmlFor="support-message">{t.message}</Label>
+          <Textarea
+            id="support-message"
+            name="message"
+            rows={8}
+            defaultValue={saved.message}
+            maxLength={limits.message}
+            className="leading-relaxed"
+            {...invalid("message")}
           />
-          {fieldError("version")}
-          {os && <p className="text-muted-foreground">{t.os(os)}</p>}
+          {fieldError("message")}
         </div>
-      )}
 
-      <fieldset className="space-y-2">
-        <legend className="mb-2 font-semibold leading-snug">{t.kind}</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {getInquiryKinds(lang).map(({ id, label }, index) => (
-            <label
-              key={id}
-              className={`${choiceClass} h-12 justify-center has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground`}
-            >
-              <input
-                type="radio"
-                name="kind"
-                value={id}
-                defaultChecked={saved.kind ? saved.kind === id : index === 0}
-                className="sr-only"
-                {...invalid("kind")}
-              />
-              {label}
-            </label>
-          ))}
+        <div aria-hidden="true" className="absolute -left-[9999px]">
+          <label>
+            {t.trap}
+            <input name={TRAP_FIELD} tabIndex={-1} autoComplete="off" />
+          </label>
         </div>
-        {fieldError("kind")}
-      </fieldset>
+        <input type="hidden" name="os" value={os} />
 
-      <div className="grid gap-x-4 gap-y-7 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="support-name">{t.name}</Label>
-          <Input
-            id="support-name"
-            name="name"
-            defaultValue={saved.name}
-            maxLength={limits.name}
-            autoComplete="name"
-            {...invalid("name")}
-          />
-          {fieldError("name")}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="support-email">{t.email}</Label>
-          <Input
-            id="support-email"
-            name="email"
-            type="email"
-            defaultValue={saved.email}
-            maxLength={limits.email}
-            autoComplete="email"
-            {...invalid("email")}
-          />
-          {fieldError("email")}
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="support-message">{t.message}</Label>
-        <Textarea
-          id="support-message"
-          name="message"
-          rows={8}
-          defaultValue={saved.message}
-          maxLength={limits.message}
-          className="leading-relaxed"
-          {...invalid("message")}
-        />
-        {fieldError("message")}
-      </div>
-
-      <div aria-hidden="true" className="absolute -left-[9999px]">
-        <label>
-          {t.trap}
-          <input name={TRAP_FIELD} tabIndex={-1} autoComplete="off" />
-        </label>
-      </div>
-      <input type="hidden" name="os" value={os} />
-
-      <div className="space-y-4">
-        {problem && (!problem.field || problem.field === "os") && (
-          <p role="alert" className="font-medium text-destructive">
-            {problem.error}
+        <div className="space-y-4">
+          {problem && (!problem.field || problem.field === "os") && (
+            <p role="alert" className="font-medium text-destructive">
+              {problem.error}
+            </p>
+          )}
+          <Button
+            type="submit"
+            size="lg"
+            aria-disabled={sending}
+            className="w-full aria-disabled:opacity-60 sm:w-auto"
+          >
+            {sending ? t.sending : t.send}
+          </Button>
+          <p className="text-[0.9375rem] leading-relaxed text-muted-foreground">
+            {t.privacy}
           </p>
-        )}
-        <Button
-          type="submit"
-          size="lg"
-          aria-disabled={sending}
-          className="w-full aria-disabled:opacity-60 sm:w-auto"
-        >
-          {sending ? t.sending : t.send}
-        </Button>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          {t.privacy}
-        </p>
-      </div>
-    </form>
+        </div>
+      </form>
+    </>
   );
 }
