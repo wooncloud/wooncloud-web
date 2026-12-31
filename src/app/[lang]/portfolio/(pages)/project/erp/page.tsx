@@ -1,5 +1,5 @@
 import ProjectPageShell from "@/components/ProjectPageShell";
-import itmERP1 from "@/assets/images/project/erp/itmerp1.webp";
+import itmERP1 from "@/assets/images/project/erp/itmerp-login.webp";
 import itmERP2 from "@/assets/images/project/erp/itmerp2.webp";
 import { caseMetadata, type ProjectCase } from "@/lib/caseStudy";
 import type { LangProps } from "@/lib/i18n";

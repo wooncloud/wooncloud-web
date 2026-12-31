@@ -17,12 +17,17 @@ export interface AppScreen {
   caption: Localized;
 }
 
-export interface AppRelease {
-  /** 공개 릴리스를 올리는 GitHub 저장소 (owner/name) */
-  repo: string;
-  /** 릴리스에 올리는 설치 파일 이름. 버전이 바뀌어도 이름은 그대로 둔다 */
-  file: string;
-}
+export type AppRelease =
+  | {
+      /** 공개 릴리스를 올리는 GitHub 저장소 (owner/name) */
+      repo: string;
+      /** 릴리스에 올리는 설치 파일 이름. 버전이 바뀌어도 이름은 그대로 둔다 */
+      file: string;
+    }
+  | {
+      /** 앱스토어의 앱 페이지. 업데이트도 앱스토어가 맡는다 */
+      store: string;
+    };
 
 interface AppBase {
   /** 주소와 문의에 쓰는 이름. 영문 소문자, 숫자, 붙임표만 쓴다 */
@@ -197,13 +202,69 @@ export const apps: AppInfo[] = [
       en: "You write and direct. AI draws the panels.",
     },
     icon: "/resources/apps/nemokan/icon.webp",
-    screens: [],
+    screens: [
+      {
+        src: "/resources/apps/nemokan/cuts.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "네모칸의 컷 화면. 비 오는 밤 카페 창가에 앉은 인물의 그림이 가운데에 크게 있고, 오른쪽에 대사와 장면, 아래에 네 컷이 놓여 있다.",
+          en: "Nemokan’s Panels view. A large picture of a character by a café window on a rainy night, with the lines and scene on the right and four panels along the bottom.",
+        },
+        caption: {
+          ko: "컷마다 대사와 장면, 연출을 적습니다.",
+          en: "Write the lines, scene and framing for each panel.",
+        },
+      },
+      {
+        src: "/resources/apps/nemokan/script.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "네모칸의 대본 화면. 가운데에 장소와 대사를 적은 대본이 있고, 오른쪽에 회차 줄거리와 대본 확정, 컷으로 나누기 단추가 있다.",
+          en: "Nemokan’s Script view. The script is in the middle, with the episode summary and buttons to approve it or split it into panels on the right.",
+        },
+        title: { ko: "대본", en: "Script" },
+        caption: {
+          ko: "대본을 확정하고 컷으로 나눕니다.",
+          en: "Approve the script, then split it into panels.",
+        },
+      },
+      {
+        src: "/resources/apps/nemokan/reference.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "네모칸의 캐릭터 화면. 노란 후드티를 입은 인물의 앞, 옆, 뒤 모습과 여섯 가지 표정이 있고, 오른쪽에 생김새와 옷을 적는 칸이 있다.",
+          en: "Nemokan’s character view. A character in a yellow hoodie is shown from the front, side and back with six expressions. Fields for looks and outfit are on the right.",
+        },
+        title: { ko: "기준 그림", en: "Reference" },
+        caption: {
+          ko: "인물의 생김새와 옷, 표정을 한 장에 모읍니다.",
+          en: "One sheet holds a character’s looks, outfit and expressions.",
+        },
+      },
+      {
+        src: "/resources/apps/nemokan/review.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "네모칸의 검수 화면. 위에 네 컷의 글자, 말풍선, 인물, 장면을 살피는 표가 있고, 아래에 꼭 고치기와 고치면 좋음 목록이 있다.",
+          en: "Nemokan’s Review view. A table for checking lettering, bubbles, characters and scenes in four panels is at the top, with lists of required and suggested fixes below.",
+        },
+        title: { ko: "검수", en: "Review" },
+        caption: {
+          ko: "고칠 곳을 컷마다 모아 보여 줍니다.",
+          en: "Lists what to fix, panel by panel.",
+        },
+      },
+    ],
     features: [
       {
         title: { ko: "제작 순서", en: "From script to export" },
         body: {
-          ko: "대본, 콘티, 컷, 읽기, 검수를 거쳐 PNG, JPG, PDF로 나옵니다. 대본과 콘티는 직접 확정해야 다음으로 넘어갑니다.",
-          en: "Script, storyboard, panels, read-through and review, then PNG, JPG or PDF. The script and storyboard move on only when you approve them.",
+          ko: "대본, 콘티, 컷, 읽기, 검수를 거쳐 PNG, JPG, PDF로 나옵니다. 대본과 콘티는 직접 확정하고 넘어갑니다.",
+          en: "Script, storyboard, panels, read-through and review, then PNG, JPG or PDF. You approve the script and the storyboard along the way.",
         },
       },
       {
@@ -216,8 +277,8 @@ export const apps: AppInfo[] = [
       {
         title: { ko: "말풍선과 효과음", en: "Bubbles and sound effects" },
         body: {
-          ko: "글자까지 그림과 함께 나옵니다. 대사를 바꾸면 글자만 고칩니다.",
-          en: "Lettering is drawn with the picture. Change a line and only the lettering is redone.",
+          ko: "글자까지 그림과 함께 나옵니다. 대사를 바꾸고 다시 그리면 글자만 고칩니다.",
+          en: "Lettering is drawn with the picture. Change a line, redraw, and only the lettering is redone.",
         },
       },
       {
@@ -235,7 +296,10 @@ export const apps: AppInfo[] = [
         },
       },
     ],
-    os: { ko: "macOS 12 이상", en: "macOS 12 or later" },
+    os: {
+      ko: "macOS 12 이상, Apple Silicon (M1 이후)",
+      en: "macOS 12 or later, Apple silicon (M1 or later)",
+    },
     requirements: [
       KOREAN_UI,
       {
@@ -268,7 +332,63 @@ export const apps: AppInfo[] = [
       en: "Video is processed on your computer, and the originals are never changed.",
     },
     icon: "/resources/apps/clipmate/icon.webp",
-    screens: [],
+    screens: [
+      {
+        src: "/resources/apps/clipmate/edit.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "clipmate의 편집 화면. 왼쪽에 영상별 대본이 있고 잘라 낸 말에는 노란 줄이 그어져 있다. 가운데 미리보기에는 바닷가 등대와 자막이 보이고, 아래 타임라인에는 컷 여섯 개와 자막, 제목, 음악이 놓여 있다.",
+          en: "The clipmate editor. On the left, a transcript for each clip, with removed words struck through in yellow. In the center, a preview of a lighthouse by the sea with a Korean subtitle. Below, a timeline with six cuts, subtitles, titles and music.",
+        },
+        caption: {
+          ko: "대본, 미리보기, 타임라인을 한 화면에서 봅니다.",
+          en: "Transcript, preview and timeline in one view.",
+        },
+      },
+      {
+        src: "/resources/apps/clipmate/captions.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "노을 진 섬 위에 자막이 있고 말하는 단어만 노란색이다. 오른쪽에서 자막 내용과 글자 크기, 위치를 고친다.",
+          en: "A Korean subtitle over an island at sunset, with the spoken word in yellow. The panel on the right edits its text, size and position.",
+        },
+        title: { ko: "자막", en: "Subtitles" },
+        caption: {
+          ko: "말하는 단어의 색이 바뀝니다.",
+          en: "The spoken word changes color.",
+        },
+      },
+      {
+        src: "/resources/apps/clipmate/shorts.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "세로 쇼츠 편집 화면. 별이 가득한 밤하늘 아래 등대가 빛을 비추고, 위에는 제목, 아래에는 두 줄 자막이 있다.",
+          en: "Editing a vertical video. A lighthouse shines under a starry sky, with a Korean title at the top and a two-line subtitle below.",
+        },
+        title: { ko: "쇼츠", en: "Shorts" },
+        caption: {
+          ko: "세로 영상도 같은 화면에서 만듭니다.",
+          en: "Make vertical videos in the same editor.",
+        },
+      },
+      {
+        src: "/resources/apps/clipmate/find.webp",
+        width: 1280,
+        height: 800,
+        alt: {
+          ko: "‘바다’로 찾은 영상 열 개가 작은 그림, 찍은 때, 길이, 있는 곳과 함께 놓여 있고 두 개를 골랐다.",
+          en: "Ten clips found by searching for “sea” in Korean, each with a thumbnail, date, length and location. Two are selected.",
+        },
+        title: { ko: "영상 찾기", en: "Find" },
+        caption: {
+          ko: "화면에 보이는 것과 찍은 날로 찾습니다.",
+          en: "Search by what’s in the picture and when it was shot.",
+        },
+      },
+    ],
     features: [
       {
         title: { ko: "컷과 소리", en: "Cuts and sound" },
@@ -452,8 +572,19 @@ export const appPath = (slug: string) => `/apps/${slug}`;
 export const downloadPath = (slug: string) => `/apps/${slug}/download`;
 export const supportPath = (slug: string) => `/support?app=${slug}`;
 
-/** 아직 내놓지 않은 앱이면 null */
-export function releaseFileUrl(app: AppInfo, file?: string): string | null {
+/** 내려받기를 누르면 갈 곳. 아직 내놓지 않은 앱이면 null */
+export function downloadUrl(app: AppInfo): string | null {
   if (app.status !== "released") return null;
-  return `https://github.com/${app.release.repo}/releases/latest/download/${file ?? app.release.file}`;
+  return "store" in app.release
+    ? app.release.store
+    : releaseFile(app.release.repo, app.release.file);
 }
+
+/** 앱 안의 업데이터가 읽을 파일. 아직 내놓지 않았거나 앱스토어에 낸 앱이면 null */
+export function updateUrl(app: AppInfo): string | null {
+  if (app.status !== "released" || "store" in app.release) return null;
+  return releaseFile(app.release.repo, "latest.json");
+}
+
+const releaseFile = (repo: string, file: string) =>
+  `https://github.com/${repo}/releases/latest/download/${file}`;

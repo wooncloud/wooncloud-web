@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "@/components/LangLink";
 import { links } from "@/lib/data/links";
 import { useLang } from "@/lib/useLang";
 
 export default function SiteFooter() {
   const lang = useLang();
   const newTab = lang === "ko" ? "새 탭" : "new tab";
+  const linkClass =
+    "flex h-11 items-center rounded-md px-2.5 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <footer className="wrap pb-8 pt-20 text-[0.9375rem] text-muted-foreground md:pt-28">
@@ -19,13 +22,18 @@ export default function SiteFooter() {
                 href={url}
                 target="_blank"
                 rel="noopener"
-                className="flex h-11 items-center rounded-md px-2.5 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className={linkClass}
               >
                 {lang === "ko" ? label : en.label}
                 <span className="sr-only"> ({newTab})</span>
               </a>
             </li>
           ))}
+        <li>
+          <Link href="/privacy" className={linkClass}>
+            {lang === "ko" ? "개인정보" : "Privacy"}
+          </Link>
+        </li>
       </ul>
     </footer>
   );

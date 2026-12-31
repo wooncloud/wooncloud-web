@@ -1,4 +1,5 @@
 import { apps } from "@/lib/data/apps";
+import { sameOrigin } from "@/lib/guard";
 import { reportBlocked } from "@/lib/report";
 import { referrerHost, track } from "@/lib/track";
 
@@ -8,14 +9,7 @@ const done = () => new Response(null, { status: 204 });
 
 /** 페이지를 볼 때마다 VisitBeacon 이 부른다 */
 export async function POST(request: Request) {
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
-  if (
-    !origin ||
-    !host ||
-    !URL.canParse(origin) ||
-    new URL(origin).host !== host
-  ) {
+  if (!sameOrigin(request)) {
     await reportBlocked("BlockedCrossSite", "/api/visit");
     return new Response(null, { status: 403 });
   }

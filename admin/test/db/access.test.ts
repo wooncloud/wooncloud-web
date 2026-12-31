@@ -115,4 +115,68 @@ for (const grantAll of [true, false])
       assert.deepEqual((await value("select public.admin_errors()")).state, { open: 1 });
       assert.equal((await value("select public.admin_todo()")).errors.error, 1);
     });
+
+    it("마구 보내도 한도에서 멈춘다", async () => {
+      const many = (count: number) => `insert into public.app_inquiries (app, kind, name, email, message)
+        select 'sorifold', 'bug', 'a', 'a@example.com', 'x' from generate_series(1, ${count})`;
+      await stack.sql("begin; truncate public.app_inquiries, public.site_events; commit;");
+      await assert.rejects(as("anon", many(61)), /too many inquiries/);
+      await as("anon", many(60));
+      await assert.rejects(as("anon", many(1)), /too many inquiries/);
+      await stack.sql("update public.app_inquiries set created_at = now() - interval '11 minutes'");
+      await as("anon", many(1));
+
+      const visit = (count: number) => `select count(public.record_event('view', '1.1.1.' || n, 'Safari' || n, '/')) from generate_series(1, ${count}) n`;
+      await as("anon", visit(400));
+      assert.equal(await stack.sql("select count(*) from public.site_events"), "300");
+      // 하루 한도
+      await stack.sql(`update public.site_events set created_at = now() - interval '2 hours';
+        insert into public.site_events (kind, visitor, path, created_at)
+        select 'view', md5(n::text), '/', now() - interval '3 hours' from generate_series(1, 19699) n`);
+      await as("anon", visit(5));
+      assert.equal(await stack.sql("select count(*) from public.site_events"), "20000");
+
+      // 오래된 방문은 그날의 첫 기록 때 지운다
+      await stack.sql(`truncate private.visit_salts;
+        update public.site_events set created_at = now() - interval '401 days'`);
+      await as("anon", visit(1));
+      assert.equal(await stack.sql("select count(*) from public.site_events"), "1");
+    });
+
+    it("크기 상한에 닿으면 더 받지 않는다", async () => {
+      for (const table of ["app_inquiries", "site_errors"]) {
+        const args = await stack.sql(`select encode(tgargs, 'escape') from pg_trigger
+          where tgrelid = 'public.${table}'::regclass and tgname = 'a_stop_when_full'`);
+        assert.match(args, /^(50|100)\\000$/, table);
+      }
+      await stack.sql(`drop trigger a_stop_when_full on public.site_errors;
+        create trigger a_stop_when_full before insert on public.site_errors
+          for each row execute function private.stop_when_full('0')`);
+      await assert.rejects(
+        as("anon", "select public.record_error('error', 'browser', 'NewError', '처음 보는 것')"),
+        /site_errors is full/,
+      );
+      await stack.sql(`drop trigger a_stop_when_full on public.site_errors;
+        create trigger a_stop_when_full before insert on public.site_errors
+          for each row execute function private.stop_when_full('50')`);
+
+      // 방문 기록은 가득 차도 오래된 것을 지우고, 가득 찼다는 것을 오류로 남긴다
+      const body = await stack.sql("select prosrc from pg_proc where oid = 'private.is_full(regclass, integer)'::regprocedure");
+      const isFull = (sql: string) => stack.sql(`create or replace function private.is_full(p_table regclass, p_mb integer)
+        returns boolean language sql stable set search_path = '' as $$ ${sql} $$`);
+      await stack.sql(`truncate private.visit_salts, public.site_events, public.site_errors;
+        insert into private.visit_salts (day) values (current_date - 9);
+        insert into public.site_events (kind, visitor, path, created_at)
+        select 'view', md5(n::text), '/', now() - interval '401 days' from generate_series(1, 3) n`);
+      await isFull("select p_table = 'public.site_events'::regclass and p_mb = 150");
+      const visit = "select public.record_event('view', '1.1.1.1', 'Safari', '/')";
+      await as("anon", visit);
+      await as("anon", visit);
+      assert.equal(await stack.sql("select count(*) from public.site_events"), "0");
+      assert.equal(await stack.sql("select count(*) from private.visit_salts"), "1");
+      assert.equal(await stack.sql("select name || ' ' || message || ' ' || count from public.site_errors"), "TableFull site_events is full 2");
+      await isFull(body);
+      await as("anon", visit);
+      assert.equal(await stack.sql("select count(*) from public.site_events"), "1");
+    });
   });

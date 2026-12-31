@@ -1,4 +1,4 @@
-import { getApp, releaseFileUrl } from "@/lib/data/apps";
+import { getApp, updateUrl } from "@/lib/data/apps";
 import { track } from "@/lib/track";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export async function GET(
   });
 
   const headers = { "Cache-Control": "no-store" };
-  const url = releaseFileUrl(app, "latest.json");
+  const url = updateUrl(app);
   return url
     ? new Response(null, {
         status: 302,
