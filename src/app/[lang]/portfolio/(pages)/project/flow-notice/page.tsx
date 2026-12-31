@@ -53,14 +53,14 @@ const project: ProjectCase = {
     {
       src: flowNotice1,
       alt: {
-        ko: "flow 공지 관리 어드민 - 타겟팅 및 다국어 설정",
+        ko: "flow 9월 업데이트 공지 팝업",
         en: "Update notice pop-up in flow listing the September changes",
       },
     },
     {
       src: flowNotice2,
       alt: {
-        ko: "flow 배너 노출 화면 - 사용자 세분화 예시",
+        ko: "flow 공지 관리 어드민 - 타겟팅 및 국가별 내용 설정",
         en: "flow notice admin screen with audience targeting and content per country",
       },
     },

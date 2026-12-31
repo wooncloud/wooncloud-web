@@ -46,7 +46,7 @@ const experience: ExperienceCase = {
   period: { ko: "2021.10.12 - 현재", en: "2021.10.12 - Present" },
   logos: [
     { src: madrascheck, alt: { ko: "마드라스체크", en: "Madras Check logo" } },
-    { src: flow1, alt: { ko: "플로우 화면 1", en: "flow logo" } },
+    { src: flow1, alt: { ko: "플로우 로고", en: "flow logo" } },
   ],
   intro: [
     {
@@ -89,18 +89,18 @@ const experience: ExperienceCase = {
         id: "hyundai-pms",
         description: {
           ko: "현대자동차와 마드라스체크가 함께 추진하는 엔터프라이즈 PMS 구축 프로젝트로, 향후 PMS 사업 확장을 이끌 대형 전략 사업",
-          en: "An enterprise PMS that Hyundai Motor Company and Madras Check are building together, a large strategic business that will lead the expansion into PMS",
+          en: "An enterprise project management system (PMS) that Hyundai Motor Company and Madras Check are building together, a large strategic business that will lead the expansion into PMS",
         },
       },
       {
         id: "cj-ontner",
         title: {
           ko: "CJ 온트너 플로우 커스텀",
-          en: "CJ Ontner flow customization",
+          en: "CJ Ontner, customized from flow",
         },
         description: {
           ko: "CJ ENM 커머스의 엔터프라이즈 파트너스 플랫폼으로 플로우를 커스텀한 프로젝트. 서버 개발 및 PL로 참여",
-          en: "Customized flow into an enterprise partner platform for CJ ENM's commerce business. Took part as a server developer and PL",
+          en: "Customized flow into an enterprise partner platform for CJ ENM's commerce business. Took part as a server developer and project lead",
         },
       },
       {

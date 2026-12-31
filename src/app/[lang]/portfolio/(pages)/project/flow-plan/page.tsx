@@ -62,7 +62,7 @@ const project: ProjectCase = {
     {
       src: flowPlan2,
       alt: {
-        ko: "flow 플랜 관리 어드민 - 플랜별 기능 매칭",
+        ko: "flow 요금제별 기능 비교표",
         en: "Feature comparison table for each flow plan",
       },
     },

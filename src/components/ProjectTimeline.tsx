@@ -64,7 +64,7 @@ function Row({ title, period, href, lang, place, scale }: RowProps) {
     </>
   );
   const className =
-    "grid gap-x-6 gap-y-0.5 py-2 md:h-7 md:grid-cols-[21rem_minmax(0,1fr)] md:items-center md:py-0 lg:grid-cols-[24rem_minmax(0,1fr)]";
+    "grid gap-x-6 gap-y-0.5 py-2 md:h-7 md:grid-cols-[21rem_minmax(0,1fr)] md:items-center md:py-0 lg:grid-cols-[24rem_minmax(0,1fr)] [@media(pointer:coarse)]:md:h-11";
   return href ? (
     <Link
       href={href}

@@ -47,7 +47,7 @@ export const projects: Project[] = [
     id: "cj-ontner",
     title: {
       ko: "CJ 온트너 (CJ Onstyle Partner) 플로우 커스텀",
-      en: "CJ Ontner (CJ Onstyle Partner) flow customization",
+      en: "CJ Ontner (CJ Onstyle Partner), customized from flow",
     },
     place: madrascheck,
     period: {
@@ -56,7 +56,7 @@ export const projects: Project[] = [
     },
     description: {
       ko: "CJ ENM 커머스의 엔터프라이즈 사업을 위한 플로우 커스텀 파트너스 플랫폼으로, 대형 엔터프라이즈 프로젝트에서 서버 개발 및 PL 담당",
-      en: "A partner platform customized from flow for the enterprise business of CJ ENM's commerce division; in charge of server development and PL on a large enterprise project",
+      en: "A partner platform customized from flow for the enterprise business of CJ ENM's commerce division; server developer and project lead on a large enterprise project",
     },
     tags: [
       "Java",
@@ -83,7 +83,7 @@ export const projects: Project[] = [
     },
     description: {
       ko: "현대자동차와 마드라스체크가 함께 추진하는 엔터프라이즈 PMS 구축 프로젝트로, 향후 PMS 사업 확장을 이끌 대형 전략 사업의 시작점",
-      en: "An enterprise PMS that Hyundai Motor Company and Madras Check are building together, and the starting point of a large strategic business that will lead the expansion into PMS",
+      en: "An enterprise project management system (PMS) that Hyundai Motor Company and Madras Check are building together, and the starting point of a large strategic business that will lead the expansion into PMS",
     },
     tags: ["TypeScript", "Next.js", "NestJS", "PostgreSQL", "pnpm"],
     path: "/portfolio/project/hyundai-pms",
@@ -204,7 +204,7 @@ export const projects: Project[] = [
     id: "flow-qa",
     title: {
       ko: "플로우 전반적인 유지보수 및 개선",
-      en: "Overall flow maintenance and improvement",
+      en: "Maintaining and improving flow",
     },
     place: madrascheck,
     period: { ko: "2021.10.12 - 현재", en: "2021.10.12 - Present" },

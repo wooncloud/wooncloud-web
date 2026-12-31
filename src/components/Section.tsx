@@ -11,11 +11,11 @@ export default function Section({ id, title, children }: SectionProps) {
     <section
       id={id}
       aria-labelledby={headingId}
-      className="grid scroll-mt-4 gap-x-10 gap-y-5 border-t py-10 md:grid-cols-[11rem_minmax(0,1fr)] md:py-14"
+      className="grid scroll-mt-4 gap-x-12 gap-y-5 border-t py-10 md:py-14 lg:grid-cols-[14rem_minmax(0,1fr)]"
     >
       <h2
         id={headingId}
-        className="text-xl font-bold tracking-tight md:sticky md:top-8 md:self-start"
+        className="text-2xl font-extrabold tracking-tight lg:sticky lg:top-8 lg:self-start"
       >
         {title}
       </h2>

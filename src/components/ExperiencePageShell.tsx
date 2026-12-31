@@ -68,7 +68,7 @@ export default function ExperiencePageShell({
           src={image.src}
           alt={pick(image.alt, lang)}
           sizes="(min-width: 1024px) 976px, 100vw"
-          className="mb-10 h-auto w-full rounded-lg border bg-muted md:mb-14"
+          className="mb-10 h-auto w-full max-w-[61rem] rounded-lg border bg-muted md:mb-14"
         />
       )}
       <CaseSections lang={lang} sections={sections} />

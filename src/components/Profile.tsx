@@ -19,7 +19,7 @@ const text = {
     handle: undefined,
     title:
       "Full-stack developer with 8+ years of experience, from VR to enterprise SaaS",
-    now: "Building the collaboration tool flow at Madras Check",
+    now: "Building flow, a collaboration tool, at Madras Check",
     open: "Open to new opportunities",
     links: "Social links",
   },
@@ -30,7 +30,7 @@ export default function Profile({ lang }: { lang: Lang }) {
   return (
     <header className="grid items-end gap-x-12 gap-y-6 pb-8 pt-8 sm:pt-12 md:grid-cols-[minmax(0,1fr)_auto]">
       <div>
-        <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl sm:leading-tight">
+        <h1 className="text-[clamp(2.5rem,7.2vw,5rem)] font-extrabold leading-[1.12] tracking-[-0.03em]">
           {t.name}
         </h1>
         {t.handle && <p className="text-muted-foreground">{t.handle}</p>}

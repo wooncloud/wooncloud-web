@@ -8,7 +8,7 @@ const project: ProjectCase = {
   meta: {
     title: {
       ko: "CJ 온트너 (CJ Onstyle Partner) 플로우 커스텀 | 엔터프라이즈 커머스 플랫폼",
-      en: "CJ Ontner (CJ Onstyle Partner) flow customization | Enterprise commerce platform",
+      en: "CJ Ontner (CJ Onstyle Partner), customized from flow | Enterprise commerce platform",
     },
     description: {
       ko: "CJ ENM 커머스의 엔터프라이즈 사업을 위한 플로우 커스텀 플랫폼 프로젝트입니다. CJ와 인플루언서, 팔로워, 사업자 간 소통을 위한 파트너스 플랫폼을 구축했으며, 서버 개발 및 PL로 참여하여 Artillery 부하 테스트 기반 병목 개선과 백오피스 자체 구축 등 운영 전반을 주도했습니다.",

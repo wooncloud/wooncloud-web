@@ -5,6 +5,7 @@ import Section from "@/components/Section";
 import { buttonVariants } from "@/components/ui/button";
 import { pick, type CaseSection, type Line } from "@/lib/caseStudy";
 import type { Lang } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 interface CaseHeaderProps {
   lang: Lang;
@@ -82,11 +83,10 @@ export function CaseSections({ lang, sections }: CaseSectionsProps) {
                 href={href}
                 target="_blank"
                 rel="noreferrer"
-                className={buttonVariants({
-                  variant: "outline",
-                  size: "lg",
-                  className: "px-4",
-                })}
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "lg" }),
+                  "px-4",
+                )}
               >
                 {pick(label, lang)}
                 <span className="sr-only">
