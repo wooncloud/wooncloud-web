@@ -1,0 +1,43 @@
+# 사이트를 살펴보고 문제가 있으면 이슈를 연다. 설명은 docs/watch.md
+name: watch
+
+on:
+  schedule:
+    # 정각에는 예약 실행이 몰려 늦어지므로 비켜 둔다
+    - cron: "7,22,37,52 * * * *"
+    # 하루 한 번(한국 시간 09:41) 의존성 취약점까지 본다
+    - cron: "41 0 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 이슈를 쓰지 않고 무엇을 쓸지만 보기
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    # 포크한 저장소에서는 돌지 않는다
+    if: github.repository == 'wooncloud/wooncloud-web'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node scripts/watch.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          WATCH_AUDIT: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '41 0 * * *' }}
+          WATCH_DRY_RUN: ${{ inputs.dry_run || false }}
