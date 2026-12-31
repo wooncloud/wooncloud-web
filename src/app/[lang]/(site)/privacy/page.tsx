@@ -35,6 +35,7 @@ const text: Record<
           "앱으로 만들고 여는 파일은 내 컴퓨터에 그대로 있습니다. 운구름에게 보내지 않습니다.",
           "스스로 업데이트하는 앱은 새 버전이 있는지 물을 때 지금 쓰는 버전을 보냅니다. 앱 이름, 버전, 나라를 아래 방문 기록과 같은 방식으로 남깁니다.",
           "AI 기능을 쓰면 직접 연결한 AI 서비스로 필요한 내용이 전해집니다. 그 정보는 그 서비스의 방침을 따릅니다.",
+          "인터넷 주소의 이미지나 웹 페이지를 앱에서 보면, 그 사이트가 IP 주소를 알 수 있습니다.",
         ],
       },
       {
@@ -83,6 +84,7 @@ const text: Record<
           "Files you make or open in the apps stay on your computer. They are not sent to wooncloud.",
           "Apps that update themselves send their current version number when they check for a new one. The app name, version and country are recorded the same way as the visits below.",
           "If you use AI features, the content they need goes to the AI service you connected, under that service’s own policy.",
+          "If you view an image or page from the web in an app, that site can see your IP address.",
         ],
       },
       {
