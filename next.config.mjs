@@ -1,5 +1,26 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+          {
+            // 광고와 통계가 바깥 스크립트를 부르므로 script-src 는 정하지 않는다
+            key: "Content-Security-Policy",
+            value:
+              "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          },
+        ],
+      },
+    ];
+  },
   async redirects() {
     // 포트폴리오를 /portfolio 아래로 옮기기 전 주소로 들어온 사람을 새 자리로 보낸다
     const moved = [

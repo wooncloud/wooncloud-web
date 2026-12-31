@@ -19,10 +19,7 @@ export async function GET(request: Request) {
 
   if (error) {
     console.error("Supabase keep-alive error:", error.message);
-    return NextResponse.json(
-      { status: "error", error: error.message },
-      { status: 500 },
-    );
+    return NextResponse.json({ status: "error" }, { status: 500 });
   }
 
   return NextResponse.json({ status: "ok", dbTime: data });

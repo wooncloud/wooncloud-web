@@ -71,6 +71,9 @@ if (!answer.ok)
   stop(`이 키로는 어드민 자료를 읽을 수 없습니다(HTTP ${answer.status}). 배포하지 않았습니다.`);
 console.log("키를 확인했습니다. 배포합니다.");
 
+// 배포 도중에 끊어도 키가 든 임시 파일을 지우고 끝나게 한다. 신호는 wrangler 가 받아 멈춘다
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => {});
+
 const folder = mkdtempSync(join(tmpdir(), "wooncloud-admin-"));
 let result;
 try {
