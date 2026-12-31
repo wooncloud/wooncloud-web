@@ -51,6 +51,14 @@ const config = {
           DEFAULT: "hsl(var(--card) / <alpha-value>)",
           foreground: "hsl(var(--card-foreground) / <alpha-value>)",
         },
+        // 앱마다 한 장씩 갖는 색종이. 값은 globals.css 의 [data-paper] 가 정한다
+        paper: {
+          DEFAULT: "var(--paper)",
+          shade: "var(--paper-shade)",
+          ink: "var(--paper-ink)",
+          mark: "var(--paper-mark)",
+          day: "var(--day)",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -58,7 +66,7 @@ const config = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: [...fontFamily.sans],
+        sans: ["Wanted Sans", ...fontFamily.sans],
       },
       keyframes: {
         "slide-in-from-right": {
