@@ -26,7 +26,8 @@ export default function ThemeSwitch() {
       <select
         value={ready ? theme : "system"}
         onChange={(event) => setTheme(event.target.value)}
-        className="absolute inset-0 cursor-pointer appearance-none bg-popover text-base text-popover-foreground opacity-0"
+        // overflow-hidden 이 없으면 Safari 에서 고른 글자가 상자 밖으로 나가 페이지가 옆으로 밀린다
+        className="absolute inset-0 cursor-pointer appearance-none overflow-hidden bg-popover text-base text-popover-foreground opacity-0"
       >
         <option value="system">{t.system}</option>
         <option value="light">{t.light}</option>

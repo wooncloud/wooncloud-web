@@ -20,9 +20,11 @@ const nextConfig = {
     return [
       { source: "/", destination: "/ko" },
       {
-        // 영어 페이지, API, 파일, 그리고 설치된 앱이 부르는 두 주소는 그대로 둔다
+        // 영어 페이지와 설치된 앱이 부르는 두 주소는 그대로 둔다.
+        // 실제로 있는 파일과 API 는 여기까지 오지 않는다. 없는 것은 한국어 404 화면이 받는다.
+        // sitemap.xml 은 next dev 에서만 여기까지 온다
         source:
-          "/:path((?!en(?:/|$)|ko(?:/|$)|api/|_next/|apps/[^/]+/download$|.*\\.).*)",
+          "/:path((?!en(?:/|$)|ko(?:/|$)|apps/[^/]+/(?:download|latest\\.json)$|sitemap\\.xml$).*)",
         destination: "/ko/:path",
       },
     ];
