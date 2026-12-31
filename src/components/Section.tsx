@@ -1,34 +1,25 @@
-import { LucideIcon } from "lucide-react";
-
 interface SectionProps {
   id: string;
   title: string;
-  icon?: LucideIcon;
   children: React.ReactNode;
-  className?: string;
 }
 
-export default function Section({
-  id,
-  title,
-  icon: Icon,
-  children,
-  className = "pt-2 pb-6 mb-6",
-}: SectionProps) {
+/** 넓은 화면에서는 제목이 왼쪽에 머물고 내용이 오른쪽에 흐른다 */
+export default function Section({ id, title, children }: SectionProps) {
   const headingId = `${id}-heading`;
   return (
-    <section id={id} className={className} aria-labelledby={headingId}>
-      <div className="space-y-3">
-        <h2
-          id={headingId}
-          className="text-2xl font-bold flex items-center gap-2"
-        >
-          {Icon && <Icon className="h-6 w-6" aria-hidden="true" />}
-          {title}
-        </h2>
-        <hr />
-        {children}
-      </div>
+    <section
+      id={id}
+      aria-labelledby={headingId}
+      className="grid scroll-mt-4 gap-x-10 gap-y-5 border-t py-10 md:grid-cols-[11rem_minmax(0,1fr)] md:py-14"
+    >
+      <h2
+        id={headingId}
+        className="text-xl font-bold tracking-tight md:sticky md:top-8 md:self-start"
+      >
+        {title}
+      </h2>
+      <div className="min-w-0">{children}</div>
     </section>
   );
 }

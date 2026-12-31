@@ -8,6 +8,8 @@ export interface Link {
   iconSrc?: string;
   label: string;
   ariaLabel: string;
+  /** 영어 페이지에서 쓰는 이름 */
+  en: { label: string; ariaLabel: string };
 }
 
 export const links: Link[] = [
@@ -17,6 +19,7 @@ export const links: Link[] = [
     icon: Rss,
     label: "블로그 (blog)",
     ariaLabel: "운구름의 개발 블로그로 이동",
+    en: { label: "Blog", ariaLabel: "Go to the wooncloud development blog" },
   },
   {
     id: "github",
@@ -24,6 +27,7 @@ export const links: Link[] = [
     icon: Github,
     label: "깃허브 (github)",
     ariaLabel: "운구름의 GitHub 프로필로 이동",
+    en: { label: "GitHub", ariaLabel: "Go to the wooncloud GitHub profile" },
   },
   {
     id: "linkedin",
@@ -31,6 +35,10 @@ export const links: Link[] = [
     iconSrc: "/resources/linkedin.svg",
     label: "링크드인 (linkedin)",
     ariaLabel: "운구름의 LinkedIn 프로필로 이동",
+    en: {
+      label: "LinkedIn",
+      ariaLabel: "Go to the wooncloud LinkedIn profile",
+    },
   },
   {
     id: "tistory",
@@ -38,5 +46,6 @@ export const links: Link[] = [
     icon: BookOpen,
     label: "티스토리 (tistory)",
     ariaLabel: "운구름의 티스토리 블로그로 이동",
+    en: { label: "Tistory", ariaLabel: "Go to the wooncloud Tistory blog" },
   },
 ];
