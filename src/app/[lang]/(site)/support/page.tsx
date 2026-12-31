@@ -1,5 +1,6 @@
+import { notFound } from "next/navigation";
 import SupportForm from "./SupportForm";
-import type { LangProps } from "@/lib/i18n";
+import { isLang, type Lang } from "@/lib/i18n";
 import { generatePageMetadata } from "@/lib/metadata";
 import { checkPrefill } from "@/lib/support";
 
@@ -18,17 +19,29 @@ const text = {
   },
 };
 
-export function generateMetadata({ params: { lang } }: LangProps) {
+interface Props {
+  params: Promise<{ lang: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+/**
+ * 물음표 뒤를 읽느라 요청마다 그리는 페이지에서는 layout 의 dynamicParams = false 가
+ * 없는 언어(/En/support)를 막아 주지 않는다. 여기서 404 로 답한다.
+ */
+async function readLang(params: Props["params"]): Promise<Lang> {
+  const { lang } = await params;
+  return isLang(lang) ? lang : notFound();
+}
+
+export async function generateMetadata({ params }: Props) {
+  const lang = await readLang(params);
   const { title, description } = text[lang];
   return generatePageMetadata({ lang, title, description, path: "/support" });
 }
 
-export default function SupportPage({
-  params: { lang },
-  searchParams,
-}: LangProps & {
-  searchParams: Record<string, string | string[] | undefined>;
-}) {
+export default async function SupportPage({ params, searchParams }: Props) {
+  const lang = await readLang(params);
+  const prefill = checkPrefill(await searchParams);
   const t = text[lang];
 
   return (
@@ -41,7 +54,7 @@ export default function SupportPage({
           {t.lead}
         </p>
       </div>
-      <SupportForm lang={lang} prefill={checkPrefill(searchParams)} />
+      <SupportForm lang={lang} prefill={prefill} />
     </div>
   );
 }

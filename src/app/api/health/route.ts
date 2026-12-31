@@ -1,7 +1,6 @@
 import { getSupabaseClient } from "@/lib/supabase/client";
 
 export const dynamic = "force-dynamic";
-export const fetchCache = "force-no-store";
 
 /** 누구나 보는 값이라 여기 적은 것만 내보낸다. 메시지, 경로, 버전은 어드민에서만 본다 */
 interface OpenError {

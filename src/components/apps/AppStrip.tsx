@@ -27,7 +27,8 @@ export default function AppStrip({
               alt=""
               width={112}
               height={112}
-              priority
+              preload
+              fetchPriority="high"
               className="h-20 w-20 sm:h-24 sm:w-24 lg:h-28 lg:w-28"
             />
             <span className="lg:mt-auto lg:min-h-[8.5rem]">

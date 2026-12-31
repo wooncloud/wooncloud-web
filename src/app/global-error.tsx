@@ -1,22 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { sendError } from "@/components/ErrorBeacon";
 import ErrorScreen from "@/components/ErrorScreen";
 import type { Lang } from "@/lib/i18n";
 import "./globals.css";
+
+const subscribe = () => () => {};
+const pathLang = (): Lang =>
+  /^\/en(\/|$)/.test(window.location.pathname) ? "en" : "ko";
 
 /** 맨 바깥 layout 이 망가졌을 때. 라우터도 테마도 없으므로 주소와 저장된 값으로 언어와 색을 정한다 */
 export default function GlobalError({
   error,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
 }) {
-  const [lang, setLang] = useState<Lang>("ko");
+  const lang = useSyncExternalStore(subscribe, pathLang, () => "ko" as const);
 
   useEffect(() => {
-    if (/^\/en(\/|$)/.test(window.location.pathname)) setLang("en");
     let theme: string | null = null;
     try {
       theme = localStorage.getItem("theme");

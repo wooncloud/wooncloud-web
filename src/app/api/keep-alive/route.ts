@@ -7,9 +7,6 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 // Vercel Cron(vercel.json)이 매일 이 경로를 호출해 DB를 깨워 둔다.
 // public.keep_alive() 는 테이블을 읽지 않고 now() 만 돌려주는 함수다.
 export const dynamic = "force-dynamic";
-// Next 14 는 POST fetch 도 데이터 캐시에 담는다. 캐시가 응답하면 DB 를 건드리지
-// 않아 keep-alive 가 무의미해지므로 이 경로의 모든 fetch 를 캐시하지 않는다.
-export const fetchCache = "force-no-store";
 
 export async function GET(request: Request) {
   // CRON_SECRET 이 설정돼 있으면 Vercel Cron 호출만 받는다.

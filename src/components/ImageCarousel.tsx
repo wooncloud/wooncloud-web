@@ -50,7 +50,8 @@ export default function ImageCarousel({ images }: ImageCarouselProps) {
                 src={image.src}
                 alt={image.alt}
                 fill
-                priority={i === 0}
+                preload={i === 0}
+                fetchPriority={i === 0 ? "high" : undefined}
                 sizes="(min-width: 1024px) 976px, 100vw"
                 className="object-contain"
               />
