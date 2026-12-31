@@ -1,4 +1,5 @@
 import { apps } from "@/lib/data/apps";
+import { reportBlocked } from "@/lib/report";
 import { referrerHost, track } from "@/lib/track";
 
 export const dynamic = "force-dynamic";
@@ -16,11 +17,16 @@ export async function POST(request: Request) {
     !host ||
     !URL.canParse(origin) ||
     new URL(origin).host !== host
-  )
+  ) {
+    await reportBlocked("BlockedCrossSite", "/api/visit");
     return new Response(null, { status: 403 });
+  }
 
   const raw = await request.text();
-  if (raw.length > 2000) return new Response(null, { status: 413 });
+  if (raw.length > 2000) {
+    await reportBlocked("BlockedTooLarge", "/api/visit");
+    return new Response(null, { status: 413 });
+  }
   let body: Record<string, unknown>;
   try {
     body = JSON.parse(raw);
