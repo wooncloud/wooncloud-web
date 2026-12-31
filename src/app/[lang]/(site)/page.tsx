@@ -22,7 +22,7 @@ export async function generateMetadata({
 const text = {
   ko: {
     person: "운구름",
-    title: "맥 앱을 만듭니다",
+    title: "앱을 만듭니다",
     soon: "곧 하나씩 공개합니다",
     released: "내려받기 가능",
     caption: (name: string) => `${name} 작곡 화면`,
@@ -30,7 +30,7 @@ const text = {
   },
   en: {
     person: "wooncloud",
-    title: "I make Mac apps",
+    title: "I make apps",
     soon: "Coming soon, one by one",
     released: "Available now",
     caption: (name: string) => `Composing in ${name}`,

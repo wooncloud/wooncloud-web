@@ -224,8 +224,7 @@ function Lists({ url, data }: { url: URL; data: AppDetail }) {
     })),
     using: data.device_countries.map(country),
     loaded: data.download_countries.map(country),
-    // 맥이 아닌 기기에서는 앱을 열 수 없어 흐리게 둔다
-    os: data.download_os.map((row) => ({ key: row.value, name: dimValue("os", row.value), value: row.people, quiet: row.value !== "macos" })),
+    os: data.download_os.map((row) => ({ key: row.value, name: dimValue("os", row.value), value: row.people })),
   };
   // 버전과 쓰는 나라는 날마다 센 기기를 더해 온다. 위의 "사용 중"과 맞도록 하루 평균으로 나눈다. 버전은 마지막 이레만 센다
   const week = shiftDay(range.to, -6);
@@ -236,7 +235,7 @@ function Lists({ url, data }: { url: URL; data: AppDetail }) {
       tabs={lists}
       picked={id}
       onPick={(next) => go(withQuery(url, { list: next === "version" ? null : next }), { replace: true })}
-      caps={id === "os" ? <Info name="받은 OS" text="앱은 맥에서만 열린다" /> : days > 1 && `${days}일 평균`}
+      caps={days > 1 && `${days}일 평균`}
     >
       <List key={id} rows={rows[id]} days={Math.max(days, 1)} />
     </TabPane>

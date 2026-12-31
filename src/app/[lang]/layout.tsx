@@ -13,15 +13,15 @@ const appNames = (lang: Lang) => apps.map((app) => app.name[lang]).join(", ");
 const text = {
   ko: {
     title: "운구름 | wooncloud",
-    description: `운구름이 만드는 macOS 앱 ${appNames("ko")}, 그리고 개발자 포트폴리오.`,
-    keywords: ["운구름", "wooncloud", "macOS 앱", "맥 앱", "포트폴리오"],
+    description: `운구름이 만드는 앱 ${appNames("ko")}, 그리고 개발자 포트폴리오.`,
+    keywords: ["운구름", "wooncloud", "앱", "포트폴리오"],
     author: "운구름",
     locale: "ko_KR",
   },
   en: {
     title: "wooncloud",
-    description: `macOS apps by wooncloud (${appNames("en")}) and a developer portfolio.`,
-    keywords: ["wooncloud", "macOS apps", "Mac apps", "portfolio"],
+    description: `Apps by wooncloud (${appNames("en")}) and a developer portfolio.`,
+    keywords: ["wooncloud", "apps", "portfolio"],
     author: "wooncloud",
     locale: "en_US",
   },

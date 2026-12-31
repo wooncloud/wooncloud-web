@@ -37,7 +37,7 @@ interface AppBase {
   /** 첫 번째 화면은 크게, 나머지는 설명과 함께 놓는다 */
   screens: AppScreen[];
   features: { title: Localized; body: Localized }[];
-  /** 요구 사항의 첫 줄과 구조화 데이터에 쓴다 */
+  /** 지금 빌드가 돌아가는 운영체제. 바뀔 수 있으므로 내놓은 앱에만 보인다 */
   os: Localized;
   /** os 말고 더 필요한 것. only 를 적으면 그 언어의 페이지에만 보인다 */
   requirements: { label: Localized; value: Localized; only?: Lang }[];
@@ -264,8 +264,8 @@ export const apps: AppInfo[] = [
       en: "Edit video by asking",
     },
     summary: {
-      ko: "영상은 내 맥에서 다루고 원본은 바꾸지 않습니다.",
-      en: "Video is processed on your Mac, and the originals are never changed.",
+      ko: "영상은 내 컴퓨터에서 다루고 원본은 바꾸지 않습니다.",
+      en: "Video is processed on your computer, and the originals are never changed.",
     },
     icon: "/resources/apps/clipmate/icon.webp",
     screens: [],
@@ -321,8 +321,8 @@ export const apps: AppInfo[] = [
       en: "Git from the keyboard",
     },
     summary: {
-      ko: "맥에 있는 git을 그대로 부릅니다. 인증, 훅, 서명은 평소 설정을 따릅니다.",
-      en: "It runs the git on your Mac, so authentication, hooks and signing follow the setup you have.",
+      ko: "컴퓨터에 설치된 git을 그대로 부릅니다. 인증, 훅, 서명은 평소 설정을 따릅니다.",
+      en: "It runs the git installed on your computer, so authentication, hooks and signing follow the setup you have.",
     },
     icon: "/resources/apps/gitdesk/icon.webp",
     screens: [
@@ -344,15 +344,15 @@ export const apps: AppInfo[] = [
       {
         title: { ko: "IntelliJ 단축키", en: "IntelliJ shortcuts" },
         body: {
-          ko: "⌘K로 커밋, ⇧⌘K로 푸시, ⌘T로 풀, ⇧⌘A로 명령 팔레트. IntelliJ의 macOS 키맵을 따릅니다.",
-          en: "⌘K to commit, ⇧⌘K to push, ⌘T to pull, ⇧⌘A for the command palette. The keys follow IntelliJ’s macOS keymap.",
+          ko: "커밋, 푸시, 풀, 명령 팔레트를 IntelliJ와 같은 단축키로 씁니다.",
+          en: "Commit, push, pull and open the command palette with the same keys as IntelliJ.",
         },
       },
       {
         title: { ko: "태그 관리", en: "Tags" },
         body: {
-          ko: "다음 버전을 추천받아 태그를 만들고, 두 태그 사이의 커밋을 비교합니다. 내 맥에만 있는 태그는 한 번에 올립니다.",
-          en: "Tag from a suggested next version and compare the commits between two tags. Push every tag that’s only on your Mac at once.",
+          ko: "다음 버전을 추천받아 태그를 만들고, 두 태그 사이의 커밋을 비교합니다. 아직 올리지 않은 태그는 한 번에 올립니다.",
+          en: "Tag from a suggested next version and compare the commits between two tags. Push all the tags you haven’t pushed yet at once.",
         },
       },
       {

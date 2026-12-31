@@ -58,8 +58,9 @@ export default async function AppPage({ params }: Props) {
   const t = text[lang];
   const name = app.name[lang];
   const [mainScreen, ...otherScreens] = app.screens;
+  const released = app.status === "released";
   const requirements = [
-    { label: t.os, value: app.os[lang] },
+    ...(released ? [{ label: t.os, value: app.os[lang] }] : []),
     ...app.requirements
       .filter(({ only }) => !only || only === lang)
       .map(({ label, value }) => ({ label: label[lang], value: value[lang] })),
@@ -75,7 +76,7 @@ export default async function AppPage({ params }: Props) {
           description: app.tagline[lang],
           url: `${SITE_URL}${langPath(lang, appPath(app.slug))}`,
           image: `${SITE_URL}${app.icon}`,
-          operatingSystem: app.os[lang],
+          ...(released && { operatingSystem: app.os[lang] }),
           author: {
             "@type": "Person",
             name: t.person,
@@ -153,22 +154,24 @@ export default async function AppPage({ params }: Props) {
         </section>
       )}
 
-      <section className="mt-16 grid gap-x-10 gap-y-5 border-t pt-10 md:mt-24 lg:grid-cols-3">
-        <h2 className="text-xl font-bold leading-snug tracking-tight">
-          {t.requirements}
-        </h2>
-        <dl className="space-y-3 text-[0.9375rem] leading-relaxed lg:col-span-2">
-          {requirements.map(({ label, value }) => (
-            <div
-              key={label}
-              className="grid grid-cols-[7rem_1fr] gap-x-6 sm:grid-cols-[11rem_1fr]"
-            >
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      {requirements.length > 0 && (
+        <section className="mt-16 grid gap-x-10 gap-y-5 border-t pt-10 md:mt-24 lg:grid-cols-3">
+          <h2 className="text-xl font-bold leading-snug tracking-tight">
+            {t.requirements}
+          </h2>
+          <dl className="space-y-3 text-[0.9375rem] leading-relaxed lg:col-span-2">
+            {requirements.map(({ label, value }) => (
+              <div
+                key={label}
+                className="grid grid-cols-[7rem_1fr] gap-x-6 sm:grid-cols-[11rem_1fr]"
+              >
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       <div className="mt-16 text-center md:mt-20">
         <Button asChild variant="outline" size="lg">
