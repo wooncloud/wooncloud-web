@@ -84,7 +84,7 @@ export async function POST(request: Request) {
       .from("app_inquiries")
       .insert(checked.value)
       .abortSignal(AbortSignal.timeout(8000));
-    // DB 의 한도에 닿은 것은 고장이 아니다. 오류로 남기면 공개 이슈가 열린다
+    // 잠깐 많이 온 것은 고장이 아니다. 테이블이 가득 찬 것(PT507)은 기다려도 풀리지 않으니 오류로 남겨 이슈를 연다
     if (error?.code === "PT429") {
       await reportBlocked("BlockedTooMany", "/api/support");
       return reject(t.tooMany, 429);

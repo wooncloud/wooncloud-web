@@ -102,12 +102,15 @@ test("한 사람은 10분에 다섯 번까지 보낸다. 잘못 적은 것은 �
   assert.equal((await send()).status, 201);
 });
 
-test("DB 의 한도에 닿으면 429 로 답하고 서버 오류로 남기지 않는다", async () => {
+test("잠깐 많이 오면 429 로 답하고, 가득 찼거나 고장이면 오류로 남긴다", async () => {
   answer = { code: "PT429", message: "too many inquiries" };
   assert.equal((await send({ lang: "en" })).status, 429);
   assert.equal(globalThis.notified.length, 0);
   assert.equal(reported.length, 0);
+  answer = { code: "PT507", message: "app_inquiries is full" };
+  assert.equal((await send()).status, 502);
+  assert.match(reported[0].p_message, /app_inquiries is full/);
   answer = { code: "57014", message: "timeout" };
   assert.equal((await send()).status, 502);
-  assert.equal(reported.length, 1);
+  assert.equal(reported.length, 2);
 });

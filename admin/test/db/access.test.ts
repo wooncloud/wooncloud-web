@@ -144,10 +144,10 @@ for (const grantAll of [true, false])
     });
 
     it("크기 상한에 닿으면 더 받지 않는다", async () => {
-      for (const table of ["app_inquiries", "site_events", "site_errors"]) {
+      for (const table of ["app_inquiries", "site_errors"]) {
         const args = await stack.sql(`select encode(tgargs, 'escape') from pg_trigger
           where tgrelid = 'public.${table}'::regclass and tgname = 'a_stop_when_full'`);
-        assert.match(args, /^(50|100|150)\\000$/, table);
+        assert.match(args, /^(50|100)\\000$/, table);
       }
       await stack.sql(`drop trigger a_stop_when_full on public.site_errors;
         create trigger a_stop_when_full before insert on public.site_errors
@@ -159,5 +159,24 @@ for (const grantAll of [true, false])
       await stack.sql(`drop trigger a_stop_when_full on public.site_errors;
         create trigger a_stop_when_full before insert on public.site_errors
           for each row execute function private.stop_when_full('50')`);
+
+      // 방문 기록은 가득 차도 오래된 것을 지우고, 가득 찼다는 것을 오류로 남긴다
+      const body = await stack.sql("select prosrc from pg_proc where oid = 'private.is_full(regclass, integer)'::regprocedure");
+      const isFull = (sql: string) => stack.sql(`create or replace function private.is_full(p_table regclass, p_mb integer)
+        returns boolean language sql stable set search_path = '' as $$ ${sql} $$`);
+      await stack.sql(`truncate private.visit_salts, public.site_events, public.site_errors;
+        insert into private.visit_salts (day) values (current_date - 9);
+        insert into public.site_events (kind, visitor, path, created_at)
+        select 'view', md5(n::text), '/', now() - interval '401 days' from generate_series(1, 3) n`);
+      await isFull("select p_table = 'public.site_events'::regclass and p_mb = 150");
+      const visit = "select public.record_event('view', '1.1.1.1', 'Safari', '/')";
+      await as("anon", visit);
+      await as("anon", visit);
+      assert.equal(await stack.sql("select count(*) from public.site_events"), "0");
+      assert.equal(await stack.sql("select count(*) from private.visit_salts"), "1");
+      assert.equal(await stack.sql("select name || ' ' || message || ' ' || count from public.site_errors"), "TableFull site_events is full 2");
+      await isFull(body);
+      await as("anon", visit);
+      assert.equal(await stack.sql("select count(*) from public.site_events"), "1");
     });
   });

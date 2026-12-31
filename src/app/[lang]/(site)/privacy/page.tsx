@@ -33,7 +33,7 @@ const text: Record<
         title: "앱",
         body: [
           "앱으로 만들고 여는 파일은 내 컴퓨터에 그대로 있습니다. 운구름에게 보내지 않습니다.",
-          "스스로 업데이트하는 앱은 새 버전이 있는지 물을 때 지금 쓰는 버전을 보냅니다.",
+          "스스로 업데이트하는 앱은 새 버전이 있는지 물을 때 지금 쓰는 버전을 보냅니다. 앱 이름, 버전, 나라를 아래 방문 기록과 같은 방식으로 남깁니다.",
           "AI 기능을 쓰면 직접 연결한 AI 서비스로 필요한 내용이 전해집니다. 그 정보는 그 서비스의 방침을 따릅니다.",
         ],
       },
@@ -46,7 +46,8 @@ const text: Record<
       {
         title: "방문 기록",
         body: [
-          "본 페이지, 들어온 사이트, 나라, 기기와 브라우저의 종류, 내려받은 횟수를 셉니다. 이 기록에는 쿠키를 쓰지 않고 IP 주소도 저장하지 않습니다. 400일이 지나면 지웁니다.",
+          "본 페이지와 언어, 들어온 사이트나 링크, 나라, 기기와 브라우저의 종류, 내려받은 횟수를 남깁니다. 이 기록에는 쿠키를 쓰지 않습니다. 400일이 지나면 지웁니다.",
+          "같은 날 다시 온 사람을 한 명으로 세려고 IP 주소와 브라우저 정보로 날마다 바뀌는 값을 만들어 함께 남깁니다. IP 주소는 저장하지 않습니다.",
           "사이트에서 오류가 나면 이메일이나 번호처럼 보이는 글을 지운 오류 내용을 남깁니다.",
         ],
       },
@@ -63,7 +64,7 @@ const text: Record<
       {
         title: "맡긴 곳",
         body: [
-          "사이트는 Vercel이, 문의와 방문 기록은 Supabase의 서울 서버가 맡습니다. 설치 파일은 GitHub에서 내려받습니다.",
+          "사이트는 Vercel이, 문의와 방문 기록은 Supabase의 서울 서버가 맡습니다. 문의를 읽는 화면은 Cloudflare를 거칩니다. 설치 파일은 GitHub에서 내려받습니다.",
         ],
       },
     ],
@@ -80,7 +81,7 @@ const text: Record<
         title: "Apps",
         body: [
           "Files you make or open in the apps stay on your computer. They are not sent to wooncloud.",
-          "Apps that update themselves send their current version number when they check for a new one.",
+          "Apps that update themselves send their current version number when they check for a new one. The app name, version and country are recorded the same way as the visits below.",
           "If you use AI features, the content they need goes to the AI service you connected, under that service’s own policy.",
         ],
       },
@@ -93,7 +94,8 @@ const text: Record<
       {
         title: "Visits",
         body: [
-          "The site counts pages viewed, the site you came from, your country, the type of device and browser, and downloads. These records use no cookies and don’t keep your IP address. They are deleted after 400 days.",
+          "The site records pages viewed and their language, the site or link you came from, your country, the type of device and browser, and downloads. These records use no cookies and are deleted after 400 days.",
+          "To count someone who returns the same day only once, a value made from the IP address and browser details is recorded too. It changes every day, and the IP address itself is not stored.",
           "If the site hits an error, the error text is saved with anything that looks like an email or number removed.",
         ],
       },
@@ -110,7 +112,7 @@ const text: Record<
       {
         title: "Service providers",
         body: [
-          "Vercel hosts the site. Supabase stores messages and visit records in Seoul, South Korea. Installers are downloaded from GitHub.",
+          "Vercel hosts the site. Supabase stores messages and visit records in Seoul, South Korea. Messages are read through a page on Cloudflare. Installers are downloaded from GitHub.",
         ],
       },
     ],

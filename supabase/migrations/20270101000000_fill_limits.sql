@@ -2,15 +2,26 @@
 -- anon 키로 바로 넣는 길도 막아야 하므로 사이트가 아니라 여기에 둔다.
 
 -- 줄 수가 아니라 크기를 본다. 넣다가 되돌린 줄도 자리를 차지하기 때문이다.
--- 상한에 닿으면 가짜 줄을 지우고 vacuum full 을 해야 다시 받는다. PT429 는 PostgREST 가 HTTP 429 로 답한다.
+-- 상한에 닿으면 필요 없는 줄을 지우고 vacuum full 을 해야 다시 받는다.
+create function private.is_full(p_table regclass, p_mb integer) returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select pg_total_relation_size(p_table) > p_mb * 1024::bigint * 1024;
+$$;
+revoke all on function private.is_full from public;
+
+-- PostgREST 는 PT429 를 HTTP 429(잠깐 많음), PT507 을 HTTP 507(가득 참)로 답한다.
+-- 가득 찬 것은 기다려도 풀리지 않으므로, 사이트가 오류로 남겨 이슈가 열리게 한다.
 create function private.stop_when_full() returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
 begin
-  if pg_total_relation_size(tg_relid) > tg_argv[0]::bigint * 1024 * 1024 then
-    raise exception '% is full', tg_table_name using errcode = 'PT429';
+  if private.is_full(tg_relid, tg_argv[0]::integer) then
+    raise exception '% is full', tg_table_name using errcode = 'PT507';
   end if;
   return new;
 end;
@@ -19,10 +30,9 @@ revoke all on function private.stop_when_full from public;
 
 create trigger a_stop_when_full before insert on public.app_inquiries
   for each row execute function private.stop_when_full('100');
-create trigger a_stop_when_full before insert on public.site_events
-  for each row execute function private.stop_when_full('150');
 create trigger a_stop_when_full before insert on public.site_errors
   for each row execute function private.stop_when_full('50');
+-- site_events 는 record_event 만 넣으므로 그 안에서 본다. 트리거로 막으면 그 함수가 지운 오래된 기록까지 되돌아온다.
 
 -- 문의는 모두 합쳐 10분에 60건까지 받는다. 한 사람이 보내는 수는 /api/support 가 따로 막는다
 create function private.slow_inquiries() returns trigger
@@ -48,7 +58,7 @@ revoke all on function private.slow_inquiries from public;
 create trigger b_slow_inquiries before insert on public.app_inquiries
   for each row execute function private.slow_inquiries();
 
--- 방문 기록: 1분에 1,000건이던 한도를 300건으로 낮추고, 하루 20,000건 한도와 400일 보관을 더했다.
+-- 방문 기록: 1분에 1,000건이던 한도를 300건으로 낮추고, 하루 20,000건 한도, 크기 상한, 400일 보관을 더했다.
 -- 나머지는 20261231130000_site_events.sql 과 같고, create or replace 라서 권한도 그대로다.
 create or replace function public.record_event(
   p_kind text,
@@ -112,6 +122,13 @@ begin
       limit 20000
     ) today
   ) >= 20000 then
+    return;
+  end if;
+
+  if private.is_full('public.site_events', 150) then
+    perform public.record_error(
+      'error', 'server', 'TableFull', 'site_events is full', '/api/visit'
+    );
     return;
   end if;
 

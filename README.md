@@ -58,4 +58,4 @@
 
 문의는 Supabase의 `app_inquiries` 테이블에 저장합니다. 테이블은 `supabase/migrations`에 있습니다.
 
-문의는 한 사람이 10분에 5건, 모두 합쳐 60건까지 받습니다. 문의, 방문, 오류 기록은 테이블마다 크기 상한이 있어, 누가 마구 보내도 DB가 차지 않습니다. 상한은 `supabase/migrations/20270101000000_fill_limits.sql`에 있습니다.
+문의는 한 사람이 10분에 5건, 모두 합쳐 60건까지 받습니다. 문의, 방문, 오류 기록은 테이블마다 크기 상한이 있어, 누가 마구 보내도 DB가 차지 않습니다. 상한은 `supabase/migrations/20270101000000_fill_limits.sql`에 있습니다. 테이블이 가득 차면 `is full` 오류로 GitHub 이슈가 열립니다. 이때 필요 없는 줄을 지우고 그 테이블에 `vacuum full`을 하면 다시 받습니다.
