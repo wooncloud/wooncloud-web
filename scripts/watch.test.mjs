@@ -295,6 +295,25 @@ test("앱을 내놓은 뒤에는 최신 릴리스로 넘겨주는지만 보고 �
   assert.match(hub.issues[0].body, /릴리스의 답이 404/);
 });
 
+test("게임이 열리지 않으면 게임마다 이슈를 열고, 풀리면 닫는다", async () => {
+  const url = `${servers[0].url}/game`;
+  const games = [
+    { slug: "a", url, down: "가 게임이 열리지 않습니다", text: "가", todo: "" },
+    { slug: "b", url, down: "나 게임이 열리지 않습니다", text: "나", todo: "" },
+  ];
+  site["/game"] = page(200, "<title>가</title>");
+  await watch({ games });
+  assert.deepEqual(titles(), ["장애: 나 게임이 열리지 않습니다"]);
+
+  site["/game"] = page(502, SECRET);
+  await watch({ games });
+  assert.equal(open().length, 2);
+
+  site["/game"] = page(200, "<title>가나</title>");
+  await watch({ games });
+  assert.equal(open().length, 0);
+});
+
 test("DB 가 답하지 않으면 장애다. 그동안 열린 오류 이슈는 건드리지 않는다", async () => {
   site["/api/health"] = health([row()]);
   await watch();
