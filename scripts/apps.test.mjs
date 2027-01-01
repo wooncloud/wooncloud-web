@@ -1,5 +1,5 @@
 // 실행: node --test scripts/apps.test.mjs (Node 22.18 이상. .ts 를 그대로 읽는다)
-// 앱 목록에 적은 그림이 실제로 있는지, 게임의 "바로 하기"가 어디로 보내고 무엇을 남기는지 본다.
+// 앱 목록에 적은 그림이 실제로 있는지, "내려받기"와 게임의 "바로 하기"가 어디로 보내고 무엇을 남기는지 본다.
 
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -36,10 +36,13 @@ globalThis.fakeDb = {
 };
 process.env.TRACK_EVENTS = "1";
 
-const { apps, games } = await import("../src/lib/data/apps.ts");
+const { apps, games, systems } = await import("../src/lib/data/apps.ts");
 const { GAMES } = await import("./watch.mjs");
 const { GET } =
   await import("../src/app/[lang]/(site)/apps/[slug]/play/route.ts");
+
+const { GET: download } =
+  await import("../src/app/apps/[slug]/download/route.ts");
 
 const play = (
   lang,
@@ -102,6 +105,106 @@ test("내려받는 앱은 앱 페이지로 보내고, 없는 것은 404 로 답�
   assert.equal((await play("ko", "nothing")).status, 404);
   assert.equal((await play("En", "proxy")).status, 404);
   assert.equal(recorded.length, 0);
+});
+
+const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605";
+const WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/138 Edg/138";
+const LATEST =
+  "https://github.com/wooncloud/sorifold-releases/releases/latest/download";
+
+const fetchFile = (slug, { query = "", agent = MAC, method = "GET" } = {}) =>
+  download(
+    new Request(`https://site.test/apps/${slug}/download${query}`, {
+      method,
+      headers: { "user-agent": agent, referer: "https://example.com/" },
+    }),
+    { params: Promise.resolve({ slug }) },
+  );
+
+test("내려받기는 윈도우에서 누르면 윈도우 파일로, 그 밖에는 맥 파일로 보내고 한 번 남긴다", async () => {
+  const agents = [
+    [WINDOWS, "Sorifold-setup.exe"],
+    [MAC, "Sorifold.dmg"],
+    ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", "Sorifold.dmg"],
+    ["Mozilla/5.0 (Linux; Android 16) Chrome/138 Mobile", "Sorifold.dmg"],
+    ["Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0", "Sorifold.dmg"],
+  ];
+  for (const [agent, file] of agents) {
+    recorded = [];
+    const response = await fetchFile("sorifold", { agent });
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get("location"), `${LATEST}/${file}`, agent);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(recorded.length, 1);
+    assert.equal(recorded[0].p_kind, "download");
+    assert.equal(recorded[0].p_app, "sorifold");
+    assert.equal(recorded[0].p_referrer, "example.com");
+  }
+
+  const empty = await fetchFile("sorifold", { agent: "" });
+  assert.equal(empty.headers.get("location"), `${LATEST}/Sorifold.dmg`);
+});
+
+test("내려받을 운영체제를 직접 고를 수 있고, 모르는 값은 무시한다", async () => {
+  const asked = [
+    ["?os=windows", MAC, "Sorifold-setup.exe"],
+    ["?os=mac", WINDOWS, "Sorifold.dmg"],
+    ...["?os=", "?os=linux", "?os=constructor", "?os=../../x"].flatMap(
+      (query) => [
+        [query, MAC, "Sorifold.dmg"],
+        [query, WINDOWS, "Sorifold-setup.exe"],
+      ],
+    ),
+  ];
+  for (const [query, agent, file] of asked) {
+    const response = await fetchFile("sorifold", { query, agent });
+    assert.equal(response.headers.get("location"), `${LATEST}/${file}`, query);
+  }
+  assert.equal(recorded.length, asked.length);
+});
+
+test("내려받기 주소만 살펴본 것은 세지 않는다", async () => {
+  for (const query of ["", "?os=windows"]) {
+    const response = await fetchFile("sorifold", { query, method: "HEAD" });
+    assert.equal(response.status, 302);
+  }
+  assert.equal(recorded.length, 0);
+});
+
+test("윈도우 파일이 없는 앱은 늘 맥 파일로, 내놓지 않은 앱은 앱 페이지로 보낸다", async (t) => {
+  const mac = {
+    ...apps.find(({ slug }) => slug === "sorifold"),
+    slug: "mac-only",
+    os: { mac: { ko: "맥", en: "Mac" } },
+    release: { repo: "a/b", file: { mac: "Only.dmg" } },
+  };
+  apps.push(mac);
+  t.after(() => apps.splice(apps.indexOf(mac), 1));
+  assert.deepEqual(systems(mac, "ko"), [{ os: "mac", name: "맥" }]);
+  for (const query of ["", "?os=windows"])
+    assert.equal(
+      (await fetchFile("mac-only", { query, agent: WINDOWS })).headers.get(
+        "location",
+      ),
+      "https://github.com/a/b/releases/latest/download/Only.dmg",
+    );
+
+  recorded = [];
+  const soon = apps.find(({ status }) => status === "soon");
+  const response = await fetchFile(soon.slug, { query: "?os=windows" });
+  assert.equal(response.headers.get("location"), `/apps/${soon.slug}`);
+  assert.equal((await fetchFile("nothing")).status, 404);
+  assert.equal(recorded.length, 0);
+});
+
+test("내놓은 앱은 적어 둔 운영체제마다 파일이 있고, 앱스토어에 낸 앱은 맥뿐이다", () => {
+  for (const { slug, os, release } of apps)
+    if (release)
+      assert.deepEqual(
+        Object.keys(os).sort(),
+        release.file ? Object.keys(release.file).sort() : ["mac"],
+        slug,
+      );
 });
 
 test("적어 둔 그림이 모두 있고 홈에 놓을 화면이 기능 가운데 있다", async () => {

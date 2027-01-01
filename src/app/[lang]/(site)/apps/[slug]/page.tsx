@@ -12,6 +12,7 @@ import {
   getApp,
   localImage,
   supportPath,
+  systems,
   type AppFeature,
 } from "@/lib/data/apps";
 import { langPath, type Lang } from "@/lib/i18n";
@@ -97,12 +98,15 @@ export default async function AppPage({ params }: Props) {
   const name = app.name[lang];
   const [main, ...others] = app.features;
   const layout = gridLayout(others.length);
-  const os = app.status === "released" ? app.os[lang] : undefined;
+  const os = systems(app, lang).map(({ name }) => name);
   const requirements = [
-    ...(os ? [{ label: t.os, value: os }] : []),
+    ...(os.length > 0 ? [{ label: t.os, values: os }] : []),
     ...app.requirements
       .filter(({ only }) => !only || only === lang)
-      .map(({ label, value }) => ({ label: label[lang], value: value[lang] })),
+      .map(({ label, value }) => ({
+        label: label[lang],
+        values: [value[lang]],
+      })),
   ];
 
   const enlargeable = ({ id, title, image }: AppFeature, sizes: string) => (
@@ -127,7 +131,7 @@ export default async function AppPage({ params }: Props) {
           description: app.tagline[lang],
           url: `${SITE_URL}${langPath(lang, appPath(app.slug))}`,
           image: `${SITE_URL}${app.icon}`,
-          ...(os && { operatingSystem: os }),
+          ...(os.length > 0 && { operatingSystem: os }),
           ...(app.status === "web" && { gamePlatform: "Web browser" }),
           author: {
             "@type": "Person",
@@ -232,13 +236,17 @@ export default async function AppPage({ params }: Props) {
             {t.requirements}
           </h2>
           <dl className="space-y-3 text-[0.9375rem] leading-relaxed lg:col-span-2">
-            {requirements.map(({ label, value }) => (
+            {requirements.map(({ label, values }) => (
               <div
                 key={label}
-                className="grid grid-cols-[7rem_1fr] gap-x-6 sm:grid-cols-[11rem_1fr]"
+                className="grid grid-cols-[7rem_1fr] gap-x-6 gap-y-1 sm:grid-cols-[11rem_1fr]"
               >
                 <dt className="text-muted-foreground">{label}</dt>
-                <dd>{value}</dd>
+                {values.map((value) => (
+                  <dd key={value} className="col-start-2">
+                    {value}
+                  </dd>
+                ))}
               </div>
             ))}
           </dl>

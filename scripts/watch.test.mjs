@@ -28,6 +28,9 @@ function healthySite() {
     "/portfolio": html,
     "/apps/sorifold/latest.json": page(204),
     "/apps/sorifold/download": page(302, "", { location: "/apps/sorifold" }),
+    "/apps/sorifold/download?os=windows": page(302, "", {
+      location: "/setup.exe",
+    }),
     "/sitemap.xml": page(200, '<?xml version="1.0"?><urlset></urlset>'),
     "/api/health": health([]),
   };
@@ -131,7 +134,7 @@ const closeIssue = (issue, login, reason = "completed") =>
 before(async () => {
   servers = await Promise.all([
     listen(({ url }, response) => {
-      const answer = site[url.split("?")[0]] ?? page(404);
+      const answer = site[url] ?? site[url.split("?")[0]] ?? page(404);
       // 함수면 부를 때마다 다른 답을 준다
       send(response, typeof answer === "function" ? answer() : answer);
     }),
@@ -244,7 +247,14 @@ test("풀린 지 하루 안에 다시 생기면 그 이슈를 다시 연다. 하
 
 test("사이트가 통째로 내려가면 이슈 하나로 묶고, 더 나빠지면 한 번만 댓글을 단다", async () => {
   const fine = site;
-  const failing = ["/", "/en", "/portfolio", "/support", "/api/health"];
+  const failing = [
+    "/",
+    "/en",
+    "/apps/sorifold",
+    "/portfolio",
+    "/support",
+    "/api/health",
+  ];
   site = { ...fine };
   for (const path of failing) site[path] = page(503, SECRET);
   await watch();
@@ -273,6 +283,23 @@ test("내려받기와 새 버전 확인 주소가 약속과 다르면 장애다"
   assert.equal(open().length, 2);
 });
 
+test("윈도우 내려받기가 윈도우 파일로 넘기지 않으면 장애다", async () => {
+  const windows = "/apps/sorifold/download?os=windows";
+  const fine = site[windows];
+  for (const wrong of [
+    page(302, "", { location: "/Sorifold.dmg" }),
+    page(302),
+    page(500, SECRET),
+  ]) {
+    site[windows] = wrong;
+    await watch();
+    assert.deepEqual(titles(), ["장애: 윈도우용 Sorifold를 내려받지 못합니다"]);
+    site[windows] = fine;
+    await watch();
+    assert.equal(open().length, 0);
+  }
+});
+
 test("앱을 내놓은 뒤에는 최신 릴리스로 넘겨주는지만 보고 파일은 받지 않는다", async () => {
   const asked = [];
   const say = (name, answer) => () => {
@@ -282,6 +309,7 @@ test("앱을 내놓은 뒤에는 최신 릴리스로 넘겨주는지만 보고 �
   site["/apps/sorifold/download"] = page(302, "", { location: "/dmg" });
   site["/apps/sorifold/latest.json"] = page(302, "", { location: "/latest" });
   site["/dmg"] = say("dmg", page(200));
+  site["/setup.exe"] = say("exe", page(200));
   site["/latest"] = say("latest", page(302, "", { location: "/file" }));
   site["/file"] = say("file", page(200, '{"version":"1.0.0"}'));
   await watch();
