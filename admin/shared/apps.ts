@@ -7,6 +7,8 @@ export interface AdminApp {
   name: string;
   /** 설치 파일을 올리는 공개 저장소. 있으면 파일별 내려받기 수도 보여 준다 */
   releases?: string;
+  /** 브라우저에서 바로 하는 게임. 내려받기 대신 연 것을 세고, 버전과 쓰는 기기는 없다 */
+  web?: true;
 }
 
 export const apps: AdminApp[] = [
@@ -19,10 +21,14 @@ export const apps: AdminApp[] = [
   { slug: "clipmate", name: "clipmate" },
   { slug: "gitdesk", name: "gitdesk" },
   { slug: "mdview", name: "mdview" },
+  { slug: "proxy", name: "PROXY", web: true },
+  { slug: "ddengkun-world", name: "뗑컨월드", web: true },
 ];
 
 /** 앱과 무관한 문의에 쓰는 값 */
 export const GENERAL = "general";
+
+export const isWeb = (slug: string) => apps.some((app) => app.slug === slug && app.web);
 
 export const appName = (slug: string) =>
   slug === GENERAL

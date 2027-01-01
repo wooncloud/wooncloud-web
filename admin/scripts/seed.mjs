@@ -87,7 +87,7 @@ export function makeEvents({ days = 90, now = Date.now(), seed = 7, scale = 1 } 
             ]);
       const utm = pick([[null, 88], ["youtube", 6], ["newsletter", 3], ["discord", 3]]);
       const prefix = lang === "en" ? "/en" : "";
-      const favorite = pick([["sorifold", 42], ["nemokan", 18], ["clipmate", 16], ["gitdesk", 12], ["mdview", 9]]);
+      const favorite = pick([["sorifold", 42], ["nemokan", 18], ["clipmate", 16], ["gitdesk", 12], ["mdview", 9], ["proxy", 14], ["ddengkun-world", 11]]);
       const base = { visitor, country, device, os, browser };
       const pages = pick([[1, 46], [2, 26], [3, 15], [4, 8], [6, 5]]);
       for (let page = 0; page < pages; page += 1) {

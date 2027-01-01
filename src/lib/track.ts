@@ -14,11 +14,12 @@ export type SiteEvent =
       referrer?: string;
       utmSource?: string;
     }
+  /** 앱을 내려받거나 게임을 연 것 */
   | { kind: "download"; app: string; referrer?: string }
   | { kind: "update_check"; app: string; version?: string };
 
 const BOT =
-  /bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|wget|python|axios|node-fetch|facebookexternalhit|kakaotalk-scrap/i;
+  /bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|wget|python|axios|node-fetch|facebookexternalhit|kakaotalk-scrap|yeti\/|\bdaum\/|googleother|google-inspectiontool|mediapartners/i;
 
 /** 운영 사이트에서만 남긴다. 다른 곳에서 시험하려면 TRACK_EVENTS=1 */
 const enabled = () =>

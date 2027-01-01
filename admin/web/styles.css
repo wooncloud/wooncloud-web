@@ -25,6 +25,8 @@
   --clipmate: #bd8d00;
   --gitdesk: #8a63e6;
   --mdview: #c07a55;
+  --proxy: #00959f;
+  --ddengkun-world: #4f9a45;
 }
 
 :root[data-theme="dark"] {
@@ -51,6 +53,8 @@
   --clipmate: #c29211;
   --gitdesk: #9a78f0;
   --mdview: #c97f52;
+  --proxy: #1ba7b1;
+  --ddengkun-world: #62ad57;
 }
 
 *,
@@ -966,6 +970,8 @@ a.row:hover,
 .meter .is-clipmate { background: var(--clipmate); }
 .meter .is-gitdesk { background: var(--gitdesk); }
 .meter .is-mdview { background: var(--mdview); }
+.meter .is-proxy { background: var(--proxy); }
+.meter .is-ddengkun-world { background: var(--ddengkun-world); }
 
 /* 문의 */
 .inquiries.is-open {

@@ -4,25 +4,26 @@ import ErrorBeacon from "@/components/ErrorBeacon";
 import ThemeProvider from "@/components/site/ThemeProvider";
 import VisitBeacon from "@/components/site/VisitBeacon";
 import { ADS_ACCOUNT } from "@/lib/ads";
-import { apps } from "@/lib/data/apps";
+import { games, tools, type AppInfo } from "@/lib/data/apps";
 import { langPath, langs, toLang, type Lang } from "@/lib/i18n";
 import { ogImage, SITE_URL, siteName, themeColor } from "@/lib/metadata";
 import "../globals.css";
 
-const appNames = (lang: Lang) => apps.map((app) => app.name[lang]).join(", ");
+const names = (list: AppInfo[], lang: Lang) =>
+  list.map((app) => app.name[lang]).join(", ");
 
 const text = {
   ko: {
     title: "운구름 | wooncloud",
-    description: `운구름이 만드는 앱 ${appNames("ko")}, 그리고 개발자 포트폴리오.`,
-    keywords: ["운구름", "wooncloud", "앱", "포트폴리오"],
+    description: `운구름이 만드는 앱 ${names(tools, "ko")}, 게임 ${names(games, "ko")}, 그리고 개발자 포트폴리오.`,
+    keywords: ["운구름", "wooncloud", "앱", "게임", "포트폴리오"],
     author: "운구름",
     locale: "ko_KR",
   },
   en: {
     title: "wooncloud",
-    description: `Apps by wooncloud (${appNames("en")}) and a developer portfolio.`,
-    keywords: ["wooncloud", "apps", "portfolio"],
+    description: `Apps (${names(tools, "en")}) and games (${names(games, "en")}) by wooncloud, and a developer portfolio.`,
+    keywords: ["wooncloud", "apps", "games", "portfolio"],
     author: "wooncloud",
     locale: "en_US",
   },

@@ -16,7 +16,7 @@ const kindNames: Record<InquiryKind, Localized> = {
 
 const appNames: Record<string, Localized> = {
   ...Object.fromEntries(apps.map((app) => [app.slug, app.name])),
-  [GENERAL]: { ko: "그 밖에", en: "Not about an app" },
+  [GENERAL]: { ko: "그 밖에", en: "Something else" },
 };
 
 const choices = <T extends string>(names: Record<T, Localized>, lang: Lang) =>
@@ -68,7 +68,7 @@ const count = (value: number, lang: Lang) =>
 /** 보낸 사람에게 보여 주는 오류 */
 const errors = {
   ko: {
-    app: "어떤 앱에 대한 문의인지 골라 주세요.",
+    app: "어떤 앱이나 게임에 대한 문의인지 골라 주세요.",
     kind: "문의 종류를 골라 주세요.",
     version: "버전은 0.1.0처럼 적어 주세요.",
     osLong: `OS 정보는 ${count(limits.os, "ko")}자까지 보낼 수 있습니다.`,
@@ -80,7 +80,7 @@ const errors = {
     messageLong: `내용은 ${count(limits.message, "ko")}자까지 적을 수 있습니다.`,
   },
   en: {
-    app: "Choose the app your message is about.",
+    app: "Choose the app or game your message is about.",
     kind: "Choose what kind of message this is.",
     version: "Write the version like this: 0.1.0",
     osLong: `System details can be up to ${count(limits.os, "en")} characters.`,

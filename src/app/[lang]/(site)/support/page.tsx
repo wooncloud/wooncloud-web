@@ -8,12 +8,12 @@ const text = {
   ko: {
     title: "문의",
     description:
-      "운구름이 만든 앱에 대한 질문, 버그, 제안을 보내는 곳입니다. 답은 이메일로 드립니다.",
+      "운구름이 만든 앱과 게임에 대한 질문, 버그, 제안을 보내는 곳입니다. 답은 이메일로 드립니다.",
   },
   en: {
     title: "Support",
     description:
-      "Send a question, bug report or idea about wooncloud’s apps. Replies come by email.",
+      "Send a question, bug report or idea about wooncloud’s apps and games. Replies come by email.",
   },
 };
 

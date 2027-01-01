@@ -12,6 +12,11 @@ Disallow: /api/
 Disallow: /_next/static/
 Disallow: /*.json$
 
+# These addresses count downloads and game launches
+Disallow: /apps/*/download
+Disallow: /apps/*/play
+Disallow: /en/apps/*/play
+
 # Crawl-delay (optional, controls bot speed)
 # User-agent: *
 # Crawl-delay: 10

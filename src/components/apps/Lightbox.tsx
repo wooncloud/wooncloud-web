@@ -23,7 +23,7 @@ const text = {
   },
 };
 
-export interface Shot extends Omit<AppImage, "alt"> {
+export interface Shot extends Omit<AppImage, "alt" | "en"> {
   id: string;
   alt: string;
   title: string;

@@ -41,13 +41,13 @@ const text: Record<
       {
         title: "문의",
         body: [
-          "문의를 보내면 이름, 이메일, 내용, 앱 버전, OS 정보를 저장합니다. 답변과 앱 수정에만 쓰고, 지워 달라고 하면 지웁니다.",
+          "문의를 보내면 이름, 이메일, 내용, 앱 버전, OS 정보를 저장합니다. 답변과 앱, 게임 수정에만 쓰고, 지워 달라고 하면 지웁니다.",
         ],
       },
       {
         title: "방문 기록",
         body: [
-          "본 페이지와 언어, 들어온 사이트나 링크, 나라, 기기와 브라우저의 종류, 내려받은 횟수를 남깁니다. 이 기록에는 쿠키를 쓰지 않습니다. 400일이 지나면 지웁니다.",
+          "본 페이지와 언어, 들어온 사이트나 링크, 나라, 기기와 브라우저의 종류, 앱을 내려받거나 게임을 연 횟수를 남깁니다. 이 기록에는 쿠키를 쓰지 않습니다. 400일이 지나면 지웁니다.",
           "같은 날 다시 온 사람을 한 명으로 세려고 IP 주소와 브라우저 정보로 날마다 바뀌는 값을 만들어 함께 남깁니다. IP 주소는 저장하지 않습니다.",
           "사이트에서 오류가 나면 이메일이나 번호처럼 보이는 글을 지운 오류 내용을 남깁니다.",
         ],
@@ -90,13 +90,13 @@ const text: Record<
       {
         title: "Support",
         body: [
-          "When you send a message, your name, email, message, app version and system details are stored. They are used only to reply and to fix the apps, and are deleted if you ask.",
+          "When you send a message, your name, email, message, app version and system details are stored. They are used only to reply and to fix the apps and games, and are deleted if you ask.",
         ],
       },
       {
         title: "Visits",
         body: [
-          "The site records pages viewed and their language, the site or link you came from, your country, the type of device and browser, and downloads. These records use no cookies and are deleted after 400 days.",
+          "The site records pages viewed and their language, the site or link you came from, your country, the type of device and browser, app downloads and game launches. These records use no cookies and are deleted after 400 days.",
           "To count someone who returns the same day only once, a value made from the IP address and browser details is recorded too. It changes every day, and the IP address itself is not stored.",
           "If the site hits an error, the error text is saved with anything that looks like an email or number removed.",
         ],

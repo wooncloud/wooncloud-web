@@ -203,7 +203,7 @@ it("남이 쓴 글을 HTML 로 바꾸는 코드가 없다", async () => {
 
 it("회색은 무채색이고 글자가 지나치게 크거나 굵지 않다", async () => {
   const css = await readFile(join(import.meta.dirname, "../web/styles.css"), "utf8");
-  const tints = new Set(["up", "down", "warn", "sorifold", "nemokan", "clipmate", "gitdesk", "mdview"]);
+  const tints = new Set(["up", "down", "warn", "sorifold", "nemokan", "clipmate", "gitdesk", "mdview", "proxy", "ddengkun-world"]);
   for (const [, name, hex] of css.matchAll(/--([a-z-]+): #([0-9a-f]{6})/g)) {
     if (tints.has(name)) continue;
     const rgb = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16));

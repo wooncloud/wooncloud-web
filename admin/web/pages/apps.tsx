@@ -1,6 +1,6 @@
 import { useRef } from "preact/hooks";
 import type { AppDetail, AppList, AppTotals, Releases } from "../../shared/types.ts";
-import { apps as known, appName } from "../../shared/apps.ts";
+import { apps as known, appName, isWeb } from "../../shared/apps.ts";
 import { shiftDay } from "../../shared/period.ts";
 import { Spark, TimeChart } from "../chart.tsx";
 import { canCompare, compare, countedDays, ENOUGH, share } from "../compare.ts";
@@ -13,6 +13,10 @@ import { Info } from "../tip.tsx";
 import { Cell, Empty, Failed, Fresh, PageTitle, Pane, PeriodBar, Skeleton, TabPane, Track, useMore } from "../ui.tsx";
 
 const none: AppTotals = { viewers: 0, downloads: 0, downloaders: 0, converted: 0, devices: 0 };
+
+/** 게임은 내려받지 않고 연다. 같은 수를 다른 말로 적는다 */
+const words = (web: boolean) =>
+  web ? { count: "바로 하기", did: "연", people: "연 사람" } : { count: "내려받기", did: "받은", people: "받은 사람" };
 
 /** 어느 앱의 소개가 내려받기로 이어지나? 쓰는 사람은 새 버전으로 옮겨 갔나? */
 export function AppsPage({ url }: { url: URL }) {
@@ -38,8 +42,10 @@ export function AppsPage({ url }: { url: URL }) {
 
   // 칸의 수와 그래프는 따로 온다. 둘 다 올 때까지 앞서 함께 받은 것을 두어 서로 다른 기간이 섞이지 않게 한다
   const loading = list.loading || detail.loading;
-  const shown = useRef<{ totals?: AppList["apps"][number]; detail: AppDetail }>(undefined);
-  if (!loading && data && detail.data) shown.current = { totals: data.apps.find(({ app }) => app === picked), detail: detail.data };
+  const shown = useRef<{ web: boolean; totals?: AppList["apps"][number]; detail: AppDetail }>(undefined);
+  if (!loading && data && detail.data && picked)
+    shown.current = { web: isWeb(picked), totals: data.apps.find(({ app }) => app === picked), detail: detail.data };
+  const web = shown.current?.web ?? false;
   const error = list.error ?? detail.error;
 
   return (
@@ -72,10 +78,10 @@ export function AppsPage({ url }: { url: URL }) {
         <Skeleton height={500} />
       ) : (
         <Fresh loading={loading}>
-          <Board url={url} data={shown.current.detail} now={shown.current.totals?.now ?? none} prev={shown.current.totals?.prev ?? none} />
+          <Board url={url} web={web} data={shown.current.detail} now={shown.current.totals?.now ?? none} prev={shown.current.totals?.prev ?? none} />
           <div class="pair">
-            <Sources rows={shown.current.detail.sources} />
-            <Lists url={url} data={shown.current.detail} />
+            <Sources rows={shown.current.detail.sources} web={web} />
+            <Lists url={url} data={shown.current.detail} web={web} />
           </div>
           {repo && <Github repo={repo} files={files} />}
         </Fresh>
@@ -84,16 +90,18 @@ export function AppsPage({ url }: { url: URL }) {
   );
 }
 
-function Board({ url, data, now, prev }: { url: URL; data: AppDetail; now: AppTotals; prev: AppTotals }) {
+function Board({ url, web, data, now, prev }: { url: URL; web: boolean; data: AppDetail; now: AppTotals; prev: AppTotals }) {
+  const word = words(web);
   const { range, since } = data;
   const comparable = canCompare(since, range);
   const days = Math.max(countedDays(range, since), 1);
   const metrics = [
     { id: "viewers", label: "본 사람", shape: "line", per: 1, info: `앱 소개를 본 사람${range.days > 1 ? ", 날마다 더한 수" : ""}` },
-    { id: "downloads", label: "내려받기", shape: "bar", per: 1, info: undefined },
+    { id: "downloads", label: word.count, shape: "bar", per: 1, info: undefined },
     { id: "devices", label: "사용 중", shape: "line", per: days, info: `업데이트를 확인한 기기${range.days > 1 ? ", 하루 평균" : ""}` },
   ] as const;
-  const picked = metrics.find(({ id }) => id === url.searchParams.get("metric")) ?? metrics[0];
+  const asked = metrics.find(({ id }) => id === url.searchParams.get("metric"));
+  const picked = asked && !(web && asked.id === "devices") ? asked : metrics[0];
   const cell = ({ id, label, per, info }: (typeof metrics)[number]) => (
     <Cell
       name={label}
@@ -115,8 +123,8 @@ function Board({ url, data, now, prev }: { url: URL; data: AppDetail; now: AppTo
         {cell(viewers)}
         {/* 날마다의 사람 수는 DB 가 돌려주지 않아 그래프로 그릴 수 없다. 횟수로 대신 그리지 않고 누르지 않는 칸으로 둔다 */}
         <Cell
-          name="받은 사람"
-          info={`소개를 본 그날 받은 사람${direct > 0 ? `. 보지 않고 받은 ${num(direct)}명은 뺌` : ""}`}
+          name={word.people}
+          info={`소개를 본 그날 ${word.people}${direct > 0 ? `. 보지 않고 ${word.did} ${num(direct)}명은 뺌` : ""}`}
           value={num(now.converted)}
           result={compare(now.converted, prev.converted, comparable)}
           range={range}
@@ -129,7 +137,7 @@ function Board({ url, data, now, prev }: { url: URL; data: AppDetail; now: AppTo
           )}
         </Cell>
         {cell(downloads)}
-        {cell(devices)}
+        {!web && cell(devices)}
       </div>
       <TimeChart
         points={points(data, counted(picked.id))}
@@ -153,7 +161,8 @@ const Part = ({ whole, part, top }: { whole: number; part: number; top: number }
 );
 
 /** 어디서 온 사람이 내려받나 */
-function Sources({ rows }: { rows: AppDetail["sources"] }) {
+function Sources({ rows, web }: { rows: AppDetail["sources"]; web: boolean }) {
+  const { people } = words(web);
   const { seen, button } = useMore(rows, 6);
   const top = Math.max(1, ...rows.map((row) => row.viewers));
   const rate = rows.some((row) => row.viewers >= ENOUGH);
@@ -162,7 +171,7 @@ function Sources({ rows }: { rows: AppDetail["sources"] }) {
       <div class="pane-head">
         <h2 id="sources">유입</h2>
         <span class="key is-box is-prev">본 사람</span>
-        <span class="key is-box">받은 사람</span>
+        <span class="key is-box">{people}</span>
         {rate && <span>전환</span>}
       </div>
       {!rows.length && <Empty>없습니다</Empty>}
@@ -182,7 +191,7 @@ function Sources({ rows }: { rows: AppDetail["sources"] }) {
               {num(row.viewers)}
             </span>
             <span class="n">
-              <span class="sr-only">받은 사람 </span>
+              <span class="sr-only">{people} </span>
               {num(row.converted)}
             </span>
             {rate && (
@@ -210,8 +219,14 @@ const lists = [
   { id: "os", label: "받은 OS" },
 ] as const;
 
-function Lists({ url, data }: { url: URL; data: AppDetail }) {
-  const { id } = lists.find((list) => list.id === url.searchParams.get("list")) ?? lists[0];
+const webLists = [
+  { id: "loaded", label: "연 나라" },
+  { id: "os", label: "연 OS" },
+] as const;
+
+function Lists({ url, data, web }: { url: URL; data: AppDetail; web: boolean }) {
+  const tabs = web ? webLists : lists;
+  const { id } = tabs.find((list) => list.id === url.searchParams.get("list")) ?? tabs[0];
   const { range, since } = data;
   const country = (row: { value: string; people: number }) => ({ key: row.value, name: dimValue("country", row.value), value: row.people });
   const rows: Record<typeof id, ListRow[]> = {
@@ -231,10 +246,10 @@ function Lists({ url, data }: { url: URL; data: AppDetail }) {
   const days = { version: countedDays({ from: range.from > week ? range.from : week, to: range.to }, since), using: countedDays(range, since), loaded: 1, os: 1 }[id];
   return (
     <TabPane
-      label="쓰는 버전과 받은 기기"
-      tabs={lists}
+      label={web ? "연 나라와 기기" : "쓰는 버전과 받은 기기"}
+      tabs={tabs}
       picked={id}
-      onPick={(next) => go(withQuery(url, { list: next === "version" ? null : next }), { replace: true })}
+      onPick={(next) => go(withQuery(url, { list: next === tabs[0].id ? null : next }), { replace: true })}
       caps={days > 1 && `${days}일 평균`}
     >
       <List key={id} rows={rows[id]} days={Math.max(days, 1)} />

@@ -27,7 +27,7 @@ interface Problem {
 const text = {
   ko: {
     lead: "답은 이메일로 드립니다.",
-    app: "앱",
+    app: "앱과 게임",
     version: "앱 버전 (선택)",
     versionExample: "0.1.0",
     os: (os: string) => `${os} 정보도 함께 보냅니다.`,
@@ -39,7 +39,7 @@ const text = {
     send: "보내기",
     sending: "보내는 중",
     privacy:
-      "이름, 이메일, 내용, 앱 버전, OS 정보를 저장하고 답변과 앱 수정에만 씁니다.",
+      "이름, 이메일, 내용, 앱 버전, OS 정보를 저장하고 답변과 앱, 게임 수정에만 씁니다.",
     failed: "문의를 보내지 못했습니다. 잠시 뒤에 다시 보내 주세요.",
     offline: "문의를 보내지 못했습니다. 인터넷 연결을 확인해 주세요.",
     done: "문의를 받았습니다",
@@ -48,7 +48,7 @@ const text = {
   },
   en: {
     lead: "I’ll reply by email.",
-    app: "App",
+    app: "App or game",
     version: "App version (optional)",
     versionExample: "0.1.0",
     os: (os: string) => `Your system version (${os}) will be included.`,
@@ -60,7 +60,7 @@ const text = {
     send: "Send",
     sending: "Sending",
     privacy:
-      "Your name, email, message, app version and system details are stored, and used only to reply and to fix the apps.",
+      "Your name, email, message, app version and system details are stored, and used only to reply and to fix the apps and games.",
     failed: "Your message couldn’t be sent. Try again in a little while.",
     offline: "Your message couldn’t be sent. Check your internet connection.",
     done: "Message received",
@@ -95,7 +95,9 @@ export default function SupportForm({
 
   // 버전과 OS 는 문의를 연 그 앱의 것이다. 다른 앱을 고르면 보내지 않는다
   const fromApp = app !== "" && app === prefill.app;
-  const aboutApp = app !== "" && app !== GENERAL;
+  // 브라우저에서 하는 게임은 늘 새 버전이라 버전을 묻지 않는다
+  const aboutApp =
+    app !== "" && app !== GENERAL && getApp(app)?.status !== "web";
   const os = fromApp && aboutApp ? prefill.os : "";
 
   // 화면이 바뀌면 누른 단추가 사라지므로 초점을 새 화면으로 옮긴다
