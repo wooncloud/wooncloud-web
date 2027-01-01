@@ -92,6 +92,13 @@ const KOREAN_UI = {
   only: "en" as const,
 };
 
+/** 앱의 화면이 영어와 한국어로 나온다. 영어 그림(image.en)을 더할 때 KOREAN_UI 를 이것으로 바꾼다 */
+const ENGLISH_UI = {
+  label: { ko: "화면 언어", en: "App languages" },
+  value: { ko: "한국어, 영어", en: "English, Korean" },
+  only: "en" as const,
+};
+
 export const apps: AppInfo[] = [
   {
     slug: "sorifold",
@@ -117,7 +124,8 @@ export const apps: AppInfo[] = [
           en: "Add an instrument wherever it feels empty, and drag clips to move or stretch them.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/arrange.webp",
+          src: "/resources/apps/sorifold/features/arrange-ko.webp",
+          en: "/resources/apps/sorifold/features/arrange-en.webp",
           width: 2560,
           height: 1600,
           alt: {
@@ -134,11 +142,12 @@ export const apps: AppInfo[] = [
           en: "Every instrument opens up, so you can layer sounds and drag the curves until it sounds the way you want.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/sound.webp",
+          src: "/resources/apps/sorifold/features/sound-ko.webp",
+          en: "/resources/apps/sorifold/features/sound-en.webp",
           width: 2176,
           height: 1360,
           alt: {
-            ko: "소리를 만드는 화면. ‘새벽 벽’ 악기의 파형과 스펙트럼 아래에 톱니와 금관 레이어의 파형, 엔벨로프, 필터 그래프가 있고, 맨 아래에 건반이 있다.",
+            ko: "소리를 만드는 화면. ‘Dawn wall’ 악기의 파형과 스펙트럼 아래에 톱니와 금관 레이어의 파형, 엔벨로프, 필터 그래프가 있고, 맨 아래에 건반이 있다.",
             en: "The Sound view. An instrument’s waveform and spectrum sit above its two layers, each with waveform, envelope and filter graphs. A keyboard runs along the bottom.",
           },
         },
@@ -151,7 +160,8 @@ export const apps: AppInfo[] = [
           en: "Try anything, then return to the version you liked. When the AI changes something, it leaves a note saying why.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/history.webp",
+          src: "/resources/apps/sorifold/features/history-ko.webp",
+          en: "/resources/apps/sorifold/features/history-en.webp",
           width: 2176,
           height: 1360,
           alt: {
@@ -168,7 +178,8 @@ export const apps: AppInfo[] = [
           en: "Notes that don’t fit get a red outline, so you can write a melody before you know any theory.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/notes.webp",
+          src: "/resources/apps/sorifold/features/notes-ko.webp",
+          en: "/resources/apps/sorifold/features/notes-en.webp",
           width: 2176,
           height: 1360,
           alt: {
@@ -185,7 +196,8 @@ export const apps: AppInfo[] = [
           en: "Click a chord your AI wrote to see others that belong in the same key.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/chords.webp",
+          src: "/resources/apps/sorifold/features/chords-ko.webp",
+          en: "/resources/apps/sorifold/features/chords-en.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -202,12 +214,13 @@ export const apps: AppInfo[] = [
           en: "From piano and harp to the Korean gayageum. Click one to hear it.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/instruments.webp",
+          src: "/resources/apps/sorifold/features/instruments-ko.webp",
+          en: "/resources/apps/sorifold/features/instruments-en.webp",
           width: 1920,
           height: 1200,
           alt: {
             ko: "밝은 테마에서 연 악기 목록. 나일론 기타, 통기타, 우쿨렐레, 하프, 가야금이 짧은 설명과 함께 있고, 뒤로 구성 화면이 보인다.",
-            en: "The instrument list in the light theme. Nylon guitar, steel guitar, ukulele, harp and gayageum appear with short descriptions over the Arrange view.",
+            en: "The instrument list in the light theme. Nylon guitar, steel-string guitar, ukulele, harp and gayageum appear with short descriptions over the Arrange view.",
           },
         },
       },
@@ -219,7 +232,8 @@ export const apps: AppInfo[] = [
           en: "Click out a beat, one drum per row, and set how hard each hit lands.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/drums.webp",
+          src: "/resources/apps/sorifold/features/drums-ko.webp",
+          en: "/resources/apps/sorifold/features/drums-en.webp",
           width: 2176,
           height: 1360,
           alt: {
@@ -236,7 +250,8 @@ export const apps: AppInfo[] = [
           en: "Chain any of 15 in the order you like, including EQ, compression and reverb.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/effects.webp",
+          src: "/resources/apps/sorifold/features/effects-ko.webp",
+          en: "/resources/apps/sorifold/features/effects-en.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -253,7 +268,8 @@ export const apps: AppInfo[] = [
           en: "Set volume, panning and reverb for each track and watch the meters as it plays.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/mix.webp",
+          src: "/resources/apps/sorifold/features/mix-ko.webp",
+          en: "/resources/apps/sorifold/features/mix-en.webp",
           width: 2560,
           height: 1600,
           alt: {
@@ -270,12 +286,13 @@ export const apps: AppInfo[] = [
           en: "See each track’s path through its effects to the master, and where it sits in the mix.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/signal.webp",
+          src: "/resources/apps/sorifold/features/signal-ko.webp",
+          en: "/resources/apps/sorifold/features/signal-en.webp",
           width: 1920,
           height: 1200,
           alt: {
-            ko: "곡의 신호를 펼친 화면. 왼쪽에 트랙 여덟 개가 색깔 선으로 마스터에 모이고, 오른쪽에 악기마다 차지한 음역과 좌우 폭이 겹친 네모로 그려져 있다.",
-            en: "The song’s signal map. Eight tracks run as colored lines into the master on the left. On the right, overlapping boxes show each instrument’s frequency range and stereo width.",
+            ko: "곡의 신호를 펼친 화면. 왼쪽에 트랙 열아홉 개가 색깔 선으로 마스터에 모이고, 오른쪽에 악기마다 차지한 음역과 좌우 폭이 겹친 네모로 그려져 있다.",
+            en: "The song’s signal map. Nineteen tracks run as colored lines into the master on the left. On the right, overlapping boxes show each instrument’s frequency range and stereo width.",
           },
         },
       },
@@ -283,16 +300,17 @@ export const apps: AppInfo[] = [
         id: "check",
         title: { ko: "고칠 곳 찾기", en: "When something sounds off" },
         body: {
-          ko: "어딘가 어색한데 이유를 모를 때, 따라 부르기 어려운 가락이나 너무 쨍한 소리를 짚고 고치는 법도 알려 줍니다.",
-          en: "It points to a melody that’s hard to sing or a mix that’s too bright, and suggests a fix. In Korean for now.",
+          ko: "어딘가 어색한데 이유를 모를 때, 서로 안 맞는 음이나 너무 쨍한 소리를 짚고 고치는 법도 알려 줍니다.",
+          en: "It points out notes that clash or a mix that’s too bright, and suggests a fix.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/check.webp",
+          src: "/resources/apps/sorifold/features/check-ko.webp",
+          en: "/resources/apps/sorifold/features/check-en.webp",
           width: 1920,
           height: 1200,
           alt: {
-            ko: "곡을 검사한 결과 창. 94점 아래에 가락과 밝기에서 고칠 것 세 가지와 고치는 방법이 있고, 통과한 것이 107가지라고 적혀 있다.",
-            en: "The song check results. Under a score of 94, it lists three things to fix in the melody and brightness, how to fix them, and 107 results that passed.",
+            ko: "곡을 검사한 결과 창. 83점 아래에 서로 안 맞는 음과 밝기까지 고칠 것 두 가지가 고치는 방법과 함께 있고, 통과한 것이 117가지라고 적혀 있다.",
+            en: "The song check results. Under a score of 83, it lists two things to fix, clashing notes and brightness, how to fix them, and 117 results that passed.",
           },
         },
       },
@@ -304,12 +322,13 @@ export const apps: AppInfo[] = [
           en: "An MP3 for your video, a seamless loop for your game, or stems and MIDI to carry on elsewhere.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/export.webp",
+          src: "/resources/apps/sorifold/features/export-ko.webp",
+          en: "/resources/apps/sorifold/features/export-en.webp",
           width: 1920,
           height: 1200,
           alt: {
             ko: "내보내기 창. WAV와 MP3를 고르고 MIDI와 제작 보고서를 켰으며, 아래에 만든 파일 네 개와 크기가 적혀 있다.",
-            en: "The Export window. WAV and MP3 are selected, MIDI and the production report are on, and the four finished files are listed with their sizes.",
+            en: "The Export window. WAV and MP3 are selected, MIDI and the making-of report are on, and the four finished files are listed with their sizes.",
           },
         },
       },
@@ -323,7 +342,7 @@ export const apps: AppInfo[] = [
         },
       },
       {
-        title: { ko: "제작 보고서", en: "Production report" },
+        title: { ko: "제작 보고서", en: "Making-of report" },
         body: {
           ko: "소리와 그림, 고친 이유를 HTML 파일 하나에 담습니다.",
           en: "One HTML file holds the audio, the charts and the reasons behind each choice.",
@@ -363,7 +382,7 @@ export const apps: AppInfo[] = [
       en: "macOS 12 or later, Apple silicon (M1 or later)",
     },
     requirements: [
-      KOREAN_UI,
+      ENGLISH_UI,
       {
         label: same("AI"),
         value: {
@@ -1259,7 +1278,8 @@ export const apps: AppInfo[] = [
           en: "Put a # in front of a line and it’s a heading. You only see the symbols where your cursor is.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/live-preview.webp",
+          src: "/resources/apps/nabifold/features/live-preview-ko.webp",
+          en: "/resources/apps/nabifold/features/live-preview-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1276,7 +1296,8 @@ export const apps: AppInfo[] = [
           en: "Rename a note and every [[link]] to it is updated for you.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/rename.webp",
+          src: "/resources/apps/nabifold/features/rename-ko.webp",
+          en: "/resources/apps/nabifold/features/rename-en.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1293,7 +1314,8 @@ export const apps: AppInfo[] = [
           en: "If another app edits your open note, saving pauses until you pick a version.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/outside-changes.webp",
+          src: "/resources/apps/nabifold/features/outside-changes-ko.webp",
+          en: "/resources/apps/nabifold/features/outside-changes-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1310,12 +1332,13 @@ export const apps: AppInfo[] = [
           en: "Type [[ and pick a note. From then on, one click takes you there.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/wikilinks.webp",
+          src: "/resources/apps/nabifold/features/wikilinks-ko.webp",
+          en: "/resources/apps/nabifold/features/wikilinks-en.webp",
           width: 2400,
           height: 1500,
           alt: {
             ko: "목록 줄에 [[토 까지 치자 토마토 기르기, 토마토 소스, 토마토 절임이 폴더 이름과 함께 아래로 펼쳐져 있다.",
-            en: "After typing [[ and one letter, a list of three matching notes opens below the cursor, each with its folder name.",
+            en: "After typing [[ and three letters, a list of three matching notes opens below the cursor, each with its folder name.",
           },
         },
       },
@@ -1330,7 +1353,8 @@ export const apps: AppInfo[] = [
           en: "Type them in Markdown or Mermaid and they’re drawn right in the note.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/diagrams.webp",
+          src: "/resources/apps/nabifold/features/diagrams-ko.webp",
+          en: "/resources/apps/nabifold/features/diagrams-en.webp",
           width: 2080,
           height: 1300,
           alt: {
@@ -1347,7 +1371,8 @@ export const apps: AppInfo[] = [
           en: "Put two notes side by side and keep more of them open on each side.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/split.webp",
+          src: "/resources/apps/nabifold/features/split-ko.webp",
+          en: "/resources/apps/nabifold/features/split-en.webp",
           width: 2240,
           height: 1400,
           alt: {
@@ -1364,7 +1389,8 @@ export const apps: AppInfo[] = [
           en: "When you forget where you wrote something, search every note at once and click to jump to the line.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/search.webp",
+          src: "/resources/apps/nabifold/features/search-ko.webp",
+          en: "/resources/apps/nabifold/features/search-en.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1381,7 +1407,8 @@ export const apps: AppInfo[] = [
           en: "Type a few letters of a name to jump to a note, or create it if it does not exist yet.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/quick-open.webp",
+          src: "/resources/apps/nabifold/features/quick-open-ko.webp",
+          en: "/resources/apps/nabifold/features/quick-open-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1398,7 +1425,8 @@ export const apps: AppInfo[] = [
           en: "Pasted images are saved as files and shown in the note. In an Obsidian vault, they go to the attachments folder you already use.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/images.webp",
+          src: "/resources/apps/nabifold/features/images-ko.webp",
+          en: "/resources/apps/nabifold/features/images-en.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1415,12 +1443,13 @@ export const apps: AppInfo[] = [
           en: "Type a title and start writing. The date and time are already filled in, and you can edit the template.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/meeting-notes.webp",
+          src: "/resources/apps/nabifold/features/meeting-notes-ko.webp",
+          en: "/resources/apps/nabifold/features/meeting-notes-en.webp",
           width: 1920,
           height: 1200,
           alt: {
             ko: "“모종 나눔” 회의록이 새로 열려 있다. 날짜와 일시가 채워져 있고 참석자, 안건, 논의 내용 칸이 이어진다.",
-            en: "A new set of meeting notes with the date and time filled in, followed by sections for attendees, agenda and discussion.",
+            en: "A new set of meeting notes with the date and time filled in, followed by sections for attendees, agenda and notes.",
           },
         },
       },
@@ -1432,7 +1461,8 @@ export const apps: AppInfo[] = [
           en: "Syntax is colored for each language, and one button copies the whole thing.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/code.webp",
+          src: "/resources/apps/nabifold/features/code-ko.webp",
+          en: "/resources/apps/nabifold/features/code-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1449,7 +1479,8 @@ export const apps: AppInfo[] = [
           en: "Switch to light and back with one button at the bottom of the window.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/dark.webp",
+          src: "/resources/apps/nabifold/features/dark-ko.webp",
+          en: "/resources/apps/nabifold/features/dark-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1468,7 +1499,7 @@ export const apps: AppInfo[] = [
         },
       },
       {
-        title: { ko: "뷰어 모드와 소스 모드", en: "Viewer and source modes" },
+        title: { ko: "뷰어 모드와 소스 모드", en: "Reading and source modes" },
         body: {
           ko: "읽기만 하거나, 마크다운 원문을 그대로 보며 고칩니다.",
           en: "Just read, or edit the plain Markdown.",
@@ -1507,7 +1538,7 @@ export const apps: AppInfo[] = [
       ko: "macOS 14 이상, Apple Silicon (M1 이후)",
       en: "macOS 14 or later, Apple silicon (M1 or later)",
     },
-    requirements: [KOREAN_UI],
+    requirements: [ENGLISH_UI],
   },
   {
     slug: "proxy",
