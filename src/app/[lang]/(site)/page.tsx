@@ -30,14 +30,14 @@ export async function generateMetadata({
 const text = {
   ko: {
     person: "운구름",
-    title: "앱과 게임을 만듭니다",
+    title: "만들고 싶을 땐 앱, 놀고 싶을 땐 게임",
     apps: "앱",
     games: "게임",
     released: "내려받기 가능",
   },
   en: {
     person: "wooncloud",
-    title: "I make apps and games",
+    title: "Make something new. Or just play a game.",
     apps: "Apps",
     games: "Games",
     released: "Available now",
