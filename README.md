@@ -29,7 +29,7 @@
 
 `src/lib/data/apps.ts`에 앱을 한 덩어리 더하면 앱 페이지, 홈 목록, sitemap, 문의 선택지, `/apps/<slug>/download`, `/apps/<slug>/latest.json`이 함께 생깁니다. 글은 `{ ko, en }`으로 두 언어를 함께 적습니다. 아이콘은 여백 없이 꽉 찬 정사각형 webp(한 변 400px 이상)로 두고, 모서리는 한 변의 22.6%로 둥글립니다. 기능 화면은 16:10 webp(가로 1920px 이상)로 `public/resources/apps/<slug>/features/<기능 id>.webp`에 두고, 보여 줄 차례대로 `features`에 적습니다. 첫 번째가 가장 크고 뒤로 갈수록 작아집니다. 홈에 놓을 한 장은 `home`에 그 `id`로 적습니다. 이미 배포한 화면을 바꿀 때는 파일 이름도 바꿉니다. 같은 이름이면 서버와 브라우저가 옛 그림을 몇 시간 더 보여 줄 수 있습니다. `release`를 적고 `status`를 `"released"`로 바꾸면 내려받기가 열립니다. 직접 나눠 주는 앱은 `release`에 GitHub 저장소와 파일 이름을, 앱스토어에 낸 앱은 앱스토어 주소를 적습니다.
 
-첫 앱의 내려받기를 열기 전에 Google AdSense 자동 광고에서 `/apps/`, `/en/apps/`, `/support`, `/en/support`를 뺍니다. 내려받기 단추처럼 꾸민 광고가 진짜 단추 곁에 뜰 수 있기 때문입니다.
+Google AdSense 광고는 포트폴리오에서만 부릅니다(`src/lib/ads.ts`). 내려받기 단추처럼 꾸민 광고가 진짜 단추 곁에 뜰 수 있어, 홈과 앱, 문의에는 부르지 않습니다.
 
 앱 목록은 홈에 있습니다. `/apps`와 `/en/apps`는 홈으로 넘깁니다.
 
