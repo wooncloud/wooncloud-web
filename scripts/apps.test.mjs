@@ -37,6 +37,7 @@ globalThis.fakeDb = {
 process.env.TRACK_EVENTS = "1";
 
 const { apps, games } = await import("../src/lib/data/apps.ts");
+const { GAMES } = await import("./watch.mjs");
 const { GET } =
   await import("../src/app/[lang]/(site)/apps/[slug]/play/route.ts");
 
@@ -116,4 +117,11 @@ test("적어 둔 그림이 모두 있고 홈에 놓을 화면이 기능 가운�
       for (const src of [image.src, image.en].filter(Boolean))
         assert.equal((await read(src)).toString("latin1", 8, 12), "WEBP", src);
   }
+});
+
+test("감시가 보는 게임 주소가 홈페이지에 적은 것과 같다", () => {
+  assert.deepEqual(
+    GAMES.map(({ slug, url }) => [slug, url]),
+    games.map(({ slug, url }) => [slug, url.en]),
+  );
 });

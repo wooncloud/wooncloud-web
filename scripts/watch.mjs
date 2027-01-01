@@ -72,6 +72,24 @@ const PAGES = [
   },
 ];
 
+/** 다른 곳에서 도는 게임. 주소는 src/lib/data/apps.ts 와 같아야 한다(apps.test.mjs 가 본다) */
+export const GAMES = [
+  {
+    slug: "proxy",
+    url: "https://pimo-pi.vercel.app/",
+    down: "PROXY가 열리지 않습니다",
+    text: "PROXY",
+    todo: "게임의 Vercel 프로젝트에서 배포 목록과 로그를 봅니다.",
+  },
+  {
+    slug: "ddengkun-world",
+    url: "https://ddengkun.wooncloud.com/",
+    down: "뗑컨월드가 열리지 않습니다",
+    text: "뗑컨월드",
+    todo: "게임을 돌리는 컴퓨터가 켜져 있고 인터넷에 이어져 있는지 봅니다.",
+  },
+];
+
 // ---------------------------------------------------------------- 글
 
 /** 바깥에서 온 글. 코드로 감싸 @ 와 링크가 살아나지 않게 한다 */
@@ -400,6 +418,20 @@ function siteProblems(results, site, open) {
   };
 }
 
+function gameProblems(results, games) {
+  return games
+    .filter(({ slug }) => results.get(`game:${slug}`).state === "bad")
+    .map(({ slug, url, down, todo }) => ({
+      key: `game:${slug}`,
+      label: "장애",
+      title: `장애: ${down}`,
+      what: `${code(url)}: ${results.get(`game:${slug}`).why}. 잠시 뒤 다시 봐도 같았습니다. 홈페이지의 "바로 하기"가 이 주소를 엽니다.`,
+      todo: [todo],
+      size: 1,
+      worse: never,
+    }));
+}
+
 function healthProblems({ state, why }) {
   if (state !== "bad") return [];
   return [
@@ -689,6 +721,7 @@ export async function run({
   docsUrl,
   dryRun = false,
   audit = null,
+  games = [],
   certHosts = [],
   certificate = readCertificate,
   delayMs = MINUTE,
@@ -710,6 +743,12 @@ export async function run({
     {
       ...Object.fromEntries(
         PAGES.map((page) => [page.path, () => checkPage(site, page)]),
+      ),
+      ...Object.fromEntries(
+        games.map(({ slug, url, text }) => [
+          `game:${slug}`,
+          () => checkPage("", { path: url, text }),
+        ]),
       ),
       health: () => checkHealth(site),
       admin: () => checkAdmin(admin),
@@ -760,6 +799,7 @@ export async function run({
   const problems = [
     ...pages.problems,
     ...(pages.down ? [] : healthProblems(health)),
+    ...gameProblems(results, games),
     ...certHosts.flatMap((host) => {
       const { state, days } = results.get(`cert:${host}`);
       return state === "bad" ? [certProblem(host, days)] : [];
@@ -785,7 +825,8 @@ export async function run({
     if (key === "site") return !pages.down;
     // 이제 보지 않는 주소의 이슈도 닫는다
     if (family === "page") return (results.get(id) ?? ok).state === "ok";
-    if (family === "cert") return (results.get(key) ?? ok).state === "ok";
+    if (family === "cert" || family === "game")
+      return (results.get(key) ?? ok).state === "ok";
     if (key === "idle") return idleDays < IDLE_DAYS;
     if (key === "audit") return vulnerable != null;
     return false;
@@ -883,6 +924,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     // 토큰 없이 손으로 돌리면 언제나 연습이다
     dryRun: env.WATCH_DRY_RUN === "true" || !env.GITHUB_TOKEN,
     audit: env.WATCH_AUDIT === "true" ? auditAll : null,
+    games: GAMES,
     certHosts: site.startsWith("https:")
       ? [...new Set([hostname, hostname.replace(/^www\./, "")])]
       : [],
