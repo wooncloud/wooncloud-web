@@ -170,15 +170,17 @@ function AppsPane({ url, data }: { url: URL; data: Overview }) {
     return { id, label, per, write: averages(values), top: Math.max(...values, ...rows.map(({ prev }) => (prev?.[id] ?? 0) / per), 1 / per) };
   };
   const rate = rows.some(({ now }) => now.viewers >= ENOUGH);
-  const columns = [column("viewers", "본 사람"), column("converted", "받은 사람"), column("devices", "사용 중", days)];
+  const columns = [column("viewers", "본 사람"), column("converted", "받기·열기"), column("devices", "사용 중", days)];
   const [viewers, converted, devices] = columns;
+  // 한 줄에 앱과 게임이 함께 있어 제목은 둘을 아우르고, 줄마다는 그 줄에 맞는 말로 적는다
+  const named = (id: keyof AppTotals, label: string, slug: string) => (id === "converted" ? (isWeb(slug) ? "연 사람" : "받은 사람") : label);
   const meter = ({ id, label, per, write, top }: (typeof columns)[number], { slug, now, prev }: (typeof rows)[number]) => (
     <span class="meter">
       <span class="track">
         <i class={`is-${slug}`} style={{ width: `${(now[id] / per / top) * 100}%`, minWidth: now[id] ? "2px" : 0 }} />
         {prev !== null && prev[id] > 0 && <i class="was" style={{ left: `${(prev[id] / per / top) * 100}%` }} />}
       </span>
-      <span class="sr-only">{label} </span>
+      <span class="sr-only">{named(id, label, slug)} </span>
       <span class="n">{write(now[id] / per)}</span>
     </span>
   );
@@ -205,10 +207,18 @@ function AppsPane({ url, data }: { url: URL; data: Overview }) {
           href={pageHref(url, "/apps", { app: row.slug })}
           {...hover(() => ({
             title: appName(row.slug),
-            rows: columns.filter(({ id }) => id !== "devices" || !isWeb(row.slug)).map(({ id, label, per, write }) => ({
-              value: write(row.now[id] / per),
-              label: row.prev ? `${label}, 이전 ${write(row.prev[id] / per)}` : label,
-            })),
+            rows: [
+              ...columns
+                .filter(({ id }) => id !== "devices" || !isWeb(row.slug))
+                .map(({ id, label, per, write }) => ({
+                  value: write(row.now[id] / per),
+                  label: named(id, label, row.slug) + (row.prev ? `, 이전 ${write(row.prev[id] / per)}` : ""),
+                })),
+              // 홈의 "바로 하기"처럼 소개를 거치지 않은 사람은 위의 수에 들지 않는다
+              ...(row.now.downloaders > row.now.converted
+                ? [{ value: num(row.now.downloaders - row.now.converted), label: `소개를 보지 않고 ${isWeb(row.slug) ? "연" : "받은"} 사람` }]
+                : []),
+            ],
           }))}
         >
           <AppIcon slug={row.slug} named={false} />

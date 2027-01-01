@@ -17,7 +17,8 @@ export async function GET(
   if (!app || !isLang(lang)) return new Response(null, { status: 404 });
 
   const url = app.status === "web" ? app.url[lang] : null;
-  if (url)
+  // HEAD 로 주소만 살펴본 것은 연 것이 아니다
+  if (url && request.method === "GET")
     await track(request.headers, {
       kind: "download",
       app: app.slug,

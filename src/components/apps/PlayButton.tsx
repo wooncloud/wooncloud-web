@@ -26,7 +26,7 @@ export default function PlayButton({
       <a
         href={langPath(lang, playPath(app.slug))}
         target="_blank"
-        rel="noopener"
+        rel="noopener nofollow"
       >
         <Play aria-hidden="true" className="fill-current" />
         {t.play}

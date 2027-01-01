@@ -40,11 +40,16 @@ const { apps, games } = await import("../src/lib/data/apps.ts");
 const { GET } =
   await import("../src/app/[lang]/(site)/apps/[slug]/play/route.ts");
 
-const play = (lang, slug) =>
+const play = (
+  lang,
+  slug,
+  { method = "GET", agent = "Mozilla/5.0 (Macintosh) Safari/605" } = {},
+) =>
   GET(
     new Request(`https://site.test/apps/${slug}/play`, {
+      method,
       headers: {
-        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605",
+        "user-agent": agent,
         referer: "https://www.wooncloud.com/",
       },
     }),
@@ -64,6 +69,30 @@ test("바로 하기는 보던 언어의 게임으로 보내고 한 번 남긴다
       assert.equal(recorded[0].p_app, game.slug);
       assert.equal(recorded[0].p_referrer, null);
     }
+});
+
+test("로봇이 따라온 것과 주소만 살펴본 것은 세지 않는다", async () => {
+  const robots = [
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd) Chrome/138.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (compatible; Daum/4.1; +http://cs.daum.net/faq/)",
+    "Mozilla/5.0 (compatible; GoogleOther) Chrome/138.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)",
+    "Mediapartners-Google",
+  ];
+  for (const agent of robots)
+    assert.equal((await play("ko", "proxy", { agent })).status, 302);
+  assert.equal((await play("ko", "proxy", { method: "HEAD" })).status, 302);
+  assert.equal(recorded.length, 0);
+
+  // 다음과 네이버 앱 안의 브라우저로 온 사람은 센다
+  await play("ko", "proxy", {
+    agent: "Mozilla/5.0 (Linux; Android 16) Chrome/138 DaumApps/10.2",
+  });
+  await play("ko", "proxy", {
+    agent: "Mozilla/5.0 (iPhone) Safari/604.1 NAVER(inapp; search; 1100)",
+  });
+  assert.equal(recorded.length, 2);
 });
 
 test("내려받는 앱은 앱 페이지로 보내고, 없는 것은 404 로 답한다", async () => {

@@ -31,8 +31,6 @@ const text = {
   ko: {
     person: "운구름",
     title: "앱과 게임을 만듭니다",
-    soon: "앱은 곧 하나씩 공개하고, ",
-    playable: "게임은 바로 할 수 있습니다",
     apps: "앱",
     games: "게임",
     released: "내려받기 가능",
@@ -40,8 +38,6 @@ const text = {
   en: {
     person: "wooncloud",
     title: "I make apps and games",
-    soon: "Apps are coming soon, and ",
-    playable: "the games are ready to play",
     apps: "Apps",
     games: "Games",
     released: "Available now",
@@ -126,17 +122,6 @@ export default async function HomePage({ params }: LangProps) {
         <h1 className="text-[1.875rem] font-bold leading-tight tracking-[-0.03em] md:text-[2.5rem]">
           {t.title}
         </h1>
-        {tools.every((app) => app.status === "soon") && (
-          <p className="mt-2 text-[1.0625rem] text-muted-foreground">
-            {t.soon}
-            <a
-              href="#games"
-              className="inline-block underline decoration-border underline-offset-[6px] transition-colors hover:text-foreground hover:decoration-foreground focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {t.playable}
-            </a>
-          </p>
-        )}
       </div>
 
       <h2 className="sr-only">{t.apps}</h2>
@@ -164,9 +149,8 @@ export default async function HomePage({ params }: LangProps) {
       </ul>
 
       <section
-        id="games"
         aria-labelledby="games-title"
-        className="mt-16 scroll-mt-6 border-t pt-10 md:mt-20 md:pt-12"
+        className="mt-16 border-t pt-10 md:mt-20 md:pt-12"
       >
         <h2
           id="games-title"

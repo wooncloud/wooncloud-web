@@ -1485,8 +1485,8 @@ export const apps: AppInfo[] = [
       en: "Tower defense built from cards",
     },
     summary: {
-      ko: "정해진 타워가 없습니다. 무작위로 나오는 카드에서 타워를 뽑아 판마다 다른 방어선을 짭니다.",
-      en: "There is no fixed tower list. You build from the cards you draw, so every run turns out differently.",
+      ko: "무한 모드에는 정해진 타워가 없습니다. 무작위로 나오는 카드에서 타워를 뽑아 판마다 다른 방어선을 짭니다.",
+      en: "Endless mode has no fixed tower list. You build from the cards you draw, so every run turns out differently.",
     },
     icon: "/resources/apps/proxy/icon.webp",
     og: {
@@ -1508,8 +1508,8 @@ export const apps: AppInfo[] = [
           width: 1920,
           height: 1080,
           alt: {
-            ko: "무한 모드의 42번째 웨이브. 청록색으로 빛나는 길을 따라 타워가 늘어서 있고, 주황색 폭발과 보라색 구름이 적을 덮고 있다.",
-            en: "Wave 50 of Endless mode. Towers line a glowing cyan path while orange explosions, black holes and purple clouds cover the enemies.",
+            ko: "무한 모드의 42번째 웨이브. 청록색으로 빛나는 길을 따라 타워가 늘어서 있고, 주황색 폭발이 적을 덮고 있다. 길 밖에는 보라색 성운이 떠 있다.",
+            en: "Wave 50 of Endless mode. Towers line a glowing cyan path while orange explosions and black holes cover the enemies. Purple nebulae drift beside the path.",
           },
         },
       },
@@ -1692,8 +1692,8 @@ export const apps: AppInfo[] = [
       {
         label: { ko: "언어", en: "Languages" },
         value: {
-          ko: "한국어, 영어 등 13개",
-          en: "English, Korean and 11 more",
+          ko: "한국어, 영어",
+          en: "English, Korean",
         },
       },
     ],
@@ -1721,7 +1721,7 @@ export const apps: AppInfo[] = [
         title: { ko: "넷이서 함께", en: "Up to four players" },
         body: {
           ko: "네 글자 방 코드를 나누면 친구 셋까지 내 섬으로 들어옵니다.",
-          en: "Share a four-letter room code and up to three friends can join your island.",
+          en: "Share a four-character room code and up to three friends can join your island.",
         },
         image: {
           src: "/resources/apps/ddengkun-world/features/fire.webp",
@@ -1830,8 +1830,8 @@ export const apps: AppInfo[] = [
           width: 1920,
           height: 1080,
           alt: {
-            ko: "맑은 날의 공사장. 노란 크레인과 짓다 만 벽돌 건물, 레미콘 앞에 밀짚모자를 쓴 펭귄이 서 있다.",
-            en: "A construction site on a clear day. A penguin in a straw hat stands before a yellow crane, a half-built brick building and a cement mixer.",
+            ko: "맑은 날의 공사장. 노란 크레인과 짓다 만 벽돌 건물, 레미콘 앞에 안전모를 쓴 펭귄이 서 있다.",
+            en: "A construction site on a clear day. A penguin in a hard hat stands before a yellow crane, a half-built brick building and a cement mixer.",
           },
         },
       },
@@ -1865,7 +1865,7 @@ export const apps: AppInfo[] = [
         title: { ko: "숨은 일", en: "Secrets" },
         body: {
           ko: "맵마다 열 가지가 있고, 일곱을 찾으면 다른 맵으로 가는 문이 열립니다.",
-          en: "Each map hides ten. Find seven and the gate to the next map opens.",
+          en: "Each map hides ten. Find seven and the gate to the other maps opens.",
         },
       },
       {

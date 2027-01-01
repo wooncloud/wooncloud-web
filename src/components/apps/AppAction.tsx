@@ -27,7 +27,7 @@ export default function AppAction({ app, lang }: { app: AppInfo; lang: Lang }) {
     return (
       <>
         <Button asChild size="lg" className="mt-6">
-          <a href={downloadPath(app.slug)}>
+          <a href={downloadPath(app.slug)} rel="nofollow">
             <Download aria-hidden="true" />
             {"store" in app.release ? t.store : t.download}
           </a>
