@@ -19,8 +19,8 @@ export const apps: AdminApp[] = [
   },
   { slug: "nemokan", name: "네모칸" },
   { slug: "clipmate", name: "clipmate" },
-  { slug: "gitdesk", name: "gitdesk" },
-  { slug: "mdview", name: "mdview" },
+  { slug: "commitfold", name: "Commitfold" },
+  { slug: "nabifold", name: "Nabifold" },
   { slug: "proxy", name: "PROXY", web: true },
   { slug: "ddengkun-world", name: "뗑컨월드", web: true },
 ];

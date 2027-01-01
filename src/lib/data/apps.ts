@@ -941,8 +941,8 @@ export const apps: AppInfo[] = [
     ],
   },
   {
-    slug: "gitdesk",
-    name: same("gitdesk"),
+    slug: "commitfold",
+    name: same("Commitfold"),
     status: "soon",
     tagline: {
       ko: "복잡한 Git을 가볍게, 한눈에",
@@ -952,7 +952,7 @@ export const apps: AppInfo[] = [
       ko: "명령어를 외우지 않아도 커밋하고, 올리고, 합칩니다. 방금 잘못한 커밋은 단추 하나로 되돌리고, 앱은 14MB도 안 됩니다.",
       en: "Commit, push and sort out conflicts without memorizing commands. Undo the commit you just made with one click. The whole app is under 14 MB.",
     },
-    icon: "/resources/apps/gitdesk/icon.webp",
+    icon: "/resources/apps/commitfold/icon.webp",
     home: "log",
     features: [
       {
@@ -966,7 +966,7 @@ export const apps: AppInfo[] = [
           en: "Follow the colored lines to see who changed what, and where branches split and came back together.",
         },
         image: {
-          src: "/resources/apps/gitdesk/features/log.webp",
+          src: "/resources/apps/commitfold/features/log.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -983,7 +983,7 @@ export const apps: AppInfo[] = [
           en: "See which tags the remote has, and push only the ones it doesn’t.",
         },
         image: {
-          src: "/resources/apps/gitdesk/features/tags.webp",
+          src: "/resources/apps/commitfold/features/tags.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1000,7 +1000,7 @@ export const apps: AppInfo[] = [
           en: "See both versions side by side, click the one to keep, and the result builds up in the middle.",
         },
         image: {
-          src: "/resources/apps/gitdesk/features/merge.webp",
+          src: "/resources/apps/commitfold/features/merge.webp",
           width: 2272,
           height: 1420,
           alt: {
@@ -1017,7 +1017,7 @@ export const apps: AppInfo[] = [
           en: "Fixed two things in one file? Commit them separately.",
         },
         image: {
-          src: "/resources/apps/gitdesk/features/stage-lines.webp",
+          src: "/resources/apps/commitfold/features/stage-lines.webp",
           width: 2240,
           height: 1400,
           alt: {
@@ -1034,7 +1034,7 @@ export const apps: AppInfo[] = [
           en: "Combine, reorder or drop those “wip” commits so your history reads well.",
         },
         image: {
-          src: "/resources/apps/gitdesk/features/rebase.webp",
+          src: "/resources/apps/commitfold/features/rebase.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1051,7 +1051,7 @@ export const apps: AppInfo[] = [
           en: "Discuss a change right where it was made, then merge it, all without switching to the browser.",
         },
         image: {
-          src: "/resources/apps/gitdesk/features/pull-request.webp",
+          src: "/resources/apps/commitfold/features/pull-request.webp",
           width: 2000,
           height: 1250,
           alt: {
@@ -1068,7 +1068,7 @@ export const apps: AppInfo[] = [
           en: "Old code on the left, new on the right, with the changed words highlighted.",
         },
         image: {
-          src: "/resources/apps/gitdesk/features/diff-dark.webp",
+          src: "/resources/apps/commitfold/features/diff-dark.webp",
           width: 2080,
           height: 1300,
           alt: {
@@ -1085,7 +1085,7 @@ export const apps: AppInfo[] = [
           en: "Each branch shows how many commits you still have to push or pull.",
         },
         image: {
-          src: "/resources/apps/gitdesk/features/branches.webp",
+          src: "/resources/apps/commitfold/features/branches.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1102,7 +1102,7 @@ export const apps: AppInfo[] = [
           en: "Turn on Blame for a name and date beside every line. The newer the change, the darker the stripe.",
         },
         image: {
-          src: "/resources/apps/gitdesk/features/blame.webp",
+          src: "/resources/apps/commitfold/features/blame.webp",
           width: 2160,
           height: 1350,
           alt: {
@@ -1119,7 +1119,7 @@ export const apps: AppInfo[] = [
           en: "Type “push” or a branch name and run it from there, even if you can’t find the button.",
         },
         image: {
-          src: "/resources/apps/gitdesk/features/palette.webp",
+          src: "/resources/apps/commitfold/features/palette.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1136,7 +1136,7 @@ export const apps: AppInfo[] = [
           en: "See the commits and files that changed since they split.",
         },
         image: {
-          src: "/resources/apps/gitdesk/features/compare.webp",
+          src: "/resources/apps/commitfold/features/compare.webp",
           width: 2000,
           height: 1250,
           alt: {
@@ -1156,7 +1156,7 @@ export const apps: AppInfo[] = [
           en: "If it could run commands on your computer, you see them first and decide.",
         },
         image: {
-          src: "/resources/apps/gitdesk/features/trust.webp",
+          src: "/resources/apps/commitfold/features/trust.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1236,8 +1236,8 @@ export const apps: AppInfo[] = [
     ],
   },
   {
-    slug: "mdview",
-    name: same("mdview"),
+    slug: "nabifold",
+    name: same("Nabifold"),
     status: "soon",
     tagline: {
       ko: "쓰는 대로 보기 좋아지는 노트",
@@ -1247,7 +1247,7 @@ export const apps: AppInfo[] = [
       ko: "저장은 알아서 됩니다. 글은 내 폴더에 마크다운 파일로 남아, 나중에 이 앱을 지워도 사라지지 않습니다.",
       en: "Your notes save themselves as plain Markdown files in your own folder. Delete the app and they’re all still there.",
     },
-    icon: "/resources/apps/mdview/icon.webp",
+    icon: "/resources/apps/nabifold/icon.webp",
     home: "live-preview",
     features: [
       {
@@ -1258,7 +1258,7 @@ export const apps: AppInfo[] = [
           en: "Put a # in front of a line and it’s a heading. You only see the symbols where your cursor is.",
         },
         image: {
-          src: "/resources/apps/mdview/features/live-preview.webp",
+          src: "/resources/apps/nabifold/features/live-preview.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1275,7 +1275,7 @@ export const apps: AppInfo[] = [
           en: "Rename a note and every [[link]] to it is updated for you.",
         },
         image: {
-          src: "/resources/apps/mdview/features/rename.webp",
+          src: "/resources/apps/nabifold/features/rename.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1292,7 +1292,7 @@ export const apps: AppInfo[] = [
           en: "If another app edits your open note, saving pauses until you pick a version.",
         },
         image: {
-          src: "/resources/apps/mdview/features/outside-changes.webp",
+          src: "/resources/apps/nabifold/features/outside-changes.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1309,7 +1309,7 @@ export const apps: AppInfo[] = [
           en: "Type [[ and pick a note. From then on, one click takes you there.",
         },
         image: {
-          src: "/resources/apps/mdview/features/wikilinks.webp",
+          src: "/resources/apps/nabifold/features/wikilinks.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1329,7 +1329,7 @@ export const apps: AppInfo[] = [
           en: "Type them in Markdown or Mermaid and they’re drawn right in the note.",
         },
         image: {
-          src: "/resources/apps/mdview/features/diagrams.webp",
+          src: "/resources/apps/nabifold/features/diagrams.webp",
           width: 2080,
           height: 1300,
           alt: {
@@ -1346,7 +1346,7 @@ export const apps: AppInfo[] = [
           en: "Put two notes side by side and keep more of them open on each side.",
         },
         image: {
-          src: "/resources/apps/mdview/features/split.webp",
+          src: "/resources/apps/nabifold/features/split.webp",
           width: 2240,
           height: 1400,
           alt: {
@@ -1363,7 +1363,7 @@ export const apps: AppInfo[] = [
           en: "When you forget where you wrote something, search every note at once and click to jump to the line.",
         },
         image: {
-          src: "/resources/apps/mdview/features/search.webp",
+          src: "/resources/apps/nabifold/features/search.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1380,7 +1380,7 @@ export const apps: AppInfo[] = [
           en: "Type a few letters of a name to jump to a note, or create it if it does not exist yet.",
         },
         image: {
-          src: "/resources/apps/mdview/features/quick-open.webp",
+          src: "/resources/apps/nabifold/features/quick-open.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1397,7 +1397,7 @@ export const apps: AppInfo[] = [
           en: "Pasted images are saved as files and shown in the note. In an Obsidian vault, they go to the attachments folder you already use.",
         },
         image: {
-          src: "/resources/apps/mdview/features/images.webp",
+          src: "/resources/apps/nabifold/features/images.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1414,7 +1414,7 @@ export const apps: AppInfo[] = [
           en: "Type a title and start writing. The date and time are already filled in, and you can edit the template.",
         },
         image: {
-          src: "/resources/apps/mdview/features/meeting-notes.webp",
+          src: "/resources/apps/nabifold/features/meeting-notes.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1431,7 +1431,7 @@ export const apps: AppInfo[] = [
           en: "Syntax is colored for each language, and one button copies the whole thing.",
         },
         image: {
-          src: "/resources/apps/mdview/features/code.webp",
+          src: "/resources/apps/nabifold/features/code.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1448,7 +1448,7 @@ export const apps: AppInfo[] = [
           en: "Switch to light and back with one button at the bottom of the window.",
         },
         image: {
-          src: "/resources/apps/mdview/features/dark.webp",
+          src: "/resources/apps/nabifold/features/dark.webp",
           width: 2400,
           height: 1500,
           alt: {

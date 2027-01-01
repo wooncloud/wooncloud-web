@@ -31,6 +31,17 @@ const nextConfig = {
       ["/ko", "/"],
       ["/ko/:path*", "/:path*"],
     ];
+    // 이름을 바꾼 앱. 설치된 앱이 부르는 주소까지 통째로 새 이름 아래로 보낸다
+    const renamed = [
+      ["gitdesk", "commitfold"],
+      ["mdview", "nabifold"],
+    ];
+    for (const [from, to] of renamed)
+      for (const lang of ["", "/en"])
+        moved.push([
+          `${lang}/apps/${from}/:path*`,
+          `${lang}/apps/${to}/:path*`,
+        ]);
     return [
       ...moved.map(([source, destination]) => ({
         source,

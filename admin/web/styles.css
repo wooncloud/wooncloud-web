@@ -23,8 +23,8 @@
   --sorifold: #e4512f;
   --nemokan: #2b93cf;
   --clipmate: #bd8d00;
-  --gitdesk: #8a63e6;
-  --mdview: #c07a55;
+  --commitfold: #8a63e6;
+  --nabifold: #c07a55;
   --proxy: #00959f;
   --ddengkun-world: #4f9a45;
 }
@@ -51,8 +51,8 @@
   --sorifold: #ec6040;
   --nemokan: #3f9fd8;
   --clipmate: #c29211;
-  --gitdesk: #9a78f0;
-  --mdview: #c97f52;
+  --commitfold: #9a78f0;
+  --nabifold: #c97f52;
   --proxy: #1ba7b1;
   --ddengkun-world: #62ad57;
 }
@@ -968,8 +968,8 @@ a.row:hover,
 .meter .is-sorifold { background: var(--sorifold); }
 .meter .is-nemokan { background: var(--nemokan); }
 .meter .is-clipmate { background: var(--clipmate); }
-.meter .is-gitdesk { background: var(--gitdesk); }
-.meter .is-mdview { background: var(--mdview); }
+.meter .is-commitfold { background: var(--commitfold); }
+.meter .is-nabifold { background: var(--nabifold); }
 .meter .is-proxy { background: var(--proxy); }
 .meter .is-ddengkun-world { background: var(--ddengkun-world); }
 
