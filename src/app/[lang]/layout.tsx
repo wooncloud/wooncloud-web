@@ -3,6 +3,7 @@ import Script from "next/script";
 import ErrorBeacon from "@/components/ErrorBeacon";
 import ThemeProvider from "@/components/site/ThemeProvider";
 import VisitBeacon from "@/components/site/VisitBeacon";
+import { ADS_ACCOUNT } from "@/lib/ads";
 import { games, tools, type AppInfo } from "@/lib/data/apps";
 import { langPath, langs, toLang, type Lang } from "@/lib/i18n";
 import { ogImage, SITE_URL, siteName, themeColor } from "@/lib/metadata";
@@ -80,6 +81,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: [image],
     },
     category: "technology",
+    // 광고를 부르지 않는 페이지에서도 AdSense 가 이 사이트를 알아보게 한다
+    other: { "google-adsense-account": ADS_ACCOUNT },
   };
 }
 
@@ -122,13 +125,6 @@ export default async function RootLayout({
             crossOrigin="anonymous"
           />
         ))}
-
-        {/* Google AdSense */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1003422907558705"
-          crossOrigin="anonymous"
-        />
       </head>
       <body>
         <ThemeProvider>{children}</ThemeProvider>
