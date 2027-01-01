@@ -17,7 +17,7 @@ function random(seed) {
 /** 한국 시간 0시부터 시각마다 사람이 몰리는 정도 */
 const HOURS = [5, 3, 2, 1, 1, 1, 2, 3, 5, 7, 8, 8, 7, 8, 8, 7, 7, 6, 5, 6, 8, 10, 11, 8];
 
-const APPS = ["sorifold", "nemokan", "clipmate", "gitdesk", "mdview"];
+const APPS = ["sorifold", "nemokan", "clipmate", "commitfold", "nabifold"];
 const VERSIONS = [
   { version: "0.9.0", from: 80 },
   { version: "1.0.0", from: 62 },
@@ -87,7 +87,7 @@ export function makeEvents({ days = 90, now = Date.now(), seed = 7, scale = 1 } 
             ]);
       const utm = pick([[null, 88], ["youtube", 6], ["newsletter", 3], ["discord", 3]]);
       const prefix = lang === "en" ? "/en" : "";
-      const favorite = pick([["sorifold", 42], ["nemokan", 18], ["clipmate", 16], ["gitdesk", 12], ["mdview", 9], ["proxy", 14], ["ddengkun-world", 11]]);
+      const favorite = pick([["sorifold", 42], ["nemokan", 18], ["clipmate", 16], ["commitfold", 12], ["nabifold", 9], ["proxy", 14], ["ddengkun-world", 11]]);
       const base = { visitor, country, device, os, browser };
       const pages = pick([[1, 46], [2, 26], [3, 15], [4, 8], [6, 5]]);
       for (let page = 0; page < pages; page += 1) {
@@ -156,7 +156,7 @@ export function makeInquiries(now = Date.now()) {
     { ...base, created_at: ago(0.3), app: "general", kind: "idea", name: "<b>박서준</b>", email: "seo.jun+wc@example.com", message: "<script>alert('x')</script> 이렇게 적어도 글자로만 보여야 합니다. 그리고 아주긴단어가띄어쓰기없이이어지는경우에도칸을넘지않아야합니다".padEnd(420, "가나다라마바사") },
     { ...base, created_at: ago(9), app: "sorifold", app_version: "1.0.0", kind: "idea", name: "이도윤", email: "doyun@example.com", message: "MIDI 키보드로 바로 녹음할 수 있으면 좋겠습니다.", status: "replied", replied_at: ago(8.1), memo: "1.3 에서 넣기로 함. 나오면 다시 알려 주기." },
     { ...base, created_at: ago(15), app: "clipmate", kind: "question", name: "정유나", email: "yuna@example.com", message: "whisper-cpp 는 어떤 모델을 써야 하나요?", status: "replied", replied_at: ago(14.8) },
-    { ...base, created_at: ago(21), app: "gitdesk", app_version: "0.9.0", os: "macOS 15.4", kind: "bug", name: "Sam", email: "sam@example.com", message: "Submodule 이 있는 저장소에서 그래프가 비어 보입니다.", status: "closed", memo: "1.0 에서 고쳤고 같은 사람이 해결됐다고 알려 옴" },
+    { ...base, created_at: ago(21), app: "commitfold", app_version: "0.9.0", os: "macOS 15.4", kind: "bug", name: "Sam", email: "sam@example.com", message: "Submodule 이 있는 저장소에서 그래프가 비어 보입니다.", status: "closed", memo: "1.0 에서 고쳤고 같은 사람이 해결됐다고 알려 옴" },
   ];
   const kinds = ["question", "bug", "idea"];
   for (let i = 0; i < 60; i += 1)

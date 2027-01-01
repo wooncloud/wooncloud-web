@@ -31,7 +31,7 @@ describe("손으로 센 작은 자료 (6월 10~11일, 앞 기간 8~9일)", () =>
     await stack.sql(insertSql("site_events", [
       row("2026-06-07T14:59:59Z", "view", C, { path: "/", ...mac }), // 7일. 어느 기간도 아님
       row("2026-06-07T15:00:00Z", "view", B, { path: "/", ...phone }), // 8일 0시
-      row("2026-06-09T14:59:59Z", "download", B, { app: "gitdesk", country: "US", os: "ios" }), // 9일 마지막 1초
+      row("2026-06-09T14:59:59Z", "download", B, { app: "commitfold", country: "US", os: "ios" }), // 9일 마지막 1초
       row("2026-06-09T15:00:00Z", "view", A, { path: "/", referrer: "google.com", ...mac }), // 10일 0시
       row("2026-06-09T15:05:00Z", "view", A, { path: "/apps/sorifold", app: "sorifold", ...mac }),
       row("2026-06-09T15:06:00Z", "download", A, { app: "sorifold", country: "KR", os: "macos" }),
@@ -99,8 +99,8 @@ describe("손으로 센 작은 자료 (6월 10~11일, 앞 기간 8~9일)", () =>
     const by = Object.fromEntries(got.apps.map((item: { app: string }) => [item.app, item]));
     assert.deepEqual(by.sorifold.now, { viewers: 2, downloads: 1, downloaders: 1, converted: 1, devices: 2 });
     assert.equal(by.sorifold.version, "1.1.0");
-    assert.equal(by.gitdesk.now, null);
-    assert.deepEqual(by.gitdesk.prev, { viewers: 0, downloads: 1, downloaders: 1, converted: 0, devices: 0 });
+    assert.equal(by.commitfold.now, null);
+    assert.deepEqual(by.commitfold.prev, { viewers: 0, downloads: 1, downloaders: 1, converted: 0, devices: 0 });
     assert.equal(by.nemokan.version, null);
 
     const app = await call("public.admin_app('2026-06-10', '2026-06-11', 'sorifold')");
