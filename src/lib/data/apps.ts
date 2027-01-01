@@ -26,7 +26,7 @@ export interface AppFeature {
   image: AppImage;
 }
 
-/** 설치 파일을 따로 만드는 운영체제. 맥부터 보여 준다 */
+/** 앱을 따로 만드는 운영체제. 맥부터 보여 준다 */
 const SYSTEMS = ["mac", "windows"] as const;
 export type AppOs = (typeof SYSTEMS)[number];
 export const isAppOs = (value: unknown): value is AppOs =>
@@ -38,17 +38,21 @@ interface PerOs<T> {
   windows?: T;
 }
 
-export type AppRelease =
+export type AppRelease = (
   | {
       /** 공개 릴리스를 올리는 GitHub 저장소 (owner/name) */
       repo: string;
-      /** 릴리스에 올리는 설치 파일 이름. 버전이 바뀌어도 이름은 그대로 둔다 */
-      file: PerOs<string>;
+      /** 릴리스에 올리는 맥 설치 파일 이름. 버전이 바뀌어도 이름은 그대로 둔다 */
+      file: string;
     }
   | {
       /** 앱스토어의 앱 페이지. 업데이트도 앱스토어가 맡는다 */
       store: string;
-    };
+    }
+) & {
+  /** Microsoft Store 의 앱 페이지. 누구나 받을 수 있게 된 뒤에 적는다. 업데이트도 스토어가 맡는다 */
+  windows?: string;
+};
 
 interface AppBase {
   /** 주소와 문의에 쓰는 이름. 영문 소문자, 숫자, 붙임표만 쓴다 */
@@ -77,17 +81,17 @@ interface AppBase {
   og?: Localized;
 }
 
-/** 내려받아 쓰는 앱 */
+/** 다운로드해 쓰는 앱 */
 interface Installed {
   /**
    * 지금 빌드가 돌아가는 운영체제. 바뀔 수 있으므로 내놓은 앱에만 보인다.
-   * release 의 file 과 짝을 맞춘다(apps.test.mjs 가 본다)
+   * release 의 windows 와 짝을 맞춘다(apps.test.mjs 가 본다)
    */
   os: PerOs<Localized>;
 }
 
 /**
- * 내려받기를 열려면 status 를 "released" 로 바꾼다. 그때는 release 가 꼭 있어야 한다.
+ * 다운로드를 열려면 status 를 "released" 로 바꾼다. 그때는 release 가 꼭 있어야 한다.
  * 브라우저에서 바로 하는 것은 "web" 이고, 단추를 누르면 url 을 새 탭에 연다
  */
 export type AppInfo = AppBase &
@@ -114,15 +118,16 @@ export const apps: AppInfo[] = [
     status: "released",
     release: {
       repo: "wooncloud/sorifold-releases",
-      file: { mac: "Sorifold.dmg", windows: "Sorifold-setup.exe" },
+      file: "Sorifold.dmg",
+      windows: "https://apps.microsoft.com/detail/9N2695PDSCRK?mode=direct",
     },
     tagline: {
       ko: "악기를 못 쳐도 내 곡을 만드는 앱",
       en: "Make music, even if you can’t play a note",
     },
     summary: {
-      ko: "악기 136가지가 들어 있어 바로 시작할 수 있습니다. 직접 짓다가 막히면 AI를 연결해 맡기고, 마음에 안 드는 음만 고쳐도 됩니다.",
-      en: "It comes with 136 instruments, so you can start right away. Write it yourself, or connect an AI, ask for a track and change any note in it.",
+      ko: "악기와 소리 136가지가 들어 있어 바로 시작할 수 있습니다. 직접 짓다가 막히면 AI를 연결해 맡기고, 마음에 안 드는 음만 고쳐도 됩니다.",
+      en: "It comes with 136 instruments and sounds, so you can start right away. Write it yourself, or connect an AI, ask for a track and change any note in it.",
     },
     icon: "/resources/apps/sorifold/icon.webp",
     home: "arrange",
@@ -182,8 +187,8 @@ export const apps: AppInfo[] = [
         id: "notes",
         title: { ko: "가락 적기", en: "Write a melody" },
         body: {
-          ko: "조에서 벗어난 음은 붉은 테두리로 알려 줘서, 화음을 잘 몰라도 가락을 얹을 수 있습니다.",
-          en: "Notes outside the key get a red outline, so you can write a melody before you know any theory.",
+          ko: "어울리지 않는 음은 붉은 테두리로 알려 줘서, 화음을 잘 몰라도 가락을 얹을 수 있습니다.",
+          en: "Notes that don’t fit get a red outline, so you can write a melody before you know any theory.",
         },
         image: {
           src: "/resources/apps/sorifold/features/notes.webp",
@@ -216,8 +221,8 @@ export const apps: AppInfo[] = [
         id: "instruments",
         title: { ko: "악기 고르기", en: "Instruments" },
         body: {
-          ko: "피아노부터 가야금까지 136가지를 눌러서 들어 보고 고릅니다.",
-          en: "From piano and harp to the Korean gayageum. Click any of the 136 to hear it.",
+          ko: "피아노부터 가야금까지, 눌러서 들어 보고 고릅니다.",
+          en: "From piano and harp to the Korean gayageum. Click one to hear it.",
         },
         image: {
           src: "/resources/apps/sorifold/features/instruments.webp",
@@ -969,7 +974,8 @@ export const apps: AppInfo[] = [
   {
     slug: "commitfold",
     name: same("Commitfold"),
-    status: "soon",
+    status: "released",
+    release: { repo: "wooncloud/commitfold-releases", file: "commitfold.dmg" },
     tagline: {
       ko: "복잡한 Git을 가볍게, 한눈에",
       en: "A light Git app that shows you what’s going on",
@@ -1186,7 +1192,7 @@ export const apps: AppInfo[] = [
           width: 1920,
           height: 1200,
           alt: {
-            ko: "내려받은 폴더의 저장소를 믿는지 묻는 창. 실행될 수 있는 명령 세 개가 그대로 적혀 있고 아래에 ‘취소’와 ‘믿고 열기’ 버튼이 있다.",
+            ko: "다운로드한 폴더의 저장소를 믿는지 묻는 창. 실행될 수 있는 명령 세 개가 그대로 적혀 있고 아래에 ‘취소’와 ‘믿고 열기’ 버튼이 있다.",
             en: "A dialog asking in Korean whether to trust a repository in the Downloads folder. It lists three commands that could run, with buttons to cancel or to trust and open it.",
           },
         },
@@ -1949,7 +1955,7 @@ export const apps: AppInfo[] = [
       {
         title: { ko: "사진기", en: "Camera" },
         body: {
-          ko: "찍어 줄 사람이 없어도, 누르고 앞으로 뛰어가면 다 함께 찍힙니다. 사진은 내려받을 수 있고, 어디에도 올리지 않습니다.",
+          ko: "찍어 줄 사람이 없어도, 누르고 앞으로 뛰어가면 다 함께 찍힙니다. 사진은 다운로드할 수 있고, 어디에도 올리지 않습니다.",
           en: "Press it and run in front before it clicks, so nobody’s left out. You can download the photo, and it’s never uploaded anywhere.",
         },
       },
@@ -2003,7 +2009,7 @@ export function homeImage(app: AppInfo, lang: Lang) {
 }
 
 export const appPath = (slug: string) => `/apps/${slug}`;
-/** os 를 주지 않으면 누른 사람의 운영체제에 맞는 파일로 간다 */
+/** os 를 주지 않으면 누른 사람의 운영체제에 맞는 곳으로 간다 */
 export const downloadPath = (slug: string, os?: AppOs) =>
   `/apps/${slug}/download${os ? `?os=${os}` : ""}`;
 export const playPath = (slug: string) => `/apps/${slug}/play`;
@@ -2018,12 +2024,13 @@ export function systems(app: AppInfo, lang: Lang) {
   });
 }
 
-/** 내려받기를 누르면 갈 곳. 윈도우 파일이 없으면 맥 파일로 간다. 아직 내놓지 않은 앱이면 null */
+/** 다운로드를 누르면 갈 곳. 윈도우용이 없으면 맥용으로 간다. 아직 내놓지 않은 앱이면 null */
 export function downloadUrl(app: AppInfo, os: AppOs): string | null {
   if (app.status !== "released") return null;
-  if ("store" in app.release) return app.release.store;
-  const { repo, file } = app.release;
-  return releaseFile(repo, file[os] ?? file.mac);
+  const { release } = app;
+  if (os === "windows" && release.windows) return release.windows;
+  if ("store" in release) return release.store;
+  return releaseFile(release.repo, release.file);
 }
 
 /** 앱 안의 업데이터가 읽을 파일. 아직 내놓지 않았거나 앱스토어에 낸 앱이면 null */

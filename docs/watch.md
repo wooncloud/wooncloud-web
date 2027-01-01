@@ -1,6 +1,6 @@
 # 감시
 
-사이트에 문제가 생기면 이 저장소에 이슈가 저절로 생깁니다. `.github/workflows/watch.yml`이 15분마다 `scripts/watch.mjs`를 돌립니다. GitHub가 바쁘면 늦게 돌거나 몇 시간씩 거르기도 합니다.
+사이트에 문제가 생기면 이 저장소에 이슈가 저절로 생깁니다. `.github/workflows/watch.yml`이 `scripts/watch.mjs`를 돌립니다. GitHub의 예약은 몇 시간씩 거르기도 해서, 어드민 Worker가 15분마다 깨웁니다. 둘이 겹쳐도 차례로 돕니다.
 
 저장소가 공개라 이슈와 실행 기록은 누구나 봅니다. 그래서 이슈에는 무슨 일인지, 언제부터인지, 몇 번인지만 씁니다. 오류 메시지는 DB의 `site_errors`에 두고 [어드민](https://admin.wooncloud.com)에서만 봅니다.
 
@@ -8,7 +8,7 @@
 
 | 보는 것                                                                                                  | 이슈가 생기는 때                                                                     | 표시 |
 | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ---- |
-| 홈, 영어 홈, Sorifold 소개, 문의, 포트폴리오, 새 버전 확인(`latest.json`), 맥과 윈도우 내려받기, sitemap | 1분 간격으로 세 번 봐도 안 열릴 때. 홈을 포함해 절반 넘게 안 열리면 이슈 하나로 묶음 | 장애 |
+| 홈, 영어 홈, Sorifold 소개, 문의, 포트폴리오, 새 버전 확인(`latest.json`), 맥과 윈도우 다운로드, sitemap | 1분 간격으로 세 번 봐도 안 열릴 때. 홈을 포함해 절반 넘게 안 열리면 이슈 하나로 묶음 | 장애 |
 | 게임 PROXY와 뗑컨월드                                                                                    | 1분 간격으로 세 번 봐도 안 열릴 때                                                   | 장애 |
 | DB와 `/api/health`                                                                                       | 세 번 봐도 답이 없거나 모양이 다를 때                                                | 장애 |
 | 인증서                                                                                                   | 끝나기 10일 전까지 갱신되지 않았을 때                                                | 장애 |
@@ -19,7 +19,7 @@
 | 어드민이 막혀 있는지                                                                                     | 이슈를 만들지 않음. 막혀 있지 않으면 실행을 실패로 끝내 이메일로만 알림              | 없음 |
 | 운영에 쓰이는 의존성                                                                                     | 심각도가 high 이상인 취약점이 있을 때. 하루 한 번 봄                                 | 보안 |
 
-앱을 내놓은 뒤에는 `latest.json`과 내려받기가 GitHub 릴리스로 넘어갑니다. 파일까지 받으면 GitHub가 세는 내려받기 수가 늘어나므로 넘겨주는 주소까지만 봅니다. 릴리스에 파일이 빠진 것은 알아채지 못합니다.
+앱을 내놓은 뒤에는 `latest.json`과 다운로드가 GitHub 릴리스로 넘어갑니다. 파일까지 받으면 GitHub가 세는 다운로드 수가 늘어나므로 넘겨주는 주소까지만 봅니다. 릴리스에 파일이 빠진 것은 알아채지 못합니다.
 
 ## 이슈가 생기면
 
@@ -48,13 +48,16 @@
 
 ## 감시가 멈추는 때
 
+- 어드민 Worker가 쓰는 GitHub 토큰이 끝나면 깨우지 못하고, GitHub의 예약만 남습니다. Cloudflare의 `wooncloud-admin` → Settings → Triggers에서 실행이 실패로 나오는지 봅니다.
+  1. GitHub의 Settings → Developer settings → Fine-grained tokens에서 이 저장소 하나만 고르고, Actions 권한만 Read and write로 주어 새로 만듭니다.
+  2. `admin` 폴더에서 `npx wrangler secret put WATCH_TOKEN`을 돌리고 붙여 넣습니다.
 - GitHub는 공개 저장소에 [60일 동안 활동이 없으면 예약 실행을 끕니다](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). 그 전에 "곧 감시가 멈춥니다" 이슈가 생깁니다. 커밋을 하나 올리면 됩니다. 이미 꺼졌다면 Actions 탭 → `watch` → Enable workflow로 켭니다.
 - 예약 실행은 기본 브랜치(`master`)에 있는 파일로만 돕니다.
 
 ## 끄거나 바꾸기
 
 - 끄기: Actions 탭 → `watch` → Disable workflow
-- 간격: `.github/workflows/watch.yml`의 `cron`(UTC). 하루 한 번 도는 줄을 바꾸면 아래 `WATCH_AUDIT`의 값도 함께 바꿉니다.
+- 간격: `admin/wrangler.jsonc`의 `crons`. GitHub의 예약은 `.github/workflows/watch.yml`의 `cron`(UTC)이고, 하루 한 번 도는 줄을 바꾸면 아래 `WATCH_AUDIT`의 값도 함께 바꿉니다.
 - 볼 주소: `scripts/watch.mjs`의 `PAGES`. 다른 곳에서 도는 게임은 `GAMES`
 - 이슈가 생기는 횟수와 한도: 같은 파일의 `LEAST`, `MAX_NEW`, `MAX_ERRORS`. `LEAST.browser`를 바꾸면 DB 함수 `open_errors`의 수도 함께 바꿉니다.
 - 이슈 없이 보기: Actions 탭에서 `dry_run`을 켜고 돌리거나, 내 컴퓨터에서 `node scripts/watch.mjs`를 돌립니다. 토큰이 없으면 언제나 읽기만 합니다.

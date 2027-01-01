@@ -32,9 +32,12 @@ const text: Record<
       {
         title: "앱",
         body: [
-          "앱으로 만들고 여는 파일은 내 컴퓨터에 그대로 있습니다. 운구름에게 보내지 않습니다.",
+          "Sorifold를 비롯한 운구름의 앱으로 만들고 여는 파일은 내 컴퓨터에 그대로 있습니다. 운구름에게 보내지 않습니다. 앱을 지워도 파일은 남으므로, 필요 없으면 직접 지우면 됩니다.",
           "스스로 업데이트하는 앱은 새 버전이 있는지 물을 때 지금 쓰는 버전을 보냅니다. 앱 이름, 버전, 나라를 아래 방문 기록과 같은 방식으로 남깁니다.",
+          "Microsoft Store에서 받은 앱은 스토어가 업데이트하므로 이 정보를 보내지 않습니다. 설치와 오류 정보는 Microsoft가 다루고, 운구름은 스토어가 모아 준 통계와 오류 기록, 후기를 봅니다.",
+          "윈도우에서는 Microsoft Edge WebView2로 화면을 보여 줍니다. WebView2는 진단 정보를 Microsoft로 보냅니다. 꼭 필요하지 않은 것은 윈도우 설정의 ‘진단 및 피드백’에서 끌 수 있습니다.",
           "AI 기능을 쓰면 직접 연결한 AI 서비스로 필요한 내용이 전해집니다. 그 정보는 그 서비스의 방침을 따릅니다.",
+          "Commitfold는 연 저장소의 새 변경과 Pull Request를 확인하려고 GitHub처럼 그 저장소가 있는 서버에 스스로 접속합니다. 로그인은 컴퓨터에 이미 있는 Git과 GitHub CLI의 것을 쓰고, 운구름은 그 내용을 받지 않습니다. 새 변경 확인은 설정의 ‘자동 Fetch’에서 끌 수 있습니다.",
           "인터넷 주소의 이미지나 웹 페이지를 앱에서 보면, 그 사이트가 IP 주소를 알 수 있습니다.",
         ],
       },
@@ -47,7 +50,7 @@ const text: Record<
       {
         title: "방문 기록",
         body: [
-          "본 페이지와 언어, 들어온 사이트나 링크, 나라, 기기와 브라우저의 종류, 앱을 내려받거나 게임을 연 횟수를 남깁니다. 이 기록에는 쿠키를 쓰지 않습니다. 400일이 지나면 지웁니다.",
+          "본 페이지와 언어, 들어온 사이트나 링크, 나라, 기기와 브라우저의 종류, 앱을 다운로드하거나 게임을 연 횟수를 남깁니다. 이 기록에는 쿠키를 쓰지 않습니다. 400일이 지나면 지웁니다.",
           "같은 날 다시 온 사람을 한 명으로 세려고 IP 주소와 브라우저 정보로 날마다 바뀌는 값을 만들어 함께 남깁니다. IP 주소는 저장하지 않습니다.",
           "사이트에서 오류가 나면 이메일이나 번호처럼 보이는 글을 지운 오류 내용을 남깁니다.",
         ],
@@ -65,7 +68,8 @@ const text: Record<
       {
         title: "맡긴 곳",
         body: [
-          "사이트는 Vercel이, 문의와 방문 기록은 Supabase의 서울 서버가 맡습니다. 문의를 읽는 화면은 Cloudflare를 거칩니다. 설치 파일은 GitHub에서 내려받습니다.",
+          "사이트는 Vercel이, 문의와 방문 기록은 Supabase의 서울 서버가 맡습니다. 문의를 읽는 화면은 Cloudflare를 거칩니다. 설치 파일은 GitHub나 Microsoft Store에서 다운로드합니다.",
+          "정보는 암호화된 연결(HTTPS)로 주고받고, 문의는 로그인한 운영자만 읽습니다.",
         ],
       },
     ],
@@ -81,9 +85,12 @@ const text: Record<
       {
         title: "Apps",
         body: [
-          "Files you make or open in the apps stay on your computer. They are not sent to wooncloud.",
+          "Files you make or open in wooncloud’s apps, including Sorifold, stay on your computer. They are not sent to wooncloud. They remain if you remove the app, so delete them yourself if you no longer need them.",
           "Apps that update themselves send their current version number when they check for a new one. The app name, version and country are recorded the same way as the visits below.",
+          "Apps from the Microsoft Store are updated by the Store and do not send this. Microsoft handles install and error information, and wooncloud sees the statistics, error reports and reviews the Store provides.",
+          "On Windows, the apps use Microsoft Edge WebView2 to show their windows. WebView2 sends diagnostic data to Microsoft. You can turn off the optional part in Windows Settings under Diagnostics & feedback.",
           "If you use AI features, the content they need goes to the AI service you connected, under that service’s own policy.",
+          "Commitfold connects on its own to the server that hosts the repository you open, such as GitHub, to check for new changes and pull requests. It uses the Git and GitHub CLI sign-in already on your computer, and wooncloud does not receive any of it. You can turn off checking for new changes with “자동 Fetch” (auto fetch) in Settings.",
           "If you view an image or page from the web in an app, that site can see your IP address.",
         ],
       },
@@ -114,7 +121,8 @@ const text: Record<
       {
         title: "Service providers",
         body: [
-          "Vercel hosts the site. Supabase stores messages and visit records in Seoul, South Korea. Messages are read through a page on Cloudflare. Installers are downloaded from GitHub.",
+          "Vercel hosts the site. Supabase stores messages and visit records in Seoul, South Korea. Messages are read through a page on Cloudflare. Installers are downloaded from GitHub or the Microsoft Store.",
+          "Information is sent over an encrypted connection (HTTPS), and only the signed-in operator can read messages.",
         ],
       },
     ],

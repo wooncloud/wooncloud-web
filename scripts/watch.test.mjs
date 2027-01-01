@@ -29,7 +29,7 @@ function healthySite() {
     "/apps/sorifold/latest.json": page(204),
     "/apps/sorifold/download": page(302, "", { location: "/apps/sorifold" }),
     "/apps/sorifold/download?os=windows": page(302, "", {
-      location: "/setup.exe",
+      location: "https://apps.microsoft.com/detail/TEST",
     }),
     "/sitemap.xml": page(200, '<?xml version="1.0"?><urlset></urlset>'),
     "/api/health": health([]),
@@ -276,14 +276,14 @@ test("사이트가 통째로 내려가면 이슈 하나로 묶고, 더 나빠지
   assert.equal(open().length, 0);
 });
 
-test("내려받기와 새 버전 확인 주소가 약속과 다르면 장애다", async () => {
+test("다운로드와 새 버전 확인 주소가 약속과 다르면 장애다", async () => {
   site["/apps/sorifold/download"] = page(200, "wooncloud");
   site["/apps/sorifold/latest.json"] = page(200, "<html>");
   await watch();
   assert.equal(open().length, 2);
 });
 
-test("윈도우 내려받기가 윈도우 파일로 넘기지 않으면 장애다", async () => {
+test("윈도우 다운로드가 Microsoft Store로 넘기지 않으면 장애다", async () => {
   const windows = "/apps/sorifold/download?os=windows";
   const fine = site[windows];
   for (const wrong of [
@@ -293,7 +293,9 @@ test("윈도우 내려받기가 윈도우 파일로 넘기지 않으면 장애�
   ]) {
     site[windows] = wrong;
     await watch();
-    assert.deepEqual(titles(), ["장애: 윈도우용 Sorifold를 내려받지 못합니다"]);
+    assert.deepEqual(titles(), [
+      "장애: 윈도우용 Sorifold를 다운로드하지 못합니다",
+    ]);
     site[windows] = fine;
     await watch();
     assert.equal(open().length, 0);
@@ -309,7 +311,6 @@ test("앱을 내놓은 뒤에는 최신 릴리스로 넘겨주는지만 보고 �
   site["/apps/sorifold/download"] = page(302, "", { location: "/dmg" });
   site["/apps/sorifold/latest.json"] = page(302, "", { location: "/latest" });
   site["/dmg"] = say("dmg", page(200));
-  site["/setup.exe"] = say("exe", page(200));
   site["/latest"] = say("latest", page(302, "", { location: "/file" }));
   site["/file"] = say("file", page(200, '{"version":"1.0.0"}'));
   await watch();

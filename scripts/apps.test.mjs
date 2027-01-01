@@ -1,5 +1,5 @@
 // 실행: node --test scripts/apps.test.mjs (Node 22.18 이상. .ts 를 그대로 읽는다)
-// 앱 목록에 적은 그림이 실제로 있는지, "내려받기"와 게임의 "바로 하기"가 어디로 보내고 무엇을 남기는지 본다.
+// 앱 목록에 적은 그림이 실제로 있는지, "다운로드"와 게임의 "바로 하기"가 어디로 보내고 무엇을 남기는지 본다.
 
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -99,7 +99,7 @@ test("로봇이 따라온 것과 주소만 살펴본 것은 세지 않는다", a
   assert.equal(recorded.length, 2);
 });
 
-test("내려받는 앱은 앱 페이지로 보내고, 없는 것은 404 로 답한다", async () => {
+test("다운로드하는 앱은 앱 페이지로 보내고, 없는 것은 404 로 답한다", async () => {
   const app = await play("en", "sorifold");
   assert.equal(app.headers.get("location"), "/en/apps/sorifold");
   assert.equal((await play("ko", "nothing")).status, 404);
@@ -109,8 +109,9 @@ test("내려받는 앱은 앱 페이지로 보내고, 없는 것은 404 로 답�
 
 const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605";
 const WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/138 Edg/138";
-const LATEST =
-  "https://github.com/wooncloud/sorifold-releases/releases/latest/download";
+const MAC_FILE =
+  "https://github.com/wooncloud/sorifold-releases/releases/latest/download/Sorifold.dmg";
+const STORE = "https://apps.microsoft.com/detail/9N2695PDSCRK?mode=direct";
 
 const fetchFile = (slug, { query = "", agent = MAC, method = "GET" } = {}) =>
   download(
@@ -121,19 +122,19 @@ const fetchFile = (slug, { query = "", agent = MAC, method = "GET" } = {}) =>
     { params: Promise.resolve({ slug }) },
   );
 
-test("내려받기는 윈도우에서 누르면 윈도우 파일로, 그 밖에는 맥 파일로 보내고 한 번 남긴다", async () => {
+test("다운로드는 윈도우에서 누르면 Microsoft Store로, 그 밖에는 맥 파일로 보내고 한 번 남긴다", async () => {
   const agents = [
-    [WINDOWS, "Sorifold-setup.exe"],
-    [MAC, "Sorifold.dmg"],
-    ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", "Sorifold.dmg"],
-    ["Mozilla/5.0 (Linux; Android 16) Chrome/138 Mobile", "Sorifold.dmg"],
-    ["Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0", "Sorifold.dmg"],
+    [WINDOWS, STORE],
+    [MAC, MAC_FILE],
+    ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", MAC_FILE],
+    ["Mozilla/5.0 (Linux; Android 16) Chrome/138 Mobile", MAC_FILE],
+    ["Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0", MAC_FILE],
   ];
   for (const [agent, file] of agents) {
     recorded = [];
     const response = await fetchFile("sorifold", { agent });
     assert.equal(response.status, 302);
-    assert.equal(response.headers.get("location"), `${LATEST}/${file}`, agent);
+    assert.equal(response.headers.get("location"), file, agent);
     assert.equal(response.headers.get("cache-control"), "no-store");
     assert.equal(recorded.length, 1);
     assert.equal(recorded[0].p_kind, "download");
@@ -142,28 +143,28 @@ test("내려받기는 윈도우에서 누르면 윈도우 파일로, 그 밖에�
   }
 
   const empty = await fetchFile("sorifold", { agent: "" });
-  assert.equal(empty.headers.get("location"), `${LATEST}/Sorifold.dmg`);
+  assert.equal(empty.headers.get("location"), MAC_FILE);
 });
 
-test("내려받을 운영체제를 직접 고를 수 있고, 모르는 값은 무시한다", async () => {
+test("다운로드할 운영체제를 직접 고를 수 있고, 모르는 값은 무시한다", async () => {
   const asked = [
-    ["?os=windows", MAC, "Sorifold-setup.exe"],
-    ["?os=mac", WINDOWS, "Sorifold.dmg"],
+    ["?os=windows", MAC, STORE],
+    ["?os=mac", WINDOWS, MAC_FILE],
     ...["?os=", "?os=linux", "?os=constructor", "?os=../../x"].flatMap(
       (query) => [
-        [query, MAC, "Sorifold.dmg"],
-        [query, WINDOWS, "Sorifold-setup.exe"],
+        [query, MAC, MAC_FILE],
+        [query, WINDOWS, STORE],
       ],
     ),
   ];
   for (const [query, agent, file] of asked) {
     const response = await fetchFile("sorifold", { query, agent });
-    assert.equal(response.headers.get("location"), `${LATEST}/${file}`, query);
+    assert.equal(response.headers.get("location"), file, query);
   }
   assert.equal(recorded.length, asked.length);
 });
 
-test("내려받기 주소만 살펴본 것은 세지 않는다", async () => {
+test("다운로드 주소만 살펴본 것은 세지 않는다", async () => {
   for (const query of ["", "?os=windows"]) {
     const response = await fetchFile("sorifold", { query, method: "HEAD" });
     assert.equal(response.status, 302);
@@ -171,12 +172,12 @@ test("내려받기 주소만 살펴본 것은 세지 않는다", async () => {
   assert.equal(recorded.length, 0);
 });
 
-test("윈도우 파일이 없는 앱은 늘 맥 파일로, 내놓지 않은 앱은 앱 페이지로 보낸다", async (t) => {
+test("윈도우용이 없는 앱은 늘 맥 파일로, 내놓지 않은 앱은 앱 페이지로 보낸다", async (t) => {
   const mac = {
     ...apps.find(({ slug }) => slug === "sorifold"),
     slug: "mac-only",
     os: { mac: { ko: "맥", en: "Mac" } },
-    release: { repo: "a/b", file: { mac: "Only.dmg" } },
+    release: { repo: "a/b", file: "Only.dmg" },
   };
   apps.push(mac);
   t.after(() => apps.splice(apps.indexOf(mac), 1));
@@ -197,14 +198,17 @@ test("윈도우 파일이 없는 앱은 늘 맥 파일로, 내놓지 않은 앱�
   assert.equal(recorded.length, 0);
 });
 
-test("내놓은 앱은 적어 둔 운영체제마다 파일이 있고, 앱스토어에 낸 앱은 맥뿐이다", () => {
+test("윈도우를 적은 앱에는 Microsoft Store 주소가 있고, 주소가 있으면 윈도우도 적혀 있다", () => {
   for (const { slug, os, release } of apps)
-    if (release)
-      assert.deepEqual(
-        Object.keys(os).sort(),
-        release.file ? Object.keys(release.file).sort() : ["mac"],
-        slug,
-      );
+    if (release) {
+      assert.equal(Boolean(os.windows), Boolean(release.windows), slug);
+      if (release.windows)
+        assert.match(
+          release.windows,
+          /^https:\/\/apps\.microsoft\.com\/detail\/[0-9A-Z]{12}\?mode=direct$/,
+          slug,
+        );
+    }
 });
 
 test("적어 둔 그림이 모두 있고 홈에 놓을 화면이 기능 가운데 있다", async () => {

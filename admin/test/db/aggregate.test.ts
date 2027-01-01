@@ -65,7 +65,7 @@ describe("손으로 센 작은 자료 (6월 10~11일, 앞 기간 8~9일)", () =>
     assert.equal(got.series[0].at, "2026-06-10T00");
     assert.equal(got.series[0].views, 2);
     assert.equal(got.series[23].views, 1);
-    // 앞날(9일)의 마지막 시간에 내려받기가 하나 있었다
+    // 앞날(9일)의 마지막 시간에 다운로드가 하나 있었다
     assert.equal(got.series[23].prev_downloads, 1);
   });
 
@@ -94,7 +94,7 @@ describe("손으로 센 작은 자료 (6월 10~11일, 앞 기간 8~9일)", () =>
     assert.equal(none.series[0].visitors, 0);
   });
 
-  it("앱: 소개를 본 그날 내려받은 사람만 이어서 센다", async () => {
+  it("앱: 소개를 본 그날 다운로드한 사람만 이어서 센다", async () => {
     const got = await call("public.admin_apps('2026-06-10', '2026-06-11')");
     const by = Object.fromEntries(got.apps.map((item: { app: string }) => [item.app, item]));
     assert.deepEqual(by.sorifold.now, { viewers: 2, downloads: 1, downloaders: 1, converted: 1, devices: 2 });
