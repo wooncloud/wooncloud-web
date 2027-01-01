@@ -1,5 +1,5 @@
 import type { AppTotals, Overview, OverviewTotals, Todo } from "../../shared/types.ts";
-import { apps as known, appName } from "../../shared/apps.ts";
+import { apps as known, appName, isWeb } from "../../shared/apps.ts";
 import { Spark, TimeChart } from "../chart.tsx";
 import { canCompare, compare, countedDays, ENOUGH, share } from "../compare.ts";
 import { useApi, type Loaded } from "../data.ts";
@@ -68,6 +68,7 @@ function Board({ url, data }: { url: URL; data: Overview }) {
   const prev = data.prev ?? none;
   const days = Math.max(countedDays(range, since), 1);
   const info: Partial<Record<string, string>> = {
+    downloads: "앱을 내려받거나 게임을 연 횟수",
     visitors: range.days > 1 ? "날마다 센 사람을 더한 수" : undefined,
     devices: `업데이트를 확인한 기기${range.days > 1 ? ", 하루 평균" : ""}`,
   };
@@ -204,7 +205,7 @@ function AppsPane({ url, data }: { url: URL; data: Overview }) {
           href={pageHref(url, "/apps", { app: row.slug })}
           {...hover(() => ({
             title: appName(row.slug),
-            rows: columns.map(({ id, label, per, write }) => ({
+            rows: columns.filter(({ id }) => id !== "devices" || !isWeb(row.slug)).map(({ id, label, per, write }) => ({
               value: write(row.now[id] / per),
               label: row.prev ? `${label}, 이전 ${write(row.prev[id] / per)}` : label,
             })),
@@ -224,7 +225,8 @@ function AppsPane({ url, data }: { url: URL; data: Overview }) {
               )}
             </span>
           )}
-          {meter(devices, row)}
+          {/* 게임에는 쓰는 기기를 세는 것이 없다 */}
+          {!isWeb(row.slug) && meter(devices, row)}
         </a>
       ))}
     </section>
