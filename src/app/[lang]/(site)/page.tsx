@@ -33,7 +33,7 @@ const text = {
     title: "만들고 싶을 땐 앱, 놀고 싶을 땐 게임",
     apps: "앱",
     games: "게임",
-    released: "내려받기 가능",
+    released: "다운로드 가능",
   },
   en: {
     person: "wooncloud",

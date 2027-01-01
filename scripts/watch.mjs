@@ -62,7 +62,7 @@ const PAGES = [
   },
   {
     path: "/apps/sorifold/download",
-    down: "Sorifold를 내려받지 못합니다",
+    down: "Sorifold를 다운로드하지 못합니다",
     ok: [302],
   },
   {
@@ -181,7 +181,7 @@ async function checkPage(site, page) {
       return bad("엉뚱한 내용이 나옵니다");
     const next = page.release && response.headers.get("location");
     if (next) {
-      // 파일까지 받으면 GitHub 가 세는 내려받기 수가 늘어난다. 최신 릴리스로 넘겨주는 데까지만 본다
+      // 파일까지 받으면 GitHub 가 세는 다운로드 수가 늘어난다. 최신 릴리스로 넘겨주는 데까지만 본다
       const { status } = await get(new URL(next, site), "HEAD");
       if (status !== 302) return bad(`GitHub 릴리스의 답이 ${status}입니다`);
     }

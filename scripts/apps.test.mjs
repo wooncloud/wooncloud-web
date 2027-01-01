@@ -96,7 +96,7 @@ test("로봇이 따라온 것과 주소만 살펴본 것은 세지 않는다", a
   assert.equal(recorded.length, 2);
 });
 
-test("내려받는 앱은 앱 페이지로 보내고, 없는 것은 404 로 답한다", async () => {
+test("다운로드하는 앱은 앱 페이지로 보내고, 없는 것은 404 로 답한다", async () => {
   const app = await play("en", "sorifold");
   assert.equal(app.headers.get("location"), "/en/apps/sorifold");
   assert.equal((await play("ko", "nothing")).status, 404);
