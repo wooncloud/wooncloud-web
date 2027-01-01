@@ -3,6 +3,7 @@ name: watch
 
 on:
   schedule:
+    # 자주 빠지므로 어드민 Worker 도 15분마다 깨운다(admin/worker/wake.ts). 여기는 그것이 멈출 때를 위한 것이다
     # 정각에는 예약 실행이 몰려 늦어지므로 비켜 둔다
     - cron: "4,19,34,49 * * * *"
     # 하루 한 번(한국 시간 09:41) 의존성 취약점까지 본다
@@ -13,6 +14,10 @@ on:
         description: 이슈를 쓰지 않고 무엇을 쓸지만 보기
         type: boolean
         default: false
+      audit:
+        description: 의존성 취약점까지 보기
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -39,5 +44,5 @@ jobs:
       - run: node scripts/watch.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          WATCH_AUDIT: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '41 0 * * *' }}
+          WATCH_AUDIT: ${{ inputs.audit || github.event.schedule == '41 0 * * *' }}
           WATCH_DRY_RUN: ${{ inputs.dry_run || false }}

@@ -59,6 +59,7 @@ npx wrangler deploy --dry-run
 | --- | --- |
 | `SUPABASE_URL` | 프로젝트 주소. `https://<프로젝트>.supabase.co` |
 | `SUPABASE_SECRET_KEY` | 서버용 비밀 키. `sb_secret_…` 를 권한다. 예전 `service_role` 키도 된다 |
+| `WATCH_TOKEN` | 없어도 된다. 15분마다 사이트 감시를 깨우는 GitHub 토큰. 만드는 법은 [docs/watch.md](../docs/watch.md) |
 
 ## 지키는 것
 

@@ -1,5 +1,6 @@
 import { denyReason } from "./access.ts";
 import { handle, secure } from "./app.ts";
+import { wakeWatch } from "./wake.ts";
 
 /** 배포하는 입구. 화면 파일까지 모든 요청이 여기를 지난다(wrangler.jsonc 의 run_worker_first) */
 export default {
@@ -15,5 +16,9 @@ export default {
       );
     }
     return handle(request, env);
+  },
+
+  async scheduled(_controller, env) {
+    await wakeWatch(env);
   },
 } satisfies ExportedHandler<Env>;
