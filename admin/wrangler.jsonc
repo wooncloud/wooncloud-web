@@ -7,6 +7,8 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "admin.wooncloud.com", "custom_domain": true }],
+  // 사이트 감시를 15분마다 깨운다(worker/wake.ts). GitHub 의 예약과 겹치지 않게 비켜 둔다
+  "triggers": { "crons": ["11,26,41,56 * * * *"] },
   "build": { "command": "node build.mjs", "watch_dir": "web" },
   "assets": {
     "directory": "dist/web",
