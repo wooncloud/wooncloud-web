@@ -42,6 +42,8 @@ Google AdSense 광고는 포트폴리오에서만 부릅니다(`src/lib/ads.ts`)
 
 한국어 주소에는 아무것도 붙이지 않고(`/support`) 영어 주소에는 `/en`을 붙입니다(`/en/support`). 페이지는 모두 `src/app/[lang]`에 있고, `next.config.mjs`의 rewrites가 한국어 주소를 안쪽의 `/ko`로 잇습니다. 사이트 안의 링크는 `src/components/LangLink.tsx`를 씁니다.
 
+한국어 주소로 들어와도 브라우저에서 가장 앞에 둔 언어가 한국어가 아니면 영어 페이지로 보냅니다(`next.config.mjs`의 `wantsEnglish`). 헤더에서 언어를 고르면 `lang` 쿠키로 기억하고 그것을 먼저 따릅니다. 언어를 말하지 않는 검색 로봇과 파일, API, 설치된 앱이 부르는 주소는 보내지 않습니다.
+
 라이트와 다크는 처음에 기기 설정을 따르고, 헤더에서 고르면 그것을 기억합니다. 언어도 헤더에서 바꿉니다. 색은 `src/app/globals.css`의 변수로 정하고, 회색은 모두 무채색입니다.
 
 ## 글꼴

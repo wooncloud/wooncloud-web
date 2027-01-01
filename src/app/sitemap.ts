@@ -41,7 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: languages[lang],
       lastModified,
       ...page,
-      alternates: { languages },
+      alternates: { languages: { ...languages, "x-default": languages.en } },
     }));
   });
 }
