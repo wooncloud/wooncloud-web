@@ -79,7 +79,7 @@ export const apps: AppInfo[] = [
   {
     slug: "sorifold",
     name: same("Sorifold"),
-    status: "soon",
+    status: "released",
     release: { repo: "wooncloud/sorifold-releases", file: "Sorifold.dmg" },
     tagline: {
       ko: "소리부터 합성하는 작곡",
