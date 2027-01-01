@@ -93,7 +93,7 @@ export default function Lightbox({
           >
             {/* 좁은 화면에서는 높이를 채우고 옆으로 밀어 본다 */}
             <div
-              className="flex min-h-0 flex-1 items-center overflow-x-auto p-4 pb-0 sm:justify-center"
+              className="flex min-h-0 flex-1 items-center overflow-x-auto p-4 pb-px sm:justify-center"
               onClick={(event) => {
                 if (event.target === event.currentTarget) setOpen(false);
               }}
@@ -120,7 +120,7 @@ export default function Lightbox({
                         "--ratio": item.width / item.height,
                       } as React.CSSProperties
                     }
-                    className="h-auto w-[calc(60dvh*var(--ratio))] max-w-none shrink-0 rounded-[10px] bg-muted ring-1 ring-black/15 dark:ring-white/20 sm:w-[min(100%,calc((100dvh-6.5rem)*var(--ratio)))]"
+                    className="h-auto w-[calc(60dvh*var(--ratio))] max-w-none shrink-0 rounded-[10px] bg-muted ring-1 ring-black/15 dark:ring-white/20 sm:w-[min(100%,calc((100dvh-6.625rem)*var(--ratio)))]"
                   />
                 );
               })}
