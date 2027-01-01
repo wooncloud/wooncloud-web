@@ -943,7 +943,8 @@ export const apps: AppInfo[] = [
   {
     slug: "commitfold",
     name: same("Commitfold"),
-    status: "soon",
+    status: "released",
+    release: { repo: "wooncloud/commitfold-releases", file: "commitfold.dmg" },
     tagline: {
       ko: "복잡한 Git을 가볍게, 한눈에",
       en: "A light Git app that shows you what’s going on",
