@@ -2,7 +2,7 @@ import "server-only";
 import { getSupabaseClient } from "@/lib/supabase/client";
 
 /**
- * 방문, 내려받기, 업데이트 확인을 남긴다. 쿠키를 쓰지 않고, IP 는 DB 가 하루짜리 지문을 만드는 데만 쓴다.
+ * 방문, 다운로드, 업데이트 확인을 남긴다. 쿠키를 쓰지 않고, IP 는 DB 가 하루짜리 지문을 만드는 데만 쓴다.
  * 값의 규칙은 supabase/migrations 의 site_events 와 맞춰 둔다.
  */
 export type SiteEvent =
@@ -14,7 +14,7 @@ export type SiteEvent =
       referrer?: string;
       utmSource?: string;
     }
-  /** 앱을 내려받거나 게임을 연 것 */
+  /** 앱을 다운로드하거나 게임을 연 것 */
   | { kind: "download"; app: string; referrer?: string }
   | { kind: "update_check"; app: string; version?: string };
 
@@ -111,7 +111,7 @@ export async function track(headers: Headers, event: SiteEvent): Promise<void> {
       .abortSignal(AbortSignal.timeout(1500));
     if (error) console.error("기록 실패:", error.code, error.message);
   } catch (error) {
-    // 기록하지 못해도 페이지와 내려받기는 그대로 되어야 한다
+    // 기록하지 못해도 페이지와 다운로드는 그대로 되어야 한다
     console.error(
       "기록 실패:",
       error instanceof Error ? error.name : "알 수 없는 오류",

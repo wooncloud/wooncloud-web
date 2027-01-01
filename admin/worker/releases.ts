@@ -9,7 +9,7 @@ interface GithubRelease {
   assets: { name: string; download_count: number }[];
 }
 
-/** GitHub 가 세는 파일별 내려받기 수. 저장소가 아직 없으면(404) 없는 것으로 답한다 */
+/** GitHub 가 세는 파일별 다운로드 수. 저장소가 아직 없으면(404) 없는 것으로 답한다 */
 export async function releases(repo: string): Promise<Releases> {
   const response = await fetch(
     `https://api.github.com/repos/${repo}/releases?per_page=30`,
@@ -27,7 +27,7 @@ export async function releases(repo: string): Promise<Releases> {
 
   if (response?.status === 404) return { found: false, releases: [] };
   if (!response?.ok)
-    throw new Failure(502, "GitHub 의 내려받기 수를 지금은 가져오지 못했습니다.");
+    throw new Failure(502, "GitHub 의 다운로드 수를 지금은 가져오지 못했습니다.");
 
   const list = await response.json<GithubRelease[]>();
   return {

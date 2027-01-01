@@ -14,11 +14,11 @@ import { Cell, Empty, Failed, Fresh, PageTitle, Pane, PeriodBar, Skeleton, TabPa
 
 const none: AppTotals = { viewers: 0, downloads: 0, downloaders: 0, converted: 0, devices: 0 };
 
-/** 게임은 내려받지 않고 연다. 같은 수를 다른 말로 적는다 */
+/** 게임은 다운로드하지 않고 연다. 같은 수를 다른 말로 적는다 */
 const words = (web: boolean) =>
-  web ? { count: "바로 하기", did: "연", people: "연 사람" } : { count: "내려받기", did: "받은", people: "받은 사람" };
+  web ? { count: "바로 하기", did: "연", people: "연 사람" } : { count: "다운로드", did: "받은", people: "받은 사람" };
 
-/** 어느 앱의 소개가 내려받기로 이어지나? 쓰는 사람은 새 버전으로 옮겨 갔나? */
+/** 어느 앱의 소개가 다운로드로 이어지나? 쓰는 사람은 새 버전으로 옮겨 갔나? */
 export function AppsPage({ url }: { url: URL }) {
   const query = new URLSearchParams([...url.searchParams].filter(([key]) => ["period", "from", "to"].includes(key)));
   const list = useApi<AppList>(`/api/apps?${query}`);
@@ -160,7 +160,7 @@ const Part = ({ whole, part, top }: { whole: number; part: number; top: number }
   </span>
 );
 
-/** 어디서 온 사람이 내려받나 */
+/** 어디서 온 사람이 다운로드하나 */
 function Sources({ rows, web }: { rows: AppDetail["sources"]; web: boolean }) {
   const { people } = words(web);
   const { seen, button } = useMore(rows, 6);
@@ -301,7 +301,7 @@ function Github({ repo, files }: { repo: string; files: Loaded<Releases> }) {
       class="is-wide"
       caps={
         <>
-          <Info name="GitHub 가 센 내려받기" text="올린 뒤로 지금까지의 합. 앱이 스스로 받은 것도 섞일 수 있다" />
+          <Info name="GitHub 가 센 다운로드" text="올린 뒤로 지금까지의 합. 앱이 스스로 받은 것도 섞일 수 있다" />
           <a class="icon-button" href={`https://github.com/${repo}/releases`} target="_blank" rel="noopener noreferrer" aria-label="GitHub 에서 보기" title="GitHub 에서 보기">
             <Icon name="out" />
           </a>

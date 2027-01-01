@@ -6,7 +6,7 @@ import type { Lang } from "@/lib/i18n";
 
 const text = {
   ko: {
-    download: "내려받기",
+    download: "다운로드",
     store: "앱스토어에서 받기",
     web: "브라우저에서 열립니다. 설치하거나 가입하지 않아도 됩니다.",
     soon: "준비 중",
@@ -19,7 +19,7 @@ const text = {
   },
 };
 
-/** 내놓은 앱에는 내려받기 단추와 돌아가는 운영체제를, 게임에는 바로 하는 단추를, 아직인 앱에는 준비 중이라고 적는다 */
+/** 내놓은 앱에는 다운로드 단추와 돌아가는 운영체제를, 게임에는 바로 하는 단추를, 아직인 앱에는 준비 중이라고 적는다 */
 export default function AppAction({ app, lang }: { app: AppInfo; lang: Lang }) {
   const t = text[lang];
 

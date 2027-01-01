@@ -65,14 +65,14 @@ interface AppBase {
   og?: Localized;
 }
 
-/** 내려받아 쓰는 앱 */
+/** 다운로드해 쓰는 앱 */
 interface Installed {
   /** 지금 빌드가 돌아가는 운영체제. 바뀔 수 있으므로 내놓은 앱에만 보인다 */
   os: Localized;
 }
 
 /**
- * 내려받기를 열려면 status 를 "released" 로 바꾼다. 그때는 release 가 꼭 있어야 한다.
+ * 다운로드를 열려면 status 를 "released" 로 바꾼다. 그때는 release 가 꼭 있어야 한다.
  * 브라우저에서 바로 하는 것은 "web" 이고, 단추를 누르면 url 을 새 탭에 연다
  */
 export type AppInfo = AppBase &
@@ -1161,7 +1161,7 @@ export const apps: AppInfo[] = [
           width: 1920,
           height: 1200,
           alt: {
-            ko: "내려받은 폴더의 저장소를 믿는지 묻는 창. 실행될 수 있는 명령 세 개가 그대로 적혀 있고 아래에 ‘취소’와 ‘믿고 열기’ 버튼이 있다.",
+            ko: "다운로드한 폴더의 저장소를 믿는지 묻는 창. 실행될 수 있는 명령 세 개가 그대로 적혀 있고 아래에 ‘취소’와 ‘믿고 열기’ 버튼이 있다.",
             en: "A dialog asking in Korean whether to trust a repository in the Downloads folder. It lists three commands that could run, with buttons to cancel or to trust and open it.",
           },
         },
@@ -1920,7 +1920,7 @@ export const apps: AppInfo[] = [
       {
         title: { ko: "사진기", en: "Camera" },
         body: {
-          ko: "찍어 줄 사람이 없어도, 누르고 앞으로 뛰어가면 다 함께 찍힙니다. 사진은 내려받을 수 있고, 어디에도 올리지 않습니다.",
+          ko: "찍어 줄 사람이 없어도, 누르고 앞으로 뛰어가면 다 함께 찍힙니다. 사진은 다운로드할 수 있고, 어디에도 올리지 않습니다.",
           en: "Press it and run in front before it clicks, so nobody’s left out. You can download the photo, and it’s never uploaded anywhere.",
         },
       },
@@ -1978,7 +1978,7 @@ export const downloadPath = (slug: string) => `/apps/${slug}/download`;
 export const playPath = (slug: string) => `/apps/${slug}/play`;
 export const supportPath = (slug: string) => `/support?app=${slug}`;
 
-/** 내려받기를 누르면 갈 곳. 아직 내놓지 않은 앱이면 null */
+/** 다운로드를 누르면 갈 곳. 아직 내놓지 않은 앱이면 null */
 export function downloadUrl(app: AppInfo): string | null {
   if (app.status !== "released") return null;
   return "store" in app.release

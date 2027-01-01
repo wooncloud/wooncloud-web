@@ -266,7 +266,7 @@ test("사이트가 통째로 내려가면 이슈 하나로 묶고, 더 나빠지
   assert.equal(open().length, 0);
 });
 
-test("내려받기와 새 버전 확인 주소가 약속과 다르면 장애다", async () => {
+test("다운로드와 새 버전 확인 주소가 약속과 다르면 장애다", async () => {
   site["/apps/sorifold/download"] = page(200, "wooncloud");
   site["/apps/sorifold/latest.json"] = page(200, "<html>");
   await watch();

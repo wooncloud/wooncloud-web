@@ -5,8 +5,8 @@ import { referrerHost, track } from "@/lib/track";
 export const dynamic = "force-dynamic";
 
 /**
- * 브라우저에서 하는 게임으로 보낸다. 내려받는 앱이면 앱 페이지로 보낸다.
- * 게임을 연 것도 내려받기와 같은 종류로 남긴다. 둘은 앱 이름으로 가른다
+ * 브라우저에서 하는 게임으로 보낸다. 다운로드하는 앱이면 앱 페이지로 보낸다.
+ * 게임을 연 것도 다운로드와 같은 종류로 남긴다. 둘은 앱 이름으로 가른다
  */
 export async function GET(
   request: Request,

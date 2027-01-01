@@ -14,7 +14,7 @@ import { ErrorMark, Wait } from "../marks.tsx";
 const metrics = [
   { id: "visitors", label: "방문자", shape: "line" },
   { id: "views", label: "조회", shape: "line" },
-  { id: "downloads", label: "내려받기", shape: "bar" },
+  { id: "downloads", label: "다운로드", shape: "bar" },
   { id: "devices", label: "사용 중", shape: "line" },
 ] as const;
 
@@ -68,7 +68,7 @@ function Board({ url, data }: { url: URL; data: Overview }) {
   const prev = data.prev ?? none;
   const days = Math.max(countedDays(range, since), 1);
   const info: Partial<Record<string, string>> = {
-    downloads: "앱을 내려받거나 게임을 연 횟수",
+    downloads: "앱을 다운로드하거나 게임을 연 횟수",
     visitors: range.days > 1 ? "날마다 센 사람을 더한 수" : undefined,
     devices: `업데이트를 확인한 기기${range.days > 1 ? ", 하루 평균" : ""}`,
   };
