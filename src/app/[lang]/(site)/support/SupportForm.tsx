@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import AppIcon from "@/components/apps/AppIcon";
+import Link from "@/components/LangLink";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,6 +41,7 @@ const text = {
     sending: "보내는 중",
     privacy:
       "이름, 이메일, 내용, 앱 버전, OS 정보를 저장하고 답변과 앱, 게임 수정에만 씁니다.",
+    policy: "개인정보 처리방침",
     failed: "문의를 보내지 못했습니다. 잠시 뒤에 다시 보내 주세요.",
     offline: "문의를 보내지 못했습니다. 인터넷 연결을 확인해 주세요.",
     done: "문의를 받았습니다",
@@ -61,6 +63,7 @@ const text = {
     sending: "Sending",
     privacy:
       "Your name, email, message, app version and system details are stored, and used only to reply and to fix the apps and games.",
+    policy: "Privacy",
     failed: "Your message couldn’t be sent. Try again in a little while.",
     offline: "Your message couldn’t be sent. Check your internet connection.",
     done: "Message received",
@@ -339,7 +342,14 @@ export default function SupportForm({
             {sending ? t.sending : t.send}
           </Button>
           <p className="text-[0.9375rem] leading-relaxed text-muted-foreground">
-            {t.privacy}
+            {t.privacy}{" "}
+            <Link
+              href="/privacy"
+              target="_blank"
+              className="rounded-sm text-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t.policy}
+            </Link>
           </p>
         </div>
       </form>

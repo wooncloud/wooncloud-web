@@ -103,8 +103,8 @@ export const apps: AppInfo[] = [
       en: "Make music, even if you can’t play a note",
     },
     summary: {
-      ko: "악기 136가지가 들어 있어 바로 시작할 수 있습니다. 직접 짓다가 막히면 AI를 연결해 맡기고, 마음에 안 드는 음만 고쳐도 됩니다.",
-      en: "It comes with 136 instruments, so you can start right away. Write it yourself, or connect an AI, ask for a track and change any note in it.",
+      ko: "악기와 소리 136가지가 들어 있어 바로 시작할 수 있습니다. 직접 짓다가 막히면 AI를 연결해 맡기고, 마음에 안 드는 음만 고쳐도 됩니다.",
+      en: "It comes with 136 instruments and sounds, so you can start right away. Write it yourself, or connect an AI, ask for a track and change any note in it.",
     },
     icon: "/resources/apps/sorifold/icon.webp",
     home: "arrange",
@@ -164,8 +164,8 @@ export const apps: AppInfo[] = [
         id: "notes",
         title: { ko: "가락 적기", en: "Write a melody" },
         body: {
-          ko: "조에서 벗어난 음은 붉은 테두리로 알려 줘서, 화음을 잘 몰라도 가락을 얹을 수 있습니다.",
-          en: "Notes outside the key get a red outline, so you can write a melody before you know any theory.",
+          ko: "어울리지 않는 음은 붉은 테두리로 알려 줘서, 화음을 잘 몰라도 가락을 얹을 수 있습니다.",
+          en: "Notes that don’t fit get a red outline, so you can write a melody before you know any theory.",
         },
         image: {
           src: "/resources/apps/sorifold/features/notes.webp",
@@ -198,8 +198,8 @@ export const apps: AppInfo[] = [
         id: "instruments",
         title: { ko: "악기 고르기", en: "Instruments" },
         body: {
-          ko: "피아노부터 가야금까지 136가지를 눌러서 들어 보고 고릅니다.",
-          en: "From piano and harp to the Korean gayageum. Click any of the 136 to hear it.",
+          ko: "피아노부터 가야금까지, 눌러서 들어 보고 고릅니다.",
+          en: "From piano and harp to the Korean gayageum. Click one to hear it.",
         },
         image: {
           src: "/resources/apps/sorifold/features/instruments.webp",
