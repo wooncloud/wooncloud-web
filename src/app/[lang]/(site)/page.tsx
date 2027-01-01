@@ -30,15 +30,14 @@ export async function generateMetadata({
 const text = {
   ko: {
     person: "운구름",
-    // \u00a0: 좁은 화면에서 "펭귄"과 "게임도"가 갈라지지 않게 한다
-    title: "작곡 앱도 펭귄\u00a0게임도 만듭니다",
+    title: "만들고 싶을 땐 앱, 놀고 싶을 땐 게임",
     apps: "앱",
     games: "게임",
     released: "내려받기 가능",
   },
   en: {
     person: "wooncloud",
-    title: "I make apps and games, from music to penguins",
+    title: "Make something new. Or just play a game.",
     apps: "Apps",
     games: "Games",
     released: "Available now",
