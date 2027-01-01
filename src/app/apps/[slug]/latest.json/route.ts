@@ -13,7 +13,8 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const app = getApp((await params).slug);
-  if (!app) return new Response(null, { status: 404 });
+  // 브라우저에서 하는 게임에는 업데이터가 없다
+  if (!app || app.status === "web") return new Response(null, { status: 404 });
 
   await track(request.headers, {
     kind: "update_check",

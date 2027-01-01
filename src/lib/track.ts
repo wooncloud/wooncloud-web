@@ -14,6 +14,7 @@ export type SiteEvent =
       referrer?: string;
       utmSource?: string;
     }
+  /** 앱을 내려받거나 게임을 연 것 */
   | { kind: "download"; app: string; referrer?: string }
   | { kind: "update_check"; app: string; version?: string };
 

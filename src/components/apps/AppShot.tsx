@@ -11,7 +11,7 @@ export default function AppShot({
   className,
   children,
 }: {
-  image: AppImage;
+  image: Pick<AppImage, "src" | "width" | "height">;
   alt: string;
   sizes: string;
   /** 첫 화면에 보이는 그림. 나머지는 가까이 왔을 때 불러온다 */

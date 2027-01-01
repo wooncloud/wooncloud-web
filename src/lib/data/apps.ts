@@ -1,13 +1,15 @@
 import type { Lang, Localized } from "@/lib/i18n";
 
 /**
- * 사이트에 내놓는 앱의 단 하나뿐인 목록.
+ * 사이트에 내놓는 앱과 게임의 단 하나뿐인 목록.
  * 여기에 한 덩어리를 더하면 앱 페이지, 홈의 목록, sitemap, 문의의 앱 선택지,
- * /apps/<slug>/download 와 /apps/<slug>/latest.json 이 함께 생긴다.
+ * /apps/<slug>/download, /apps/<slug>/latest.json, /apps/<slug>/play 가 함께 생긴다.
  */
 
 export interface AppImage {
   src: string;
+  /** 화면 속 글이 영어인 그림. 영어 페이지에 src 대신 놓는다. 크기는 src 와 같다 */
+  en?: string;
   width: number;
   height: number;
   /** 보이는 것을 그대로 적는다 */
@@ -52,17 +54,29 @@ interface AppBase {
   features: AppFeature[];
   /** 그림 없이 글로만 적는 기능 */
   more: { title: Localized; body: Localized }[];
-  /** 지금 빌드가 돌아가는 운영체제. 바뀔 수 있으므로 내놓은 앱에만 보인다 */
-  os: Localized;
-  /** os 말고 더 필요한 것. only 를 적으면 그 언어의 페이지에만 보인다 */
+  /** 운영체제 말고 더 필요한 것. only 를 적으면 그 언어의 페이지에만 보인다 */
   requirements: { label: Localized; value: Localized; only?: Lang }[];
+  /** 게임은 홈에서 앱과 나누어 놓는다 */
+  game?: true;
+  /** 링크를 나눌 때 보이는 그림(1200×630). 없으면 사이트의 것을 쓴다 */
+  og?: Localized;
 }
 
-/** 내려받기를 열려면 status 를 "released" 로 바꾼다. 그때는 release 가 꼭 있어야 한다 */
+/** 내려받아 쓰는 앱 */
+interface Installed {
+  /** 지금 빌드가 돌아가는 운영체제. 바뀔 수 있으므로 내놓은 앱에만 보인다 */
+  os: Localized;
+}
+
+/**
+ * 내려받기를 열려면 status 를 "released" 로 바꾼다. 그때는 release 가 꼭 있어야 한다.
+ * 브라우저에서 바로 하는 것은 "web" 이고, 단추를 누르면 url 을 새 탭에 연다
+ */
 export type AppInfo = AppBase &
   (
-    | { status: "soon"; release?: AppRelease }
-    | { status: "released"; release: AppRelease }
+    | (Installed & { status: "soon"; release?: AppRelease })
+    | (Installed & { status: "released"; release: AppRelease })
+    | { status: "web"; url: Localized }
   );
 
 /** 두 언어에서 똑같이 쓰는 글 */
@@ -1456,21 +1470,470 @@ export const apps: AppInfo[] = [
     },
     requirements: [KOREAN_UI],
   },
+  {
+    slug: "proxy",
+    name: same("PROXY"),
+    game: true,
+    status: "web",
+    // 게임은 주소에 적힌 언어로 열리고, 없으면 영어로 열린다
+    url: {
+      ko: "https://pimo-pi.vercel.app/?lang=ko",
+      en: "https://pimo-pi.vercel.app/",
+    },
+    tagline: {
+      ko: "카드로 쌓는 우주 타워 디펜스",
+      en: "Tower defense built from cards",
+    },
+    summary: {
+      ko: "정해진 타워가 없습니다. 무작위로 나오는 카드에서 타워를 뽑아 판마다 다른 방어선을 짭니다.",
+      en: "There is no fixed tower list. You build from the cards you draw, so every run turns out differently.",
+    },
+    icon: "/resources/apps/proxy/icon.webp",
+    og: {
+      ko: "/resources/apps/proxy/og.jpg",
+      en: "/resources/apps/proxy/og-en.jpg",
+    },
+    home: "endless",
+    features: [
+      {
+        id: "endless",
+        title: { ko: "무한 모드", en: "Endless mode" },
+        body: {
+          ko: "끝없이 몰려오는 웨이브를 막는 동안 길이 점점 늘어납니다.",
+          en: "Hold off waves that never stop coming while the map grows new paths.",
+        },
+        image: {
+          src: "/resources/apps/proxy/features/endless.webp",
+          en: "/resources/apps/proxy/features/endless-en.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "무한 모드의 42번째 웨이브. 청록색으로 빛나는 길을 따라 타워가 늘어서 있고, 주황색 폭발과 보라색 구름이 적을 덮고 있다.",
+            en: "Wave 50 of Endless mode. Towers line a glowing cyan path while orange explosions, black holes and purple clouds cover the enemies.",
+          },
+        },
+      },
+      {
+        id: "title",
+        title: { ko: "두 가지 모드", en: "Two modes" },
+        body: {
+          ko: "카드로 겨루는 무한 모드와 95개 작전을 잇는 스토리 가운데 고릅니다.",
+          en: "Pick Endless for a run of cards, or a story told across 95 operations.",
+        },
+        image: {
+          src: "/resources/apps/proxy/features/title.webp",
+          en: "/resources/apps/proxy/features/title-en.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "첫 화면. 네온 글자로 쓴 PROXY 아래에 무한 모드와 스토리 단추가 나란히 있고, 뒤로 고리를 두른 행성이 보인다.",
+            en: "The title screen. Endless Mode and Story buttons sit below PROXY in neon letters, with a ringed planet behind.",
+          },
+        },
+      },
+      {
+        id: "draft",
+        title: { ko: "시작 타워", en: "Starting towers" },
+        body: {
+          ko: "세 장 가운데 한 장씩, 세 번 골라 첫 방어선을 짭니다.",
+          en: "Choose one of three cards, three times, to set up your first defense.",
+        },
+        image: {
+          src: "/resources/apps/proxy/features/draft.webp",
+          en: "/resources/apps/proxy/features/draft-en.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "시작 타워를 고르는 창. 블래스터, 렌즈, 스테이시스 카드 세 장이 있고 가운데 렌즈가 밝게 빛난다.",
+            en: "The starting tower window with three cards: Blaster, Lens and Stasis. Lens, in the middle, is highlighted.",
+          },
+        },
+      },
+      {
+        id: "shop",
+        title: { ko: "상점", en: "Shop" },
+        body: {
+          ko: "웨이브 사이에 카드를 사거나, 골드를 아껴 이자를 받습니다.",
+          en: "Buy cards between waves, or save your gold and earn interest.",
+        },
+        image: {
+          src: "/resources/apps/proxy/features/shop.webp",
+          en: "/resources/apps/proxy/features/shop-en.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "두 번째 웨이브를 막은 뒤의 상점. 5골드짜리 카드 네 장이 놓여 있고, 오른쪽 위에 가진 골드 200과 다음 이자가 적혀 있다.",
+            en: "The shop after wave 2. Four cards cost 5 gold each, and the top right shows 200 gold and the next interest.",
+          },
+        },
+      },
+      {
+        id: "commander",
+        title: { ko: "지휘관", en: "Commanders" },
+        body: {
+          ko: "강점과 약점이 저마다 다른 일곱 명 가운데 한 명과 떠납니다.",
+          en: "Set out with one of seven, each with strengths and a weakness.",
+        },
+        image: {
+          src: "/resources/apps/proxy/features/commander.webp",
+          en: "/resources/apps/proxy/features/commander-en.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "지휘관을 고르는 화면. 지휘관 없음과 일곱 명의 얼굴이 한 줄로 있고, 고른 에이다의 강점은 초록색, 약점은 빨간색 표시 옆에 적혀 있다.",
+            en: "The commander screen. Seven faces and a No Commander option run along the top. Ada is selected, with her strengths marked in green and her weakness in red.",
+          },
+        },
+      },
+      {
+        id: "tree",
+        title: { ko: "성장 트리", en: "Growth tree" },
+        body: {
+          ko: "판이 끝나도 남는 능력을 277칸에서 골라 엽니다.",
+          en: "Open upgrades that stay with you after a run, 277 in all.",
+        },
+        image: {
+          src: "/resources/apps/proxy/features/tree.webp",
+          en: "/resources/apps/proxy/features/tree-en.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "성장 트리. 가운데에서 무기고, 모듈, 정비, 보급, 행운, 지휘 여섯 갈래가 뻗어 나가고, 연 칸은 색으로 빛난다.",
+            en: "The growth tree. Six branches, Arsenal, Modules, Tuning, Supply, Luck and Command, spread from the center, with unlocked nodes lit in color.",
+          },
+        },
+      },
+      {
+        id: "story",
+        title: { ko: "스토리", en: "Story" },
+        body: {
+          ko: "고향에서 멀리 떨어진 대원들의 이야기를 대사와 그림으로 따라갑니다.",
+          en: "Follow a crew far from home through dialogue and illustrated scenes.",
+        },
+        image: {
+          src: "/resources/apps/proxy/features/story.webp",
+          en: "/resources/apps/proxy/features/story-en.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "스토리의 첫 장면. 붉은 비상등이 켜진 조종실에서 카론이 바닥을 짚고 일어나고, 창밖에 하얀 별이 빛난다.",
+            en: "The opening scene. Charon pushes himself up from the floor of a bridge lit by red alarms, with a white star blazing outside.",
+          },
+        },
+      },
+      {
+        id: "map",
+        title: { ko: "작전 지도", en: "Operations" },
+        body: {
+          ko: "이어진 작전을 하나씩 열고, 나올 적을 떠나기 전에 살핍니다.",
+          en: "Clear operations one by one, and check which enemies are waiting before you launch.",
+        },
+        image: {
+          src: "/resources/apps/proxy/features/map.webp",
+          en: "/resources/apps/proxy/features/map-en.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "두 번째 챕터 소행성의 지도. 점선으로 이어진 작전 스무 개 가운데 16번이 열려 있고, 오른쪽에 그 작전의 맵과 나오는 적이 적혀 있다.",
+            en: "The map of chapter 2, Asteroid. Twenty operations are linked by a dotted line with number 16 open, and its layout and enemies are listed on the right.",
+          },
+        },
+      },
+      {
+        id: "lab",
+        title: { ko: "연구소", en: "Tech lab" },
+        body: {
+          ko: "작전에서 받은 별로 능력을 연구하고, 언제든 되돌려 다시 나눕니다.",
+          en: "Spend stars from operations on research, and take them back any time.",
+        },
+        image: {
+          src: "/resources/apps/proxy/features/lab.webp",
+          en: "/resources/apps/proxy/features/lab-en.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "연구소. 보급, 공격, 요새, 전술, 무기고 갈래가 왼쪽에 있고, 고른 보급의 연구 셋이 필요한 별의 수와 함께 놓여 있다.",
+            en: "The tech lab. Supply, Attack, Fortress, Tactics and Arsenal are listed on the left, with three Supply upgrades and their star costs beside them.",
+          },
+        },
+      },
+    ],
+    more: [
+      {
+        title: { ko: "타워 22종", en: "22 towers" },
+        body: {
+          ko: "모듈과 장비, 한 번 쓰는 카드를 더해 저마다 다르게 키웁니다.",
+          en: "Modules, gear and one-shot cards change how each one fights.",
+        },
+      },
+      {
+        title: { ko: "보스와 특수한 적", en: "Bosses and special enemies" },
+        body: {
+          ko: "숨는 적, 장갑을 두른 적, 보호막을 친 적이 차례로 나옵니다.",
+          en: "Stealth, armored and shielded enemies join in as the waves go on.",
+        },
+      },
+    ],
+    requirements: [
+      {
+        label: { ko: "기기", en: "Device" },
+        value: {
+          ko: "컴퓨터, 태블릿, 휴대폰(가로 화면)",
+          en: "Computer, tablet, or phone held sideways",
+        },
+      },
+      {
+        label: { ko: "조작", en: "Controls" },
+        value: {
+          ko: "마우스와 키보드, 터치",
+          en: "Mouse and keyboard, or touch",
+        },
+      },
+      {
+        label: { ko: "언어", en: "Languages" },
+        value: {
+          ko: "한국어, 영어 등 13개",
+          en: "English, Korean and 11 more",
+        },
+      },
+    ],
+  },
+  {
+    slug: "ddengkun-world",
+    name: { ko: "뗑컨월드", en: "Ddengkun World" },
+    game: true,
+    status: "web",
+    url: same("https://ddengkun.wooncloud.com/"),
+    tagline: {
+      ko: "펭귄이 되어 노는 3D 세상",
+      en: "Be a penguin in a 3D world",
+    },
+    summary: {
+      ko: "아델리펭귄이 되어 걷고, 헤엄치고, 배로 미끄러집니다. 설명하는 글이 없어서 해 보면서 알아 갑니다.",
+      en: "Walk, swim and belly-slide as an Adélie penguin. There are no written instructions, so you find things out by trying.",
+    },
+    icon: "/resources/apps/ddengkun-world/icon.webp",
+    og: same("/resources/apps/ddengkun-world/og.jpg"),
+    home: "fire",
+    features: [
+      {
+        id: "fire",
+        title: { ko: "넷이서 함께", en: "Up to four players" },
+        body: {
+          ko: "네 글자 방 코드를 나누면 친구 셋까지 내 섬으로 들어옵니다.",
+          en: "Share a four-letter room code and up to three friends can join your island.",
+        },
+        image: {
+          src: "/resources/apps/ddengkun-world/features/fire.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "노을 진 섬에서 모자를 쓴 펭귄 넷이 모닥불 둘레에 모여 있다. 왼쪽에 보물상자가, 뒤쪽에 푸른 소용돌이가 도는 문이 있다.",
+            en: "Four penguins in hats gather around a campfire on an island at sunset, with a treasure chest on the left and a swirling blue gate behind them.",
+          },
+        },
+      },
+      {
+        id: "ball",
+        title: { ko: "공놀이", en: "Ice soccer" },
+        body: {
+          ko: "주황과 파랑으로 편을 갈라, 세 골을 먼저 넣으면 이깁니다.",
+          en: "Split into orange and blue. The first side to score three wins.",
+        },
+        image: {
+          src: "/resources/apps/ddengkun-world/features/ball.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "빙판 가운데에 놓인 축구공을 주황 목도리와 파랑 목도리를 두른 펭귄 넷이 둘러싸고 있다.",
+            en: "Four penguins in orange and blue scarves surround a soccer ball in the middle of an ice rink.",
+          },
+        },
+      },
+      {
+        id: "race",
+        title: { ko: "썰매 경주", en: "Belly-slide race" },
+        body: {
+          ko: "배를 깔고 바다에 뜬 얼음 길을 한 바퀴 돕니다.",
+          en: "Race one lap on your belly along an ice track floating on the sea.",
+        },
+        image: {
+          src: "/resources/apps/ddengkun-world/features/race.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "바둑판무늬 출발선을 막 지난 펭귄 셋이 배를 깔고 얼음 길을 미끄러지고, 길 양옆은 바다다.",
+            en: "Three penguins slide on their bellies past a checkered start line, with open sea on both sides of the ice.",
+          },
+        },
+      },
+      {
+        id: "aurora",
+        title: { ko: "오로라", en: "Aurora" },
+        body: {
+          ko: "밤하늘에 이따금 크게 뜨고, 꽥 소리를 내면 대답합니다.",
+          en: "It fills the night sky now and then, and answers when you honk.",
+        },
+        image: {
+          src: "/resources/apps/ddengkun-world/features/aurora.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "초록과 보라 오로라가 밤하늘을 가득 채웠고, 그 아래 눈밭에 펭귄과 물범, 이글루, 눈사람이 있다.",
+            en: "Green and purple aurora fills the night sky above a snowfield with a penguin, a seal, an igloo and a snowman.",
+          },
+        },
+      },
+      {
+        id: "lantern",
+        title: { ko: "축제 마을", en: "Festival village" },
+        body: {
+          ko: "줄을 타고 내려온 등이 북에 닿는 때에 맞춰 북을 칩니다.",
+          en: "Hit the drum just as each lantern slides down and reaches it.",
+        },
+        image: {
+          src: "/resources/apps/ddengkun-world/features/lantern.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "밤의 기와집 마을. 빨강과 파랑 등이 줄줄이 걸려 있고, 갓을 쓴 펭귄이 징검돌 위에 서 있다.",
+            en: "A village of tiled roofs at night, strung with red and blue lanterns. A penguin in a traditional Korean hat stands on the stepping stones.",
+          },
+        },
+      },
+      {
+        id: "station",
+        title: { ko: "눈 덮인 기차역", en: "Snowy station" },
+        body: {
+          ko: "객차에서 고개를 내미는 눈사람을 눈뭉치로 맞힙니다.",
+          en: "Throw snowballs at the snowmen popping out of the train.",
+        },
+        image: {
+          src: "/resources/apps/ddengkun-world/features/station.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "눈 내리는 밤의 기차역. 시계탑과 불 켜진 객차 앞에 역장 모자를 쓴 펭귄이 서 있고, 큰 나무에 색색의 전구가 걸려 있다.",
+            en: "A train station on a snowy night. A penguin in a stationmaster’s cap stands before a clock tower and lit carriages, beside a tree strung with colored lights.",
+          },
+        },
+      },
+      {
+        id: "crane",
+        title: { ko: "공사장", en: "Construction site" },
+        body: {
+          ko: "비탈과 지름길을 골라 꼭대기의 종까지 먼저 오릅니다.",
+          en: "Take the ramps or the shortcuts, and be first to the bell at the top.",
+        },
+        image: {
+          src: "/resources/apps/ddengkun-world/features/crane.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "맑은 날의 공사장. 노란 크레인과 짓다 만 벽돌 건물, 레미콘 앞에 밀짚모자를 쓴 펭귄이 서 있다.",
+            en: "A construction site on a clear day. A penguin in a straw hat stands before a yellow crane, a half-built brick building and a cement mixer.",
+          },
+        },
+      },
+      {
+        id: "toybox",
+        title: { ko: "장난감 방", en: "Toy room" },
+        body: {
+          ko: "떨어지는 구슬을 몸과 부리로 밀어 제 컵에 넣습니다.",
+          en: "Push falling marbles into your own cup with your body and beak.",
+        },
+        image: {
+          src: "/resources/apps/ddengkun-world/features/toybox.webp",
+          width: 1920,
+          height: 1080,
+          alt: {
+            ko: "햇빛이 드는 장난감 방. 종이 모자를 쓴 펭귄이 둥근 깔개 위에 서 있고, 뒤로 무지개색 도미노와 블록 성, 곰 인형이 보인다.",
+            en: "A sunlit toy room. A penguin in a paper hat stands on a round rug, with rainbow dominoes, a block castle and a teddy bear behind.",
+          },
+        },
+      },
+    ],
+    more: [
+      {
+        title: { ko: "아홉 맵", en: "Nine maps" },
+        body: {
+          ko: "섬에서 떠나 유적지, 농장, 야영지, 놀이공원까지 갈 수 있습니다.",
+          en: "Leave the island for ruins, a farm, a campsite, an amusement park and more.",
+        },
+      },
+      {
+        title: { ko: "숨은 일", en: "Secrets" },
+        body: {
+          ko: "맵마다 열 가지가 있고, 일곱을 찾으면 다른 맵으로 가는 문이 열립니다.",
+          en: "Each map hides ten. Find seven and the gate to the next map opens.",
+        },
+      },
+      {
+        title: { ko: "모자", en: "Hats" },
+        body: {
+          ko: "경기에서 이기면 얻고, 같은 브라우저로 다시 오면 그대로 있습니다.",
+          en: "Win games to earn them. They are still there when you return in the same browser.",
+        },
+      },
+      {
+        title: { ko: "사진기", en: "Camera" },
+        body: {
+          ko: "맵마다 있는 사진기로 함께 찍어 내려받습니다. 사진은 어디에도 올라가지 않습니다.",
+          en: "Every map has one for group photos you can download. They are never uploaded anywhere.",
+        },
+      },
+    ],
+    requirements: [
+      {
+        label: { ko: "인원", en: "Players" },
+        value: {
+          ko: "혼자, 또는 친구와 네 명까지",
+          en: "One, or up to four with friends",
+        },
+      },
+      {
+        label: { ko: "기기", en: "Device" },
+        value: {
+          ko: "컴퓨터, 태블릿, 휴대폰",
+          en: "Computer, tablet or phone",
+        },
+      },
+      {
+        label: { ko: "조작", en: "Controls" },
+        value: {
+          ko: "키보드와 마우스, 터치",
+          en: "Keyboard and mouse, or touch",
+        },
+      },
+    ],
+  },
 ];
+
+/** 홈에서는 앱과 게임을 나누어 놓는다 */
+export const tools = apps.filter((app) => !app.game);
+export const games = apps.filter((app) => app.game);
 
 export function getApp(slug: string): AppInfo | undefined {
   return apps.find((app) => app.slug === slug);
 }
 
+/** 보고 있는 언어의 화면. 영어 화면을 따로 찍지 않았으면 두 언어가 같은 것을 쓴다 */
+export const localImage = (
+  { en, ...image }: AppImage,
+  lang: Lang,
+): Omit<AppImage, "en"> =>
+  lang === "en" && en ? { ...image, src: en } : image;
+
 /** 홈에 놓을 화면 */
-export function homeImage(app: AppInfo): AppImage {
+export function homeImage(app: AppInfo, lang: Lang) {
   const { image } =
     app.features.find(({ id }) => id === app.home) ?? app.features[0];
-  return image;
+  return localImage(image, lang);
 }
 
 export const appPath = (slug: string) => `/apps/${slug}`;
 export const downloadPath = (slug: string) => `/apps/${slug}/download`;
+export const playPath = (slug: string) => `/apps/${slug}/play`;
 export const supportPath = (slug: string) => `/support?app=${slug}`;
 
 /** 내려받기를 누르면 갈 곳. 아직 내놓지 않은 앱이면 null */

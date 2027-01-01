@@ -31,6 +31,8 @@ interface PageMetadata {
   keywords?: string[];
   /** 언어를 붙이지 않은 주소. 예: /support */
   path: string;
+  /** 링크를 나눌 때 보이는 그림(1200×630). 없으면 사이트의 것 */
+  image?: string;
 }
 
 export function generatePageMetadata({
@@ -39,8 +41,10 @@ export function generatePageMetadata({
   description,
   keywords = [],
   path,
+  image,
 }: PageMetadata): Metadata {
   const canonical = langPath(lang, path);
+  const shared = image ? `${SITE_URL}${image}` : ogImage[lang];
 
   return {
     title,
@@ -56,7 +60,7 @@ export function generatePageMetadata({
       locale: lang === "ko" ? "ko_KR" : "en_US",
       images: [
         {
-          url: ogImage[lang],
+          url: shared,
           width: 1200,
           height: 630,
           alt: title,
@@ -67,7 +71,7 @@ export function generatePageMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: [ogImage[lang]],
+      images: [shared],
     },
   };
 }

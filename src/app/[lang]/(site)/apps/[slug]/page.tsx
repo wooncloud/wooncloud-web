@@ -10,6 +10,7 @@ import {
   appPath,
   apps,
   getApp,
+  localImage,
   supportPath,
   type AppFeature,
 } from "@/lib/data/apps";
@@ -27,6 +28,11 @@ const text = {
     features: "기능",
     more: "그 밖의 기능",
     requirements: "요구 사항",
+    game: {
+      features: "게임 화면",
+      more: "그 밖에",
+      requirements: "게임 정보",
+    },
     os: "운영체제",
     support: (name: string) => `${name} 문의하기`,
   },
@@ -35,6 +41,11 @@ const text = {
     features: "Features",
     more: "More features",
     requirements: "Requirements",
+    game: {
+      features: "In the game",
+      more: "Also in the game",
+      requirements: "Details",
+    },
     os: "System",
     support: (name: string) => `Ask about ${name}`,
   },
@@ -55,6 +66,7 @@ export async function generateMetadata({ params }: Props) {
     title: app.name[lang],
     description: `${app.tagline[lang]}. ${app.summary[lang]}`,
     path: appPath(app.slug),
+    image: app.og?.[lang],
   });
 }
 
@@ -81,13 +93,13 @@ export default async function AppPage({ params }: Props) {
   const app = getApp(slug);
   if (!app) notFound();
 
-  const t = text[lang];
+  const t = { ...text[lang], ...(app.game && text[lang].game) };
   const name = app.name[lang];
   const [main, ...others] = app.features;
   const layout = gridLayout(others.length);
-  const released = app.status === "released";
+  const os = app.status === "released" ? app.os[lang] : undefined;
   const requirements = [
-    ...(released ? [{ label: t.os, value: app.os[lang] }] : []),
+    ...(os ? [{ label: t.os, value: os }] : []),
     ...app.requirements
       .filter(({ only }) => !only || only === lang)
       .map(({ label, value }) => ({ label: label[lang], value: value[lang] })),
@@ -95,7 +107,7 @@ export default async function AppPage({ params }: Props) {
 
   const enlargeable = ({ id, title, image }: AppFeature, sizes: string) => (
     <AppShot
-      image={image}
+      image={localImage(image, lang)}
       alt={image.alt[lang]}
       sizes={sizes}
       priority={id === main.id}
@@ -110,12 +122,13 @@ export default async function AppPage({ params }: Props) {
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": "SoftwareApplication",
+          "@type": app.game ? "VideoGame" : "SoftwareApplication",
           name,
           description: app.tagline[lang],
           url: `${SITE_URL}${langPath(lang, appPath(app.slug))}`,
           image: `${SITE_URL}${app.icon}`,
-          ...(released && { operatingSystem: app.os[lang] }),
+          ...(os && { operatingSystem: os }),
+          ...(app.status === "web" && { gamePlatform: "Web browser" }),
           author: {
             "@type": "Person",
             name: t.person,
@@ -137,7 +150,7 @@ export default async function AppPage({ params }: Props) {
 
       <Lightbox
         shots={app.features.map(({ id, title, body, image }) => ({
-          ...image,
+          ...localImage(image, lang),
           id,
           alt: image.alt[lang],
           title: title[lang],
