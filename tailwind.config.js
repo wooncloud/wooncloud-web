@@ -77,12 +77,18 @@ const config = {
           "0%": { opacity: "1" },
           "100%": { opacity: "0" },
         },
+        // 목록에서 건너뛴 자리를 잠깐 두른다
+        found: {
+          "0%, 60%": { outline: "2px solid hsl(var(--ring))" },
+          "100%": { outline: "2px solid transparent" },
+        },
       },
       animation: {
         "slide-in-from-right": "slide-in-from-right 0.3s ease-out",
         "slide-out-to-right": "slide-out-to-right 0.3s ease-in",
         "fade-in": "fade-in 0.2s ease-out",
         "fade-out": "fade-out 0.2s ease-in",
+        found: "found 1.5s ease-out",
       },
     },
   },

@@ -2,12 +2,20 @@ import { notFound } from "next/navigation";
 import Link from "@/components/LangLink";
 import AppAction from "@/components/apps/AppAction";
 import AppIcon from "@/components/apps/AppIcon";
-import AppWindow from "@/components/apps/AppWindow";
+import AppShot from "@/components/apps/AppShot";
+import Lightbox, { EnlargeButton } from "@/components/apps/Lightbox";
 import JsonLd from "@/components/site/JsonLd";
 import { Button } from "@/components/ui/button";
-import { appPath, apps, getApp, supportPath } from "@/lib/data/apps";
+import {
+  appPath,
+  apps,
+  getApp,
+  supportPath,
+  type AppFeature,
+} from "@/lib/data/apps";
 import { langPath, type Lang } from "@/lib/i18n";
 import { generatePageMetadata, SITE_URL } from "@/lib/metadata";
+import { cn } from "@/lib/utils";
 
 interface Props {
   params: Promise<{ lang: Lang; slug: string }>;
@@ -17,7 +25,7 @@ const text = {
   ko: {
     person: "운구름",
     features: "기능",
-    screens: "화면",
+    more: "그 밖의 기능",
     requirements: "요구 사항",
     os: "운영체제",
     support: (name: string) => `${name} 문의하기`,
@@ -25,7 +33,7 @@ const text = {
   en: {
     person: "wooncloud",
     features: "Features",
-    screens: "Screens",
+    more: "More features",
     requirements: "Requirements",
     os: "System",
     support: (name: string) => `Ask about ${name}`,
@@ -50,6 +58,24 @@ export async function generateMetadata({ params }: Props) {
   });
 }
 
+/**
+ * 맨 위의 큰 화면 다음은 한 줄에 둘, 그다음은 한 줄에 셋씩 놓아 뒤로 갈수록 작아진다.
+ * 몇 개가 와도 줄이 비지 않게 둘씩 놓는 개수를 정한다. 태블릿에서는 모두 둘씩이고, 홀수면 첫 번째가 한 줄을 쓴다
+ */
+function gridLayout(count: number) {
+  const pairs = count === 3 ? 0 : [6, 4, 2][count % 3];
+  return (index: number) => {
+    const wide = count % 2 === 1 && index === 0;
+    return {
+      className: cn(
+        wide && "sm:col-span-2",
+        index < pairs ? "lg:col-span-3" : "lg:col-span-2",
+      ),
+      sizes: `(min-width: 1216px) ${index < pairs ? 568 : 368}px, (min-width: 1024px) ${index < pairs ? 50 : 33}vw, (min-width: 640px) ${wide ? 100 : 50}vw, 100vw`,
+    };
+  };
+}
+
 export default async function AppPage({ params }: Props) {
   const { lang, slug } = await params;
   const app = getApp(slug);
@@ -57,7 +83,8 @@ export default async function AppPage({ params }: Props) {
 
   const t = text[lang];
   const name = app.name[lang];
-  const [mainScreen, ...otherScreens] = app.screens;
+  const [main, ...others] = app.features;
+  const layout = gridLayout(others.length);
   const released = app.status === "released";
   const requirements = [
     ...(released ? [{ label: t.os, value: app.os[lang] }] : []),
@@ -65,6 +92,18 @@ export default async function AppPage({ params }: Props) {
       .filter(({ only }) => !only || only === lang)
       .map(({ label, value }) => ({ label: label[lang], value: value[lang] })),
   ];
+
+  const enlargeable = ({ id, title, image }: AppFeature, sizes: string) => (
+    <AppShot
+      image={image}
+      alt={image.alt[lang]}
+      sizes={sizes}
+      priority={id === main.id}
+      className="group-target:animate-found"
+    >
+      <EnlargeButton id={id} title={title[lang]} />
+    </AppShot>
+  );
 
   return (
     <article className="wrap">
@@ -96,61 +135,81 @@ export default async function AppPage({ params }: Props) {
         <AppAction app={app} lang={lang} />
       </header>
 
-      {mainScreen && (
+      <Lightbox
+        shots={app.features.map(({ id, title, body, image }) => ({
+          ...image,
+          id,
+          alt: image.alt[lang],
+          title: title[lang],
+          body: body[lang],
+        }))}
+      >
+        <h2 className="sr-only">{t.features}</h2>
         <figure className="mt-12 md:mt-16">
-          <AppWindow
-            screen={mainScreen}
-            lang={lang}
-            priority
-            sizes="(min-width: 1216px) 1168px, 100vw"
-          />
-          <figcaption className="mt-3.5 text-[0.9375rem] text-muted-foreground md:text-center">
-            {mainScreen.caption[lang]}
+          {enlargeable(main, "(min-width: 1216px) 1168px, 100vw")}
+          <figcaption className="mt-3.5 text-[0.9375rem] leading-relaxed text-muted-foreground md:text-center">
+            <h3 className="text-[1.0625rem] font-semibold text-foreground">
+              {main.title[lang]}
+            </h3>
+            <p>{main.body[lang]}</p>
           </figcaption>
         </figure>
-      )}
 
-      <section className="mt-16 grid gap-10 md:mt-24 lg:grid-cols-3">
-        <p className="text-xl font-medium leading-relaxed tracking-tight">
-          {app.summary[lang]}
-        </p>
-        <div className="grid gap-10 md:grid-cols-2 lg:col-span-2">
-          <h2 className="sr-only">{t.features}</h2>
-          {app.features.map(({ title, body }) => (
-            <div key={title.en}>
-              <h3 className="text-[1.0625rem] font-semibold leading-relaxed">
-                {title[lang]}
-              </h3>
-              <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">
-                {body[lang]}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {otherScreens.length > 0 && (
-        <section className="mt-16 md:mt-24">
-          <h2 className="sr-only">{t.screens}</h2>
-          <div className="grid gap-10 md:grid-cols-3">
-            {otherScreens.map((screen) => (
-              <figure key={screen.src}>
-                <AppWindow
-                  screen={screen}
-                  lang={lang}
-                  sizes="(min-width: 1216px) 363px, (min-width: 768px) 33vw, 100vw"
-                />
-                <figcaption className="mt-3.5 text-[0.9375rem] leading-relaxed text-muted-foreground">
-                  {screen.title && (
-                    <span className="block text-[1.0625rem] font-semibold text-foreground">
-                      {screen.title[lang]}
-                    </span>
-                  )}
-                  {screen.caption[lang]}
-                </figcaption>
-              </figure>
-            ))}
+        <div className="mt-16 md:mt-24">
+          <div className="grid gap-x-10 gap-y-8 lg:grid-cols-3">
+            <p className="text-xl font-medium leading-relaxed tracking-tight">
+              {app.summary[lang]}
+            </p>
+            <ul className="grid grid-cols-2 gap-x-6 text-[1.0625rem] sm:grid-cols-3 lg:col-span-2 lg:grid-cols-4">
+              {others.map(({ id, title }) => (
+                <li key={id}>
+                  <a
+                    href={`#${id}`}
+                    className="flex min-h-11 items-center rounded-md font-semibold underline decoration-border decoration-1 underline-offset-[6px] transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-9"
+                  >
+                    {title[lang]}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
+
+          <div className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 md:mt-16 md:gap-y-14 lg:grid-cols-6 lg:gap-x-8">
+            {others.map((feature, index) => {
+              const { className, sizes } = layout(index);
+              return (
+                <figure
+                  key={feature.id}
+                  id={feature.id}
+                  className={cn("group scroll-mt-6", className)}
+                >
+                  {enlargeable(feature, sizes)}
+                  <figcaption className="mt-3.5 text-[0.9375rem] leading-relaxed text-muted-foreground">
+                    <h3 className="text-[1.0625rem] font-semibold text-foreground">
+                      {feature.title[lang]}
+                    </h3>
+                    <p>{feature.body[lang]}</p>
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        </div>
+      </Lightbox>
+
+      {app.more.length > 0 && (
+        <section className="mt-16 grid gap-x-10 gap-y-6 border-t pt-10 md:mt-24 lg:grid-cols-3">
+          <h2 className="text-xl font-bold leading-snug tracking-tight">
+            {t.more}
+          </h2>
+          <dl className="grid gap-x-10 gap-y-6 text-[0.9375rem] leading-relaxed sm:grid-cols-2 lg:col-span-2">
+            {app.more.map(({ title, body }) => (
+              <div key={title.en}>
+                <dt className="font-semibold">{title[lang]}</dt>
+                <dd className="text-muted-foreground">{body[lang]}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
       )}
 

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "@/components/LangLink";
 import AppIcon from "@/components/apps/AppIcon";
-import AppWindow from "@/components/apps/AppWindow";
+import AppShot from "@/components/apps/AppShot";
 import JsonLd from "@/components/site/JsonLd";
-import { appPath, apps } from "@/lib/data/apps";
+import { appPath, apps, homeImage } from "@/lib/data/apps";
 import { langPath, type LangProps } from "@/lib/i18n";
 import { languageAlternates, SITE_URL } from "@/lib/metadata";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata({
   params,
@@ -25,23 +26,18 @@ const text = {
     title: "앱을 만듭니다",
     soon: "곧 하나씩 공개합니다",
     released: "내려받기 가능",
-    caption: (name: string) => `${name} 작곡 화면`,
-    more: (name: string) => `${name} 소개`,
   },
   en: {
     person: "wooncloud",
     title: "I make apps",
     soon: "Coming soon, one by one",
     released: "Available now",
-    caption: (name: string) => `Composing in ${name}`,
-    more: (name: string) => `About ${name}`,
   },
 };
 
 export default async function HomePage({ params }: LangProps) {
   const { lang } = await params;
   const t = text[lang];
-  const [main] = apps;
 
   return (
     <div className="wrap">
@@ -61,7 +57,7 @@ export default async function HomePage({ params }: LangProps) {
         }}
       />
 
-      <div className="pt-10 md:pt-20 lg:text-center">
+      <div className="pt-8 md:pt-12 lg:text-center">
         <h1 className="text-[1.875rem] font-bold leading-tight tracking-[-0.03em] md:text-[2.5rem]">
           {t.title}
         </h1>
@@ -72,50 +68,50 @@ export default async function HomePage({ params }: LangProps) {
         )}
       </div>
 
-      <ul className="mx-auto mt-6 max-w-[62rem] sm:grid sm:grid-cols-2 sm:gap-x-4 md:mt-10 lg:mt-14 lg:grid-cols-5 lg:gap-x-1 lg:gap-y-10">
-        {apps.map((app) => (
-          <li key={app.slug}>
-            <Link
-              href={appPath(app.slug)}
-              className="group flex items-center gap-4 rounded-xl py-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring lg:flex-col lg:gap-5 lg:py-0 lg:text-center"
+      {/* 위에 둘, 아래에 셋을 놓아 줄을 채운다. 태블릿에서는 첫 번째가 한 줄을 쓴다 */}
+      <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 md:mt-10 lg:grid-cols-6 lg:gap-x-8 lg:gap-y-12">
+        {apps.map((app, index) => {
+          const large = index < 2;
+          return (
+            <li
+              key={app.slug}
+              className={cn(
+                index === 0 && "sm:col-span-2",
+                large ? "lg:col-span-3" : "lg:col-span-2",
+              )}
             >
-              <AppIcon
-                app={app}
-                size={128}
-                priority
-                className="w-16 transition-transform duration-200 ease-out motion-safe:group-hover:scale-105 lg:w-32"
-              />
-              <span>
-                <span className="block text-[1.0625rem] font-semibold leading-snug">
-                  {app.name[lang]}
-                </span>
-                <span className="mt-0.5 block text-balance text-[0.9375rem] leading-snug text-muted-foreground">
-                  {app.tagline[lang]}
-                </span>
-                {app.status === "released" && (
-                  <span className="mt-1 block text-[0.9375rem] font-semibold leading-snug">
-                    {t.released}
+              <Link
+                href={appPath(app.slug)}
+                className="group block rounded-[10px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              >
+                {/* 무슨 앱인지는 바로 아래 글이 말한다. 화면의 설명은 앱 페이지에 있다 */}
+                <AppShot
+                  image={homeImage(app)}
+                  alt=""
+                  priority={large}
+                  sizes={`(min-width: 1216px) ${large ? 568 : 368}px, (min-width: 1024px) ${large ? 50 : 33}vw, (min-width: 640px) ${index === 0 ? 100 : 50}vw, 100vw`}
+                />
+                <span className="mt-4 flex items-center gap-3.5">
+                  <AppIcon app={app} size={52} className="w-[3.25rem]" />
+                  <span className="min-w-0">
+                    <span className="block text-[1.0625rem] font-semibold leading-snug underline-offset-4 group-hover:underline">
+                      {app.name[lang]}
+                    </span>
+                    <span className="mt-0.5 block text-balance text-[0.9375rem] leading-snug text-muted-foreground">
+                      {app.tagline[lang]}
+                    </span>
+                    {app.status === "released" && (
+                      <span className="mt-0.5 block text-[0.9375rem] font-semibold leading-snug">
+                        {t.released}
+                      </span>
+                    )}
                   </span>
-                )}
-              </span>
-            </Link>
-          </li>
-        ))}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
-
-      <figure className="mt-12 md:mt-20">
-        <AppWindow
-          screen={main.screens[1]}
-          lang={lang}
-          priority
-          sizes="(min-width: 1216px) 1168px, 100vw"
-          link={{ href: appPath(main.slug), label: t.more(main.name[lang]) }}
-          className="sm:aspect-[2/1]"
-        />
-        <figcaption className="mt-3.5 text-[0.9375rem] text-muted-foreground lg:text-center">
-          {t.caption(main.name[lang])}
-        </figcaption>
-      </figure>
     </div>
   );
 }
