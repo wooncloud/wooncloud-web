@@ -42,7 +42,7 @@ export default function AppAction({ app, lang }: { app: AppInfo; lang: Lang }) {
                   {os === "windows" ? t.windows : mac}
                 </a>
               </Button>
-              <p className="mt-2.5 text-[0.9375rem] text-muted-foreground">
+              <p className="mt-2.5 text-balance text-[0.9375rem] text-muted-foreground">
                 {name}
               </p>
             </li>
