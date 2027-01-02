@@ -9,6 +9,7 @@ const text = {
     download: "다운로드",
     mac: "Mac용 다운로드",
     windows: "Microsoft Store에서 받기",
+    windowsNot: "미국, 중국, 러시아에서는 아직 받을 수 없습니다.",
     store: "앱스토어에서 받기",
     web: "브라우저에서 열립니다. 설치하거나 가입하지 않아도 됩니다.",
     soon: "준비 중",
@@ -18,6 +19,7 @@ const text = {
     download: "Download",
     mac: "Download for Mac",
     windows: "Get it from Microsoft Store",
+    windowsNot: "Not available in the US, China, or Russia yet.",
     store: "Get it on the App Store",
     web: "Runs in your browser. No install, no sign-up.",
     soon: "Coming soon",
@@ -50,6 +52,11 @@ export default function AppAction({ app, lang }: { app: AppInfo; lang: Lang }) {
               <p className="mt-2.5 text-balance text-[0.9375rem] text-muted-foreground">
                 {name}
               </p>
+              {os === "windows" && (
+                <p className="mt-1 text-balance text-[0.9375rem] text-muted-foreground">
+                  {t.windowsNot}
+                </p>
+              )}
             </li>
           ))}
         </ul>
