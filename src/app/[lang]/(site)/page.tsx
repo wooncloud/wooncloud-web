@@ -34,6 +34,8 @@ const text = {
     apps: "앱",
     games: "게임",
     released: "다운로드 가능",
+    windows: "Windows용 다운로드 가능",
+    soon: "준비 중",
   },
   en: {
     person: "wooncloud",
@@ -41,8 +43,21 @@ const text = {
     apps: "Apps",
     games: "Games",
     released: "Available now",
+    windows: "Available on Windows",
+    soon: "Coming soon",
   },
 };
+
+/** 이름 아래에 놓는 공개 여부. 게임은 옆의 "바로 하기" 단추가 대신한다 */
+function statusText(app: AppInfo, lang: Lang) {
+  const t = text[lang];
+  if (app.status === "web") return null;
+  if (app.status === "soon") return t.soon;
+  // 맥 파일도 앱스토어 주소도 없이 내놓은 앱은 윈도우용뿐이다
+  return "repo" in app.release || "store" in app.release
+    ? t.released
+    : t.windows;
+}
 
 /** 화면과 이름을 함께 누르는 한 칸 */
 function AppLink({
@@ -59,6 +74,7 @@ function AppLink({
   /** 이름 오른쪽에 단추를 겹쳐 놓을 자리를 비운다 */
   aside?: boolean;
 }) {
+  const status = statusText(app, lang);
   return (
     <Link
       href={appPath(app.slug)}
@@ -85,9 +101,9 @@ function AppLink({
           <span className="mt-0.5 block text-balance text-[0.9375rem] leading-snug text-muted-foreground">
             {app.tagline[lang]}
           </span>
-          {app.status === "released" && (
+          {status && (
             <span className="mt-0.5 block text-[0.9375rem] font-semibold leading-snug">
-              {text[lang].released}
+              {status}
             </span>
           )}
         </span>
