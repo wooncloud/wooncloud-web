@@ -10,11 +10,13 @@ import {
   appPath,
   apps,
   getApp,
+  helpPath,
   localImage,
   supportPath,
   systems,
   type AppFeature,
 } from "@/lib/data/apps";
+import { helps } from "@/lib/data/help";
 import { langPath, type Lang } from "@/lib/i18n";
 import { generatePageMetadata, SITE_URL } from "@/lib/metadata";
 import { preview } from "@/lib/preview";
@@ -36,6 +38,7 @@ const text = {
       requirements: "게임 정보",
     },
     os: "운영체제",
+    help: (name: string) => `${name} 도움말`,
     support: (name: string) => `${name} 문의하기`,
   },
   en: {
@@ -49,6 +52,7 @@ const text = {
       requirements: "Details",
     },
     os: "System",
+    help: (name: string) => `${name} help`,
     support: (name: string) => `Ask about ${name}`,
   },
 };
@@ -260,7 +264,12 @@ export default async function AppPage({ params }: Props) {
         </section>
       )}
 
-      <div className="mt-16 text-center md:mt-20">
+      <div className="mt-16 flex flex-wrap justify-center gap-3 md:mt-20">
+        {helps[app.slug] && (
+          <Button asChild variant="outline" size="lg">
+            <Link href={helpPath(app.slug)}>{t.help(name)}</Link>
+          </Button>
+        )}
         <Button asChild variant="outline" size="lg">
           <Link href={supportPath(app.slug)}>{t.support(name)}</Link>
         </Button>

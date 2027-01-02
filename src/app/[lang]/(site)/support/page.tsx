@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import SupportForm from "./SupportForm";
+import { helps } from "@/lib/data/help";
 import { isLang, type Lang } from "@/lib/i18n";
 import { generatePageMetadata } from "@/lib/metadata";
 import { checkPrefill } from "@/lib/support";
@@ -48,7 +49,12 @@ export default async function SupportPage({ params, searchParams }: Props) {
         {t.title}
       </h1>
       {/* 연 앱이 바뀌면 폼을 새로 만든다. 남겨 두면 고른 앱과 적던 글이 서로 다른 문의에서 온다 */}
-      <SupportForm key={prefill.app} lang={lang} prefill={prefill} />
+      <SupportForm
+        key={prefill.app}
+        lang={lang}
+        prefill={prefill}
+        helped={Object.keys(helps)}
+      />
     </div>
   );
 }

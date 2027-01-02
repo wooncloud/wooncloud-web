@@ -23,6 +23,7 @@
 - 소셜 링크 (Blog, GitHub, LinkedIn)
 - 앱 소개, 다운로드, 업데이트 주소 (`/apps/<slug>`)
 - 게임 소개와 바로 하기 (`/apps/<slug>`)
+- 앱 도움말 (`/apps/<slug>/help`)
 - 앱 문의 (`/support`)
 - 개인정보 처리방침 (`/privacy`)
 
@@ -31,6 +32,8 @@
 `src/lib/data/apps.ts`에 앱을 한 덩어리 더하면 앱 페이지, 홈 목록, sitemap, 문의 선택지, `/apps/<slug>/download`, `/apps/<slug>/latest.json`이 함께 생깁니다. 글은 `{ ko, en }`으로 두 언어를 함께 적습니다. 아이콘은 여백 없이 꽉 찬 정사각형 webp(한 변 400px 이상)로 두고, 모서리는 한 변의 22.6%로 둥글립니다. 기능 화면은 16:10 webp(가로 1920px 이상)로 `public/resources/apps/<slug>/features/<기능 id>.webp`에 두고, 보여 줄 차례대로 `features`에 적습니다. 화면 속 글이 언어마다 다르면 영어로 찍은 것을 `<기능 id>-en.webp`로 두고 `en`에 적습니다. 첫 번째가 가장 크고 뒤로 갈수록 작아집니다. 홈에 놓을 한 장은 `home`에 그 `id`로 적습니다. 이미 배포한 화면을 바꿀 때는 파일 이름도 바꿉니다(예: `arrange.webp`를 `arrange-ko.webp`로). 같은 이름이면 서버와 브라우저가 옛 그림을 몇 시간 더 보여 줄 수 있습니다. `release`를 적고 `status`를 `"released"`로 바꾸면 다운로드가 열립니다. 직접 나눠 주는 앱은 `release`에 GitHub 저장소와 파일 이름을, 앱스토어에 낸 앱은 앱스토어 주소를 적습니다.
 
 윈도우용은 Microsoft Store로 냅니다. `release.windows`에 스토어 주소를, `os.windows`에 돌아가는 윈도우를 함께 적습니다. 스토어에서 누구나 받을 수 있게 된 뒤에 적어야 다운로드가 끊기지 않습니다. 둘 다 적은 앱의 페이지에는 맥 파일과 Microsoft Store로 가는 단추가 하나씩 놓입니다. `/apps/<slug>/download`는 누른 사람의 운영체제에 맞는 곳으로 보내고, `?os=mac`이나 `?os=windows`를 붙이면 그것을 따릅니다.
+
+도움말은 `src/lib/data/help.ts`에 적습니다. 앱을 하나 더하면 `/apps/<slug>/help`가 생기고, 앱 페이지의 도움말 단추와 문의의 링크, sitemap에도 함께 나옵니다. 적지 않은 앱의 도움말 주소는 404입니다. 그림은 넣을 자리에 `{ image: { src, en, width, height, alt } }`를 더합니다.
 
 Google AdSense 광고는 포트폴리오에서만 부릅니다(`src/lib/ads.ts`). 다운로드 단추처럼 꾸민 광고가 진짜 단추 곁에 뜰 수 있어, 홈과 앱, 문의에는 부르지 않습니다.
 
