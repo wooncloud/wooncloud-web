@@ -147,8 +147,8 @@ export const apps: AppInfo[] = [
           en: "Add an instrument wherever it feels empty, and drag clips to move or stretch them.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/arrange-ko.webp",
-          en: "/resources/apps/sorifold/features/arrange-en.webp",
+          src: "/resources/apps/sorifold/features/arrange-ko-2.webp",
+          en: "/resources/apps/sorifold/features/arrange-en-2.webp",
           width: 2560,
           height: 1600,
           alt: {
@@ -165,7 +165,7 @@ export const apps: AppInfo[] = [
           en: "Open up any instrument, layer its sounds and drag the curves until it sounds the way you want.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/sound-ko.webp",
+          src: "/resources/apps/sorifold/features/sound-ko-2.webp",
           en: "/resources/apps/sorifold/features/sound-en.webp",
           width: 2176,
           height: 1360,
@@ -183,12 +183,12 @@ export const apps: AppInfo[] = [
           en: "Try anything, then return to the version you liked. When the AI changes something, it leaves a note saying why.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/history-ko.webp",
+          src: "/resources/apps/sorifold/features/history-ko-2.webp",
           en: "/resources/apps/sorifold/features/history-en.webp",
           width: 2176,
           height: 1360,
           alt: {
-            ko: "곡의 이력을 펼친 화면. 왼쪽에 177번째 단계의 곡 전체와 ‘여기로 되돌리기’ 버튼이 있고, 오른쪽에 믹스를 고친 단계와 이유가 차례로 적혀 있다.",
+            ko: "제작 과정을 펼친 화면. 왼쪽에 177번째 단계의 곡 전체와 ‘여기로 되돌리기’ 버튼이 있고, 오른쪽에 믹스를 고친 단계와 이유가 차례로 적혀 있다.",
             en: "The song’s history. The whole song as it was at step 177 is on the left with a button to go back to it. Mix changes and the reasons for them are listed on the right.",
           },
         },
@@ -201,12 +201,12 @@ export const apps: AppInfo[] = [
           en: "Notes that don’t fit get a red outline, so you can write a melody before you know any theory.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/notes-ko.webp",
-          en: "/resources/apps/sorifold/features/notes-en.webp",
+          src: "/resources/apps/sorifold/features/notes-ko-2.webp",
+          en: "/resources/apps/sorifold/features/notes-en-2.webp",
           width: 2176,
           height: 1360,
           alt: {
-            ko: "노트를 고치는 화면. 왼쪽에 세로 건반이 있고, 파란 노트가 G, A, Bm, F#m 코드의 음을 따라 놓여 있다. 아래에 각 노트의 세기가 막대로 표시된다.",
+            ko: "노트를 고치는 화면. 왼쪽에 세로 건반이 있고, 파란 노트가 G, A, Bm, F#m 코드의 음을 따라 놓여 있다. 아래에 각 노트의 벨로시티가 막대로 표시된다.",
             en: "The Notes view. Blue notes follow the G, A, Bm and F#m chords beside a vertical keyboard, with a velocity bar for each note along the bottom.",
           },
         },
@@ -219,13 +219,13 @@ export const apps: AppInfo[] = [
           en: "Click any chord to see others that belong in the same key.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/chords-ko.webp",
-          en: "/resources/apps/sorifold/features/chords-en.webp",
+          src: "/resources/apps/sorifold/features/chords-ko-2.webp",
+          en: "/resources/apps/sorifold/features/chords-en-2.webp",
           width: 1920,
           height: 1200,
           alt: {
-            ko: "코드가 적힌 줄을 가까이 본 모습. Bm을 눌러 연 창에 이 코드의 역할과 구성음, Dmaj7과 Em7을 비롯해 이 키에 어울리는 코드 일곱 가지가 있다.",
-            en: "A close-up of the chord lane. A panel opened from Bm shows its role and notes, along with seven chords that fit the key, such as Dmaj7 and Em7.",
+            ko: "코드가 적힌 줄을 가까이 본 모습. Bm을 눌러 연 창에 이 코드의 역할과 구성음, D와 Em을 비롯해 이 키에 어울리는 코드 일곱 가지가 있다.",
+            en: "A close-up of the chord lane. A panel opened from Bm shows its role and notes, along with seven chords that fit the key, such as D and Em.",
           },
         },
       },
@@ -237,8 +237,8 @@ export const apps: AppInfo[] = [
           en: "From piano and harp to the Korean gayageum. Click one to hear it.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/instruments-ko.webp",
-          en: "/resources/apps/sorifold/features/instruments-en.webp",
+          src: "/resources/apps/sorifold/features/instruments-ko-2.webp",
+          en: "/resources/apps/sorifold/features/instruments-en-2.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -255,8 +255,8 @@ export const apps: AppInfo[] = [
           en: "Click out a beat, one drum per row, and set how hard each hit lands.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/drums-ko.webp",
-          en: "/resources/apps/sorifold/features/drums-en.webp",
+          src: "/resources/apps/sorifold/features/drums-ko-2.webp",
+          en: "/resources/apps/sorifold/features/drums-en-2.webp",
           width: 2176,
           height: 1360,
           alt: {
@@ -273,7 +273,7 @@ export const apps: AppInfo[] = [
           en: "Chain any of 15 in the order you like, including EQ, compression and reverb.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/effects-ko.webp",
+          src: "/resources/apps/sorifold/features/effects-ko-2.webp",
           en: "/resources/apps/sorifold/features/effects-en.webp",
           width: 1920,
           height: 1200,
@@ -291,7 +291,7 @@ export const apps: AppInfo[] = [
           en: "Set volume, panning and reverb for each track and watch the meters as it plays.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/mix-ko.webp",
+          src: "/resources/apps/sorifold/features/mix-ko-2.webp",
           en: "/resources/apps/sorifold/features/mix-en.webp",
           width: 2560,
           height: 1600,
@@ -309,12 +309,12 @@ export const apps: AppInfo[] = [
           en: "See each track’s path through its effects to the master, and where it sits in the mix.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/signal-ko.webp",
+          src: "/resources/apps/sorifold/features/signal-ko-2.webp",
           en: "/resources/apps/sorifold/features/signal-en.webp",
           width: 1920,
           height: 1200,
           alt: {
-            ko: "곡의 신호를 펼친 화면. 왼쪽에 트랙 열아홉 개가 색깔 선으로 마스터에 모이고, 오른쪽에 악기마다 차지한 음역과 좌우 폭이 겹친 네모로 그려져 있다.",
+            ko: "곡의 신호 경로를 펼친 화면. 왼쪽에 트랙 열아홉 개가 색깔 선으로 마스터에 모이고, 오른쪽에 악기마다 차지한 음역과 좌우 폭이 겹친 네모로 그려져 있다.",
             en: "The song’s signal map. Nineteen tracks run as colored lines into the master on the left. On the right, overlapping boxes show each instrument’s frequency range and stereo width.",
           },
         },
@@ -327,8 +327,8 @@ export const apps: AppInfo[] = [
           en: "It points out notes that clash or a mix that’s too bright, and suggests a fix.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/check-ko.webp",
-          en: "/resources/apps/sorifold/features/check-en.webp",
+          src: "/resources/apps/sorifold/features/check-ko-2.webp",
+          en: "/resources/apps/sorifold/features/check-en-2.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -345,7 +345,7 @@ export const apps: AppInfo[] = [
           en: "An MP3 for your video, a seamless loop for your game, or stems and MIDI to carry on elsewhere.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/export-ko.webp",
+          src: "/resources/apps/sorifold/features/export-ko-2.webp",
           en: "/resources/apps/sorifold/features/export-en.webp",
           width: 1920,
           height: 1200,
@@ -1021,7 +1021,7 @@ export const apps: AppInfo[] = [
           en: "Follow the colored lines to see who changed what, and where branches split and came back together.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/log-ko.webp",
+          src: "/resources/apps/commitfold/features/log-ko-2.webp",
           en: "/resources/apps/commitfold/features/log-en.webp",
           width: 2400,
           height: 1500,
@@ -1057,12 +1057,12 @@ export const apps: AppInfo[] = [
           en: "See both versions side by side, click the one to keep, and the result builds up in the middle.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/merge-ko.webp",
+          src: "/resources/apps/commitfold/features/merge-ko-2.webp",
           en: "/resources/apps/commitfold/features/merge-en.webp",
           width: 2272,
           height: 1420,
           alt: {
-            ko: "세 칸으로 나뉜 병합 편집기. 왼쪽은 내 변경, 오른쪽은 상대 변경, 가운데는 결과다. 충돌마다 어느 쪽을 넣을지 고르는 버튼이 있고 위에 ‘충돌 4개 남음’이 보인다.",
+            ko: "세 칸으로 나뉜 병합 편집기. 왼쪽은 내 변경, 오른쪽은 상대 변경, 가운데는 결과다. 충돌마다 어느 쪽을 적용할지 고르는 버튼이 있고 위에 ‘충돌 4개 남음’이 보인다.",
             en: "A three-pane merge editor with your changes on the left, theirs on the right and the result in the middle. Each conflict has buttons to choose a side, and the top shows four conflicts left.",
           },
         },
@@ -1093,12 +1093,12 @@ export const apps: AppInfo[] = [
           en: "Combine, reorder or drop those “wip” commits so your history reads well.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/rebase-ko.webp",
+          src: "/resources/apps/commitfold/features/rebase-ko-2.webp",
           en: "/resources/apps/commitfold/features/rebase-en.webp",
           width: 2400,
           height: 1500,
           alt: {
-            ko: "커밋 다섯 개가 놓인 ‘커밋 정리하기’ 창. 하나는 아래 커밋에 합치고 하나는 없애도록 정해 두었다. 합친 커밋의 메시지를 고치는 칸과 ‘커밋 5개 -> 3개’라는 표시가 아래에 있다.",
+            ko: "커밋 다섯 개가 놓인 ‘커밋 정리하기’ 창. 하나는 아래 커밋에 합치고 하나는 삭제하도록 정해 두었다. 합친 커밋의 메시지를 고치는 칸과 ‘커밋 5개 -> 3개’라는 표시가 아래에 있다.",
             en: "A dialog listing five commits. One is set to be combined with the commit below it and one is crossed out to be dropped. Below are the message for the combined commit and a note that five commits will become three.",
           },
         },
@@ -1201,7 +1201,7 @@ export const apps: AppInfo[] = [
           en: "See the commits and files that changed since they split.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/compare-ko.webp",
+          src: "/resources/apps/commitfold/features/compare-ko-2.webp",
           en: "/resources/apps/commitfold/features/compare-en.webp",
           width: 2000,
           height: 1250,
@@ -1222,12 +1222,12 @@ export const apps: AppInfo[] = [
           en: "If it could run commands on your computer, you see them first and decide.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/trust-ko.webp",
+          src: "/resources/apps/commitfold/features/trust-ko-2.webp",
           en: "/resources/apps/commitfold/features/trust-en.webp",
           width: 1920,
           height: 1200,
           alt: {
-            ko: "다운로드한 폴더의 저장소를 믿는지 묻는 창. 실행될 수 있는 명령 세 개가 그대로 적혀 있고 아래에 ‘취소’와 ‘믿고 열기’ 버튼이 있다.",
+            ko: "다운로드한 폴더의 저장소를 신뢰하는지 묻는 창. 실행될 수 있는 명령 세 개가 그대로 적혀 있고 아래에 ‘취소’와 ‘신뢰하고 열기’ 버튼이 있다.",
             en: "A dialog asking whether to trust a repository in the Downloads folder. It lists three commands that could run, with buttons to cancel or to trust and open it.",
           },
         },
