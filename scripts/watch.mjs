@@ -66,6 +66,13 @@ const PAGES = [
     ok: [302],
   },
   {
+    // 윈도우용을 못 찾으면 맥 파일로 넘기므로 어디로 넘기는지까지 본다
+    path: "/apps/sorifold/download?os=windows",
+    down: "윈도우용 Sorifold를 다운로드하지 못합니다",
+    ok: [302],
+    to: "https://apps.microsoft.com/detail/",
+  },
+  {
     path: "/sitemap.xml",
     down: "sitemap이 제대로 나오지 않습니다",
     text: "<urlset",
@@ -180,7 +187,10 @@ async function checkPage(site, page) {
       return bad(`서버의 답이 ${response.status}입니다`);
     if (page.text && !body.includes(page.text))
       return bad("엉뚱한 내용이 나옵니다");
-    const next = page.release && response.headers.get("location");
+    const location = response.headers.get("location");
+    if (page.to && !location?.startsWith(page.to))
+      return bad("엉뚱한 곳으로 넘깁니다");
+    const next = page.release && location;
     if (next) {
       // 파일까지 받으면 GitHub 가 세는 다운로드 수가 늘어난다. 최신 릴리스로 넘겨주는 데까지만 본다
       const { status } = await get(new URL(next, site), "HEAD");

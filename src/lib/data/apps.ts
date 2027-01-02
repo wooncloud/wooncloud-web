@@ -26,17 +26,33 @@ export interface AppFeature {
   image: AppImage;
 }
 
-export type AppRelease =
+/** 앱을 따로 만드는 운영체제. 맥부터 보여 준다 */
+const SYSTEMS = ["mac", "windows"] as const;
+export type AppOs = (typeof SYSTEMS)[number];
+export const isAppOs = (value: unknown): value is AppOs =>
+  SYSTEMS.includes(value as AppOs);
+
+/** 운영체제마다 하나씩. 윈도우용이 아직 없으면 windows 를 적지 않는다 */
+interface PerOs<T> {
+  mac: T;
+  windows?: T;
+}
+
+export type AppRelease = (
   | {
       /** 공개 릴리스를 올리는 GitHub 저장소 (owner/name) */
       repo: string;
-      /** 릴리스에 올리는 설치 파일 이름. 버전이 바뀌어도 이름은 그대로 둔다 */
+      /** 릴리스에 올리는 맥 설치 파일 이름. 버전이 바뀌어도 이름은 그대로 둔다 */
       file: string;
     }
   | {
       /** 앱스토어의 앱 페이지. 업데이트도 앱스토어가 맡는다 */
       store: string;
-    };
+    }
+) & {
+  /** Microsoft Store 의 앱 페이지. 누구나 받을 수 있게 된 뒤에 적는다. 업데이트도 스토어가 맡는다 */
+  windows?: string;
+};
 
 interface AppBase {
   /** 주소와 문의에 쓰는 이름. 영문 소문자, 숫자, 붙임표만 쓴다 */
@@ -67,8 +83,11 @@ interface AppBase {
 
 /** 다운로드해 쓰는 앱 */
 interface Installed {
-  /** 지금 빌드가 돌아가는 운영체제. 바뀔 수 있으므로 내놓은 앱에만 보인다 */
-  os: Localized;
+  /**
+   * 지금 빌드가 돌아가는 운영체제. 바뀔 수 있으므로 내놓은 앱에만 보인다.
+   * release 의 windows 와 짝을 맞춘다(apps.test.mjs 가 본다)
+   */
+  os: PerOs<Localized>;
 }
 
 /**
@@ -104,7 +123,11 @@ export const apps: AppInfo[] = [
     slug: "sorifold",
     name: same("Sorifold"),
     status: "released",
-    release: { repo: "wooncloud/sorifold-releases", file: "Sorifold.dmg" },
+    release: {
+      repo: "wooncloud/sorifold-releases",
+      file: "Sorifold.dmg",
+      windows: "https://apps.microsoft.com/detail/9N2695PDSCRK?mode=direct",
+    },
     tagline: {
       ko: "악기를 못 쳐도 내 곡을 만드는 앱",
       en: "Make music, even if you can’t play a note",
@@ -378,8 +401,14 @@ export const apps: AppInfo[] = [
       },
     ],
     os: {
-      ko: "macOS 12 이상, Apple Silicon (M1 이후)",
-      en: "macOS 12 or later, Apple silicon (M1 or later)",
+      mac: {
+        ko: "macOS 12 이상, Apple Silicon (M1 이후)",
+        en: "macOS 12 or later, Apple silicon (M1 or later)",
+      },
+      windows: {
+        ko: "Windows 11, 64비트 (x64)",
+        en: "Windows 11, 64-bit (x64)",
+      },
     },
     requirements: [
       ENGLISH_UI,
@@ -651,8 +680,10 @@ export const apps: AppInfo[] = [
       },
     ],
     os: {
-      ko: "macOS 12 이상, Apple Silicon (M1 이후)",
-      en: "macOS 12 or later, Apple silicon (M1 or later)",
+      mac: {
+        ko: "macOS 12 이상, Apple Silicon (M1 이후)",
+        en: "macOS 12 or later, Apple silicon (M1 or later)",
+      },
     },
     requirements: [
       KOREAN_UI,
@@ -946,7 +977,7 @@ export const apps: AppInfo[] = [
         },
       },
     ],
-    os: same("macOS"),
+    os: { mac: same("macOS") },
     requirements: [
       KOREAN_UI,
       { label: same("AI"), value: same("Claude Code") },
@@ -1246,8 +1277,10 @@ export const apps: AppInfo[] = [
       },
     ],
     os: {
-      ko: "macOS 14.2 이상, Apple Silicon (M1 이후)",
-      en: "macOS 14.2 or later, Apple silicon (M1 or later)",
+      mac: {
+        ko: "macOS 14.2 이상, Apple Silicon (M1 이후)",
+        en: "macOS 14.2 or later, Apple silicon (M1 or later)",
+      },
     },
     requirements: [
       {
@@ -1535,8 +1568,10 @@ export const apps: AppInfo[] = [
       },
     ],
     os: {
-      ko: "macOS 14 이상, Apple Silicon (M1 이후)",
-      en: "macOS 14 or later, Apple silicon (M1 or later)",
+      mac: {
+        ko: "macOS 14 이상, Apple Silicon (M1 이후)",
+        en: "macOS 14 or later, Apple silicon (M1 or later)",
+      },
     },
     requirements: [KOREAN_UI],
   },
@@ -2005,16 +2040,28 @@ export function homeImage(app: AppInfo, lang: Lang) {
 }
 
 export const appPath = (slug: string) => `/apps/${slug}`;
-export const downloadPath = (slug: string) => `/apps/${slug}/download`;
+/** os 를 주지 않으면 누른 사람의 운영체제에 맞는 곳으로 간다 */
+export const downloadPath = (slug: string, os?: AppOs) =>
+  `/apps/${slug}/download${os ? `?os=${os}` : ""}`;
 export const playPath = (slug: string) => `/apps/${slug}/play`;
 export const supportPath = (slug: string) => `/support?app=${slug}`;
 
-/** 다운로드를 누르면 갈 곳. 아직 내놓지 않은 앱이면 null */
-export function downloadUrl(app: AppInfo): string | null {
+/** 내놓은 앱이 돌아가는 운영체제를 한 줄씩. 아직 내놓지 않았거나 브라우저에서 하는 것이면 비어 있다 */
+export function systems(app: AppInfo, lang: Lang) {
+  if (app.status !== "released") return [];
+  return SYSTEMS.flatMap((os) => {
+    const name = app.os[os]?.[lang];
+    return name ? [{ os, name }] : [];
+  });
+}
+
+/** 다운로드를 누르면 갈 곳. 윈도우용이 없으면 맥용으로 간다. 아직 내놓지 않은 앱이면 null */
+export function downloadUrl(app: AppInfo, os: AppOs): string | null {
   if (app.status !== "released") return null;
-  return "store" in app.release
-    ? app.release.store
-    : releaseFile(app.release.repo, app.release.file);
+  const { release } = app;
+  if (os === "windows" && release.windows) return release.windows;
+  if ("store" in release) return release.store;
+  return releaseFile(release.repo, release.file);
 }
 
 /** 앱 안의 업데이터가 읽을 파일. 아직 내놓지 않았거나 앱스토어에 낸 앱이면 null */
