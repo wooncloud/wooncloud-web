@@ -1331,7 +1331,8 @@ export const apps: AppInfo[] = [
           en: "Start a line with # and a space, and it’s a heading. You only see the symbols where your cursor is.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/live-preview.webp",
+          src: "/resources/apps/nabifold/features/live-preview-ko.webp",
+          en: "/resources/apps/nabifold/features/live-preview-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1348,7 +1349,8 @@ export const apps: AppInfo[] = [
           en: "Rename a note and every [[link]] to it is updated for you.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/rename.webp",
+          src: "/resources/apps/nabifold/features/rename-ko.webp",
+          en: "/resources/apps/nabifold/features/rename-en.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1365,7 +1367,8 @@ export const apps: AppInfo[] = [
           en: "If another app edits your open note, saving pauses until you pick a version.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/outside-changes.webp",
+          src: "/resources/apps/nabifold/features/outside-changes-ko.webp",
+          en: "/resources/apps/nabifold/features/outside-changes-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1382,12 +1385,13 @@ export const apps: AppInfo[] = [
           en: "Type [[ and pick a note. From then on, one click takes you there.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/wikilinks.webp",
+          src: "/resources/apps/nabifold/features/wikilinks-ko.webp",
+          en: "/resources/apps/nabifold/features/wikilinks-en.webp",
           width: 2400,
           height: 1500,
           alt: {
             ko: "목록 줄에 [[토 까지 치자 토마토 기르기, 토마토 소스, 토마토 절임이 폴더 이름과 함께 아래로 펼쳐져 있다.",
-            en: "After typing [[ and one letter, a list of three matching notes opens below the cursor, each with its folder name.",
+            en: "After typing [[ and three letters, a list of three matching notes opens below the cursor, each with its folder name.",
           },
         },
       },
@@ -1402,7 +1406,8 @@ export const apps: AppInfo[] = [
           en: "Write tables in Markdown and flowcharts in Mermaid, and they’re drawn right in the note.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/diagrams.webp",
+          src: "/resources/apps/nabifold/features/diagrams-ko.webp",
+          en: "/resources/apps/nabifold/features/diagrams-en.webp",
           width: 2080,
           height: 1300,
           alt: {
@@ -1419,7 +1424,8 @@ export const apps: AppInfo[] = [
           en: "Put two notes side by side and keep more of them open on each side.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/split.webp",
+          src: "/resources/apps/nabifold/features/split-ko.webp",
+          en: "/resources/apps/nabifold/features/split-en.webp",
           width: 2240,
           height: 1400,
           alt: {
@@ -1436,7 +1442,8 @@ export const apps: AppInfo[] = [
           en: "When you forget where you wrote something, search every note at once and click to jump to the line.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/search.webp",
+          src: "/resources/apps/nabifold/features/search-ko.webp",
+          en: "/resources/apps/nabifold/features/search-en.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1453,7 +1460,8 @@ export const apps: AppInfo[] = [
           en: "Type a few letters of a name to jump to a note, or create it if it does not exist yet.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/quick-open.webp",
+          src: "/resources/apps/nabifold/features/quick-open-ko.webp",
+          en: "/resources/apps/nabifold/features/quick-open-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1470,7 +1478,8 @@ export const apps: AppInfo[] = [
           en: "Pasted images are saved as files and shown in the note. In an Obsidian vault, they go to the attachments folder you already use.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/images.webp",
+          src: "/resources/apps/nabifold/features/images-ko.webp",
+          en: "/resources/apps/nabifold/features/images-en.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1487,12 +1496,13 @@ export const apps: AppInfo[] = [
           en: "Type a title and start writing. The date and time are already filled in, and you can edit the template.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/meeting-notes.webp",
+          src: "/resources/apps/nabifold/features/meeting-notes-ko.webp",
+          en: "/resources/apps/nabifold/features/meeting-notes-en.webp",
           width: 1920,
           height: 1200,
           alt: {
             ko: "“모종 나눔” 회의록이 새로 열려 있다. 날짜와 시각이 채워져 있고 참석자, 안건, 논의 내용 칸이 이어진다.",
-            en: "A new set of meeting notes with the date and time filled in, followed by sections for attendees, agenda and discussion.",
+            en: "A new set of meeting notes with the date and time filled in, followed by sections for attendees, agenda and notes.",
           },
         },
       },
@@ -1504,7 +1514,8 @@ export const apps: AppInfo[] = [
           en: "Syntax highlighting for each language, and one button to copy the whole block.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/code.webp",
+          src: "/resources/apps/nabifold/features/code-ko.webp",
+          en: "/resources/apps/nabifold/features/code-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1521,7 +1532,8 @@ export const apps: AppInfo[] = [
           en: "Switch to light and back with one button at the bottom of the window.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/dark.webp",
+          src: "/resources/apps/nabifold/features/dark-ko.webp",
+          en: "/resources/apps/nabifold/features/dark-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1540,7 +1552,7 @@ export const apps: AppInfo[] = [
         },
       },
       {
-        title: { ko: "뷰어 모드와 소스 모드", en: "Viewer and source modes" },
+        title: { ko: "뷰어 모드와 소스 모드", en: "Reading and source modes" },
         body: {
           ko: "읽기만 하거나, 마크다운 원문을 그대로 보며 고칩니다.",
           en: "Just read, or edit the plain Markdown.",
@@ -1581,7 +1593,7 @@ export const apps: AppInfo[] = [
         en: "macOS 14 or later, Apple silicon (M1 or later)",
       },
     },
-    requirements: [KOREAN_UI],
+    requirements: [ENGLISH_UI],
   },
   {
     slug: "proxy",
