@@ -66,7 +66,7 @@ export async function generateMetadata({ params }: Props) {
   return generatePageMetadata({
     lang,
     title: app.name[lang],
-    description: `${app.tagline[lang]}. ${app.summary[lang]}`,
+    description: `${app.tagline[lang].replace(/\.$/, "")}. ${app.summary[lang]}`,
     path: appPath(app.slug),
     image: app.og?.[lang],
   });

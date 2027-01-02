@@ -139,7 +139,7 @@ export const apps: AppInfo[] = [
       en: "Make music, even if you can’t play a note",
     },
     summary: {
-      ko: "악기와 소리 136가지가 들어 있어 바로 시작할 수 있습니다. 직접 짓다가 막히면 AI를 연결해 맡기고, 마음에 안 드는 음만 고쳐도 됩니다.",
+      ko: "악기와 소리 136가지가 들어 있어 바로 시작할 수 있습니다. 직접 만들다가 막히면 AI를 연결해 맡기고, 마음에 안 드는 음만 고쳐도 됩니다.",
       en: "It comes with 136 instruments and sounds, so you can start right away. Write it yourself, or connect an AI, ask for a track and change any note in it.",
     },
     icon: "/resources/apps/sorifold/icon.webp",
@@ -149,7 +149,7 @@ export const apps: AppInfo[] = [
         id: "arrange",
         title: { ko: "곡 전체를 한눈에", en: "The whole song at a glance" },
         body: {
-          ko: "어디가 비었는지 보고 악기를 더하거나, 연주를 끌어 옮기고 늘입니다.",
+          ko: "어디가 비었는지 보고 악기를 더하거나, 연주 구간을 옮기고 늘립니다.",
           en: "Add an instrument wherever it feels empty, and drag clips to move or stretch them.",
         },
         image: {
@@ -167,8 +167,8 @@ export const apps: AppInfo[] = [
         id: "sound",
         title: { ko: "소리 만들기", en: "Shape your own sounds" },
         body: {
-          ko: "어느 악기든 속을 열어 소리를 겹치고, 그래프의 점을 끌어 다듬습니다.",
-          en: "Every instrument opens up, so you can layer sounds and drag the curves until it sounds the way you want.",
+          ko: "악기 설정에서 소리를 겹치고, 그래프의 점을 끌어 다듬습니다.",
+          en: "Open up any instrument, layer its sounds and drag the curves until it sounds the way you want.",
         },
         image: {
           src: "/resources/apps/sorifold/features/sound-ko.webp",
@@ -176,7 +176,7 @@ export const apps: AppInfo[] = [
           width: 2176,
           height: 1360,
           alt: {
-            ko: "소리를 만드는 화면. ‘Dawn wall’ 악기의 파형과 스펙트럼 아래에 톱니와 금관 레이어의 파형, 엔벨로프, 필터 그래프가 있고, 맨 아래에 건반이 있다.",
+            ko: "소리를 만드는 화면. ‘Dawn wall’ 악기의 파형과 스펙트럼 아래에 톱니파와 금관 레이어의 파형, 엔벨로프, 필터 그래프가 있고, 맨 아래에 건반이 있다.",
             en: "The Sound view. An instrument’s waveform and spectrum sit above its two layers, each with waveform, envelope and filter graphs. A keyboard runs along the bottom.",
           },
         },
@@ -194,16 +194,16 @@ export const apps: AppInfo[] = [
           width: 2176,
           height: 1360,
           alt: {
-            ko: "곡의 이력을 펼친 화면. 왼쪽에 177번째 단계의 곡 전체와 ‘여기로 되돌리기’ 단추가 있고, 오른쪽에 믹스를 고친 단계와 이유가 차례로 적혀 있다.",
+            ko: "곡의 이력을 펼친 화면. 왼쪽에 177번째 단계의 곡 전체와 ‘여기로 되돌리기’ 버튼이 있고, 오른쪽에 믹스를 고친 단계와 이유가 차례로 적혀 있다.",
             en: "The song’s history. The whole song as it was at step 177 is on the left with a button to go back to it. Mix changes and the reasons for them are listed on the right.",
           },
         },
       },
       {
         id: "notes",
-        title: { ko: "가락 적기", en: "Write a melody" },
+        title: { ko: "멜로디 만들기", en: "Write a melody" },
         body: {
-          ko: "어울리지 않는 음은 붉은 테두리로 알려 줘서, 화음을 잘 몰라도 가락을 얹을 수 있습니다.",
+          ko: "어울리지 않는 음은 붉은 테두리로 알려 줘서, 코드를 잘 몰라도 멜로디를 만들 수 있습니다.",
           en: "Notes that don’t fit get a red outline, so you can write a melody before you know any theory.",
         },
         image: {
@@ -212,7 +212,7 @@ export const apps: AppInfo[] = [
           width: 2176,
           height: 1360,
           alt: {
-            ko: "노트를 고치는 화면. 왼쪽에 세로 건반이 있고, 파란 노트가 G, A, Bm, F#m 코드의 음을 따라 놓여 있다. 아래에 노트마다 세기가 막대로 서 있다.",
+            ko: "노트를 고치는 화면. 왼쪽에 세로 건반이 있고, 파란 노트가 G, A, Bm, F#m 코드의 음을 따라 놓여 있다. 아래에 각 노트의 세기가 막대로 표시된다.",
             en: "The Notes view. Blue notes follow the G, A, Bm and F#m chords beside a vertical keyboard, with a velocity bar for each note along the bottom.",
           },
         },
@@ -221,8 +221,8 @@ export const apps: AppInfo[] = [
         id: "chords",
         title: { ko: "어울리는 코드", en: "Chords that fit" },
         body: {
-          ko: "AI가 적어 둔 코드를 누르면, 같은 조에서 어울리는 다른 코드가 나옵니다.",
-          en: "Click a chord your AI wrote to see others that belong in the same key.",
+          ko: "코드를 누르면, 같은 키에서 어울리는 다른 코드를 보여 줍니다.",
+          en: "Click any chord to see others that belong in the same key.",
         },
         image: {
           src: "/resources/apps/sorifold/features/chords-ko.webp",
@@ -230,7 +230,7 @@ export const apps: AppInfo[] = [
           width: 1920,
           height: 1200,
           alt: {
-            ko: "코드가 적힌 줄을 가까이 본 모습. Bm을 눌러 연 창에 이 화음의 자리와 구성음, Dmaj7과 Em7을 비롯해 이 조에서 쓸 만한 코드 일곱 가지가 있다.",
+            ko: "코드가 적힌 줄을 가까이 본 모습. Bm을 눌러 연 창에 이 코드의 역할과 구성음, Dmaj7과 Em7을 비롯해 이 키에 어울리는 코드 일곱 가지가 있다.",
             en: "A close-up of the chord lane. A panel opened from Bm shows its role and notes, along with seven chords that fit the key, such as Dmaj7 and Em7.",
           },
         },
@@ -257,7 +257,7 @@ export const apps: AppInfo[] = [
         id: "drums",
         title: { ko: "드럼", en: "Drums" },
         body: {
-          ko: "킥과 스네어, 하이햇 줄에 박자를 찍고 한 타마다 세기를 맞춥니다.",
+          ko: "킥과 스네어, 하이햇에 노트를 찍고 각각 세기를 조절합니다.",
           en: "Click out a beat, one drum per row, and set how hard each hit lands.",
         },
         image: {
@@ -266,7 +266,7 @@ export const apps: AppInfo[] = [
           width: 2176,
           height: 1360,
           alt: {
-            ko: "드럼 노트 화면. 탬버린, 하이햇, 박수, 스네어, 킥이 줄마다 나뉘어 있고, 드롭 구간의 박자가 파란 칸으로 찍혀 있다.",
+            ko: "드럼 노트 화면. 탬버린, 하이햇, 박수, 스네어, 킥이 줄마다 나뉘어 있고, 드롭 구간의 노트가 파란 칸으로 찍혀 있다.",
             en: "The Notes view for a drum kit. Tambourine, hi-hats, claps, snare and kick each have a row, with the drop’s pattern marked in blue blocks.",
           },
         },
@@ -275,7 +275,7 @@ export const apps: AppInfo[] = [
         id: "effects",
         title: { ko: "이펙트", en: "Effects" },
         body: {
-          ko: "EQ, 압축, 리버브를 비롯한 15가지를 원하는 차례로 잇습니다.",
+          ko: "EQ, 컴프레서, 리버브 등 이펙트 15가지를 원하는 순서로 연결합니다.",
           en: "Chain any of 15 in the order you like, including EQ, compression and reverb.",
         },
         image: {
@@ -284,8 +284,8 @@ export const apps: AppInfo[] = [
           width: 1920,
           height: 1200,
           alt: {
-            ko: "믹스 화면을 가까이 본 모습. 콘서티나 트랙의 EQ 곡선 뒤로 실제 소리의 분포가 비치고, 옆에 더할 이펙트 목록이 열려 있다.",
-            en: "A close-up of the Mix view. The concertina track’s EQ curve is drawn over its measured spectrum, with a menu of effects to add open beside it.",
+            ko: "믹스 화면을 가까이 본 모습. 콘서티나 트랙의 EQ 곡선 뒤로 스펙트럼이 보이고, 옆에 추가할 이펙트 목록이 열려 있다.",
+            en: "A close-up of the Mix view. The concertina track’s EQ curve sits over its measured spectrum, and a menu of effects is open beside it.",
           },
         },
       },
@@ -293,7 +293,7 @@ export const apps: AppInfo[] = [
         id: "mix",
         title: { ko: "믹스", en: "Mix" },
         body: {
-          ko: "트랙마다 음량과 좌우 위치, 리버브를 맞추고 미터로 확인합니다.",
+          ko: "트랙마다 음량과 좌우 위치, 리버브를 조절하고 미터로 확인합니다.",
           en: "Set volume, panning and reverb for each track and watch the meters as it plays.",
         },
         image: {
@@ -311,7 +311,7 @@ export const apps: AppInfo[] = [
         id: "signal",
         title: { ko: "신호 흐름", en: "Signal flow" },
         body: {
-          ko: "트랙이 이펙트를 거쳐 마스터로 가는 길과 소리의 자리를 그려 줍니다.",
+          ko: "트랙의 신호 흐름과 악기별 음역, 좌우 폭을 보여 줍니다.",
           en: "See each track’s path through its effects to the master, and where it sits in the mix.",
         },
         image: {
@@ -329,7 +329,7 @@ export const apps: AppInfo[] = [
         id: "check",
         title: { ko: "고칠 곳 찾기", en: "When something sounds off" },
         body: {
-          ko: "어딘가 어색한데 이유를 모를 때, 서로 안 맞는 음이나 너무 쨍한 소리를 짚고 고치는 법도 알려 줍니다.",
+          ko: "어딘가 어색한데 이유를 모를 때, 서로 부딪치는 음이나 너무 날카로운 소리를 찾고 고치는 법도 알려 줍니다.",
           en: "It points out notes that clash or a mix that’s too bright, and suggests a fix.",
         },
         image: {
@@ -338,8 +338,8 @@ export const apps: AppInfo[] = [
           width: 1920,
           height: 1200,
           alt: {
-            ko: "곡을 검사한 결과 창. 83점 아래에 서로 안 맞는 음과 밝기까지 고칠 것 두 가지가 고치는 방법과 함께 있고, 통과한 것이 117가지라고 적혀 있다.",
-            en: "The song check results. Under a score of 83, it lists two things to fix, clashing notes and brightness, how to fix them, and 117 results that passed.",
+            ko: "곡을 검사한 결과 창. 83점 아래에 음과 소리 밝기의 문제 두 가지와 수정 방법이 있고, 검사 항목 117개를 통과했다고 적혀 있다.",
+            en: "The song check results. Under a score of 83, it lists two things to fix, clashing notes and brightness, with how to fix them, and 117 checks that passed.",
           },
         },
       },
@@ -347,7 +347,7 @@ export const apps: AppInfo[] = [
         id: "export",
         title: { ko: "내보내기", en: "Export" },
         body: {
-          ko: "영상에 깔 MP3, 게임에서 끊김 없이 도는 루프, 트랙별 파일과 MIDI까지 뽑습니다.",
+          ko: "영상에 깔 MP3, 끊김 없이 반복되는 게임용 루프, 트랙별 파일과 MIDI까지 내보냅니다.",
           en: "An MP3 for your video, a seamless loop for your game, or stems and MIDI to carry on elsewhere.",
         },
         image: {
@@ -366,42 +366,42 @@ export const apps: AppInfo[] = [
       {
         title: { ko: "AI 작곡", en: "Composing with AI" },
         body: {
-          ko: "Claude Code 같은 AI에게 “밝은 시티팝 하나”라고 부탁하면, 짓는 대로 화면이 바뀝니다.",
+          ko: "Claude Code 같은 AI에게 “밝은 시티팝 하나”라고 부탁하면, 만드는 대로 화면이 바뀝니다.",
           en: "Ask an AI like Claude Code for “a bright city pop track” and the song fills in on screen as it’s written.",
         },
       },
       {
         title: { ko: "제작 보고서", en: "Making-of report" },
         body: {
-          ko: "소리와 그림, 고친 이유를 HTML 파일 하나에 담습니다.",
+          ko: "완성된 곡과 그래프, 고친 이유를 HTML 파일 하나에 담습니다.",
           en: "One HTML file holds the audio, the charts and the reasons behind each choice.",
         },
       },
       {
         title: { ko: "짧게 잘라 쓰기", en: "Short versions" },
         body: {
-          ko: "“후렴부터 30초”라고 하면 AI가 완성된 곡에서 그만큼만 뽑습니다.",
+          ko: "“후렴부터 30초”라고 하면 AI가 완성된 곡에서 그 부분만 내보냅니다.",
           en: "Say “30 seconds from the chorus” and the AI exports just that part of the finished song.",
         },
       },
       {
-        title: { ko: "자동화", en: "Automation" },
+        title: { ko: "오토메이션", en: "Automation" },
         body: {
-          ko: "AI에게 부탁하면 필터와 음량, 리버브가 시간에 따라 움직입니다.",
-          en: "Ask the AI to move filters, levels and reverb over time.",
+          ko: "AI에게 부탁하면 필터와 음량, 리버브가 시간에 따라 바뀝니다.",
+          en: "Ask the AI to automate filters, volume and reverb over time.",
         },
       },
       {
         title: { ko: "취향 적어 두기", en: "House rules" },
         body: {
-          ko: "바라는 점을 남기면 AI가 곡을 지을 때마다 가장 먼저 읽습니다.",
+          ko: "바라는 점을 남기면 AI가 곡을 만들 때마다 가장 먼저 읽습니다.",
           en: "Write down what you like. The AI reads it first every time it starts a song.",
         },
       },
       {
         title: { ko: "내 악기", en: "Your own instruments" },
         body: {
-          ko: "고친 소리를 남겨 두고 다른 곡에서 다시 꺼내 씁니다.",
+          ko: "내가 만든 소리를 저장해 두고 다른 곡에서도 씁니다.",
           en: "Save a sound you’ve shaped and use it again in another song.",
         },
       },
@@ -436,7 +436,7 @@ export const apps: AppInfo[] = [
       en: "Turn your story into a comic",
     },
     summary: {
-      ko: "그림을 못 그려도 됩니다. 이야기를 글로 적으면 연결한 AI가 말풍선까지 그리고, 마음에 안 드는 곳은 거기만 다시 그립니다.",
+      ko: "그림을 못 그려도 됩니다. 이야기를 글로 적으면 연결한 AI가 말풍선까지 그리고, 마음에 안 드는 곳은 그 부분만 다시 그립니다.",
       en: "Write what happens, real or made up, and the AI you connect draws the panels, speech balloons included. If one spot looks off, redraw just that spot.",
     },
     icon: "/resources/apps/nemokan/icon.webp",
@@ -447,7 +447,7 @@ export const apps: AppInfo[] = [
         title: { ko: "글로 고치는 그림", en: "Edit it in words" },
         body: {
           ko: "대사나 표정을 글로 고쳐 다시 그리니, 펜을 잡을 일이 없습니다.",
-          en: "Rewrite a line, an expression or the whole scene beside the art, then redraw.",
+          en: "Rewrite the dialogue, expression or scene next to the art, then redraw.",
         },
         image: {
           src: "/resources/apps/nemokan/features/cuts.webp",
@@ -461,9 +461,9 @@ export const apps: AppInfo[] = [
       },
       {
         id: "rough",
-        title: { ko: "연필로 먼저 보기", en: "See it in pencil first" },
+        title: { ko: "콘티로 먼저 보기", en: "See it in pencil first" },
         body: {
-          ko: "다 그린 뒤에 뒤엎지 않게, 밑그림으로 이야기가 잘 흐르는지 봅니다.",
+          ko: "다 그린 뒤에 갈아엎지 않게, 연필 그림으로 이야기 흐름부터 확인합니다.",
           en: "Read it through as a sketch and catch what isn’t working before the final art.",
         },
         image: {
@@ -471,14 +471,14 @@ export const apps: AppInfo[] = [
           width: 2112,
           height: 1320,
           alt: {
-            ko: "말풍선까지 든 연필 그림 세 칸이 나란히 있고 칸마다 대사와 고칠 점을 적는 자리가 있는 콘티 화면",
+            ko: "말풍선이 있는 연필 그림 세 컷이 나란히 있고, 컷마다 대사와 수정할 점을 적는 칸이 있는 콘티 화면",
             en: "Storyboard screen with three pencil panels side by side, each with its Korean dialogue and a field for change notes",
           },
         },
       },
       {
         id: "reference",
-        title: { ko: "주인공 정해 두기", en: "Cast your characters" },
+        title: { ko: "캐릭터 정해 두기", en: "Cast your characters" },
         body: {
           ko: "얼굴과 옷을 한 번 정해 두면 컷마다 그 그림을 보고 그립니다. 눈 밑의 점 같은 특징도 적어 둡니다.",
           en: "Settle on a face and outfit once, down to the mole under one eye, and every panel is drawn from that sheet.",
@@ -498,7 +498,7 @@ export const apps: AppInfo[] = [
         title: { ko: "말풍선과 효과음", en: "Balloons and effects" },
         body: {
           ko: "대사도, 문 여는 “딸랑” 소리도 적으면 그림 속에 함께 그려집니다.",
-          en: "Type a line, a shout or the jingle of a door, and it’s drawn right into the panel.",
+          en: "Type a line, a shout or the jingle of a shop door, and it’s drawn right into the panel.",
         },
         image: {
           src: "/resources/apps/nemokan/features/letter.webp",
@@ -514,7 +514,7 @@ export const apps: AppInfo[] = [
         id: "partial",
         title: { ko: "아쉬운 곳만 다시", en: "Fix one spot" },
         body: {
-          ko: "다 좋은데 한 군데가 아쉬우면, 그곳을 끌어서 고르고 “고양이 장식을 더 크게”라고 적습니다.",
+          ko: "다 좋은데 한 군데가 아쉬우면, 드래그로 선택하고 “고양이 장식을 더 크게”라고 적습니다.",
           en: "Drag over the part that’s bugging you, type “make the cat charm bigger,” and only that part is redrawn.",
         },
         image: {
@@ -565,7 +565,7 @@ export const apps: AppInfo[] = [
         id: "check",
         title: { ko: "놓친 것 짚어 주기", en: "Catch what you missed" },
         body: {
-          ko: "같은 장면에서 달라진 의상, 적어 두고 거두지 않은 떡밥처럼 다시 읽어도 놓치기 쉬운 것을 알려 줍니다.",
+          ko: "같은 장면에서 달라진 의상, 적어 두고 회수하지 않은 떡밥처럼 다시 읽어도 놓치기 쉬운 것을 알려 줍니다.",
           en: "Points out an outfit that changes mid-scene, or a plot thread you noted and never tied up.",
         },
         image: {
@@ -573,7 +573,7 @@ export const apps: AppInfo[] = [
           width: 2184,
           height: 1365,
           alt: {
-            ko: "옷이 바뀐 컷, 대사가 그림과 다른 컷, 기준 그림이 없는 소품, 거두지 않은 떡밥을 적은 목록",
+            ko: "옷이 바뀐 컷, 대사가 그림과 다른 컷, 기준 그림이 없는 소품, 회수하지 않은 떡밥을 적은 목록",
             en: "A Korean list of issues: outfit changes, dialogue that no longer matches the art, a prop without a reference and an unresolved plot thread",
           },
         },
@@ -599,7 +599,7 @@ export const apps: AppInfo[] = [
         id: "world",
         title: { ko: "세계관과 떡밥", en: "World and plot threads" },
         body: {
-          ko: "이야기의 규칙과 심어 둔 실마리, 거둔 곳을 적어 둡니다.",
+          ko: "세계관의 규칙과 심어 둔 떡밥, 회수한 곳을 적어 둡니다.",
           en: "Keep track of story rules, planted clues and where they pay off.",
         },
         image: {
@@ -607,7 +607,7 @@ export const apps: AppInfo[] = [
           width: 2160,
           height: 1350,
           alt: {
-            ko: "왼쪽에 그림체 견본, 오른쪽에 세계관 규칙 두 줄과 심은 곳을 '1화 3컷'으로 적은 떡밥, 판형 단추가 있는 화면",
+            ko: "왼쪽에 그림체 견본, 오른쪽에 세계관 규칙 두 줄과 심은 곳을 '1화 3컷'으로 적은 떡밥, 판형 버튼이 있는 화면",
             en: "A style sample on the left, with two world rules, a plot thread planted in episode 1 panel 3 and page format buttons on the right, in Korean",
           },
         },
@@ -624,7 +624,7 @@ export const apps: AppInfo[] = [
           width: 2560,
           height: 1600,
           alt: {
-            ko: "장소와 지문, 대사를 적은 대본 종이와 오른쪽의 이번 회차 줄거리, '대본 확정함'과 '컷으로 나누기' 단추",
+            ko: "장소와 지문, 대사를 적은 대본과 오른쪽의 이번 회차 줄거리, '대본 확정함'과 '컷으로 나누기' 버튼",
             en: "A script page with setting, action and dialogue in Korean, beside the episode synopsis and buttons to approve it and split it into panels",
           },
         },
@@ -641,7 +641,7 @@ export const apps: AppInfo[] = [
           width: 2160,
           height: 1350,
           alt: {
-            ko: "'4컷에서 지민이 더 놀라게 고치고 다시 그려 줘'라고 적은 입력 창과 대본 쓰기, 컷 나누기, 대사 다듬기 단추",
+            ko: "'4컷에서 지민이 더 놀라게 고치고 다시 그려 줘'라고 적은 입력 창과 대본 쓰기, 컷 나누기, 대사 다듬기 버튼",
             en: "A dialog with a Korean request to make a character look more surprised and redraw panel 4, plus buttons for writing a script, splitting panels and polishing dialogue",
           },
         },
@@ -656,23 +656,23 @@ export const apps: AppInfo[] = [
         },
       },
       {
-        title: { ko: "글자만 고치기", en: "Text-only fixes" },
+        title: { ko: "그림은 두고 대사만", en: "Text-only fixes" },
         body: {
-          ko: "대사만 바꿔 다시 그릴 때는 AI에게 그림은 그대로 두라고 합니다.",
-          en: "Change the dialogue and redraw. Only the lettering is meant to change.",
+          ko: "대사를 고쳐 다시 그릴 때, AI에게 그림은 그대로 두라고 합니다.",
+          en: "Change the dialogue and redraw. The AI is told to leave the art alone.",
         },
       },
       {
         title: { ko: "장소와 소품", en: "Places and props" },
         body: {
-          ko: "인물처럼 기준 그림을 두고 컷마다 꺼내 씁니다.",
+          ko: "캐릭터처럼 기준 그림을 정해 두고 컷마다 불러 씁니다.",
           en: "Like characters, they get reference art you reuse in panels.",
         },
       },
       {
         title: { ko: "판형", en: "Formats" },
         body: {
-          ko: "인스타툰은 정사각이나 세로로, 웹툰은 아래로 길게 만듭니다.",
+          ko: "인스타툰은 정사각형이나 세로로, 웹툰은 아래로 길게 만듭니다.",
           en: "Square or portrait pages for a feed, or tall vertical strips for a webtoon.",
         },
       },
@@ -696,7 +696,7 @@ export const apps: AppInfo[] = [
       {
         label: { ko: "그림", en: "Drawing" },
         value: {
-          ko: "Codex CLI 로그인 (ChatGPT 계정의 사용량을 씁니다)",
+          ko: "Codex CLI 로그인 (ChatGPT 사용량에 포함됩니다)",
           en: "Codex CLI, signed in with a ChatGPT account (drawing counts toward its limits)",
         },
       },
@@ -735,7 +735,7 @@ export const apps: AppInfo[] = [
         id: "edit",
         title: { ko: "한 창에서 끝내기", en: "Everything in one window" },
         body: {
-          ko: "읽고, 보고, 자르고, 자막과 음악을 얹는 일까지 창을 옮기지 않고 합니다.",
+          ko: "읽고, 보고, 자르고, 자막과 음악을 넣는 일까지 창을 옮기지 않고 합니다.",
           en: "Find the good parts by reading, then cut, caption and add music without leaving the window.",
         },
         image: {
@@ -753,14 +753,14 @@ export const apps: AppInfo[] = [
         title: { ko: "“어, 잠깐만요” 지우기", en: "Delete the “um, hang on”" },
         body: {
           ko: "글에서 골라 자르면 영상에서도 빠지고, 아까우면 되살립니다. 원본 파일은 바뀌지 않습니다.",
-          en: "Drag over the words to cut them from the video, and again to bring them back. Your original file is never touched.",
+          en: "Cut words from the transcript to remove them from the video, or restore them if needed. Your original file is never touched.",
         },
         image: {
           src: "/resources/apps/clipmate/features/script.webp",
           width: 2560,
           height: 1600,
           alt: {
-            ko: "왼쪽 대본에서 “선착장까지 40분 걸렸습니다”를 드래그해 골랐고, 그 위에 “이 부분 자르기” 단추가 떠 있다. 먼저 잘라 낸 “어 잠깐만요 카메라가 흔들리네요”에는 노란 줄이 그어져 있다. 오른쪽 미리보기에는 해 뜨는 바다와 섬이 보인다.",
+            ko: "왼쪽 대본에서 “선착장까지 40분 걸렸습니다”를 드래그해 선택했고, 그 위에 “이 부분 자르기” 버튼이 떠 있다. 먼저 잘라 낸 “어 잠깐만요 카메라가 흔들리네요”에는 노란 줄이 그어져 있다. 오른쪽 미리보기에는 해 뜨는 바다와 섬이 보인다.",
             en: "A sentence in the Korean transcript is highlighted, with a “Cut this part” button above it. An earlier sentence is already struck through in yellow. The preview on the right shows sunrise over the sea and an island.",
           },
         },
@@ -769,16 +769,16 @@ export const apps: AppInfo[] = [
         id: "find",
         title: { ko: "그때 그 영상 찾기", en: "Find that one clip" },
         body: {
-          ko: "파일 이름을 잊었어도 “바다”라고 치면 바다가 나온 영상이 모입니다. 디스크와 나스, 애플 사진첩을 한 번 훑어 두면 됩니다.",
-          en: "Type “ocean” to see the clips that show it, whatever the files are called. Scan your disks, NAS and Apple Photos once first.",
+          ko: "파일 이름을 잊었어도 “바다”라고 치면 바다가 나온 영상이 모입니다. 디스크와 NAS, Apple 사진 앱을 먼저 한 번 스캔해 두면 됩니다.",
+          en: "Type “ocean” to find the clips that show it, whatever the files are called. Just scan your drives, NAS and Apple Photos once first.",
         },
         image: {
           src: "/resources/apps/clipmate/features/find.webp",
           width: 2560,
           height: 1600,
           alt: {
-            ko: "영상 찾기 창에 “바다”를 넣어 나온 영상 열 개. 섬과 등대, 노을, 밤바다 장면에 찍은 때와 길이, 어디에 있는지가 적혀 있다. 두 개를 골랐고 아래에 “이 프로젝트로 가져오기” 단추가 있다.",
-            en: "Ten results for “ocean” in the footage search window: islands, a lighthouse, sunsets and a night shot, each with its date, length and location. Two are ticked, with a button below to bring them into the project.",
+            ko: "영상 찾기 창에 “바다”를 넣어 나온 영상 열 개. 섬과 등대, 노을, 밤바다 장면에 찍은 날짜와 길이, 저장된 위치가 적혀 있다. 두 개를 골랐고 아래에 “이 프로젝트로 가져오기” 버튼이 있다.",
+            en: "Ten results for “ocean” in the footage search window: islands, a lighthouse, sunsets and a night shot, each with its date, length and location. Two are selected, with a button below to bring them into the project.",
           },
         },
       },
@@ -786,7 +786,7 @@ export const apps: AppInfo[] = [
         id: "captions",
         title: { ko: "말에 맞춰 뜨는 자막", en: "Subtitles, typed for you" },
         body: {
-          ko: "받아쓰고 시간 맞추는 일을 내 컴퓨터가 대신합니다. 말하는 단어만 색을 바꿀 수도 있습니다.",
+          ko: "받아쓰기와 싱크 맞추기를 내 컴퓨터가 대신합니다. 지금 말하는 단어만 색을 바꿀 수도 있습니다.",
           en: "Your own computer transcribes the speech and times each line. The word being spoken can change color.",
         },
         image: {
@@ -803,8 +803,8 @@ export const apps: AppInfo[] = [
         id: "shorts",
         title: { ko: "세로 쇼츠", en: "Vertical shorts" },
         body: {
-          ko: "가로로 찍은 영상도 세로로 바꾸고, 보여 주고 싶은 쪽이 화면에 차게 컷마다 맞춥니다.",
-          en: "Turn a sideways clip vertical and choose what fills the frame, clip by clip.",
+          ko: "가로로 찍은 영상도 세로로 바꾸고, 컷마다 보여 주고 싶은 곳에 화면을 맞춥니다.",
+          en: "Turn a landscape clip vertical and choose what fills the frame, clip by clip.",
         },
         image: {
           src: "/resources/apps/clipmate/features/shorts.webp",
@@ -820,7 +820,7 @@ export const apps: AppInfo[] = [
         id: "ask",
         title: { ko: "말로 고치기", en: "Just say “make this shorter”" },
         body: {
-          ko: "Claude Code에 “재미있는 데만 남겨 줘”라고 하면 첫 편집이 나오고, “이거 더 짧게”라고 하면 그 컷이 바뀝니다.",
+          ko: "Claude Code에 “재미있는 데만 남겨 줘”라고 하면 첫 편집본이 나오고, “이거 더 짧게”라고 하면 그 컷이 바뀝니다.",
           en: "Ask Claude Code to keep just the good parts and you get a first cut. Then pick a clip and tell it what to change.",
         },
         image: {
@@ -845,16 +845,16 @@ export const apps: AppInfo[] = [
           width: 2560,
           height: 1600,
           alt: {
-            ko: "타임라인을 가까이 본 모습. “섬이 가까워진다”, “바닥까지 보이는 물”이라고 적힌 컷 두 개에 소리 모양이 그려져 있고, 그 아래로 자막, 사진 “빨간 지붕 등대.jpg”, 제목 “오늘 갈 등대”, 음악, “파도 소리.wav”가 차례로 놓여 있다.",
+            ko: "타임라인을 가까이 본 모습. “섬이 가까워진다”, “바닥까지 보이는 물”이라고 적힌 컷 두 개에 오디오 파형이 있고, 그 아래로 자막, 사진 “빨간 지붕 등대.jpg”, 제목 “오늘 갈 등대”, 음악, “파도 소리.wav”가 차례로 놓여 있다.",
             en: "A close view of the timeline. Two clips show waveforms and short notes in Korean. Below them are subtitles, a lighthouse photo, a title, a music track and a wave sound effect, each on its own lane.",
           },
         },
       },
       {
         id: "layers",
-        title: { ko: "사진과 제목 얹기", en: "Photos and titles" },
+        title: { ko: "사진과 제목 넣기", en: "Photos and titles" },
         body: {
-          ko: "미리보기에서 끌어 놓습니다. 앞쪽 컷을 잘라도 얹은 장면을 따라갑니다.",
+          ko: "미리보기에서 끌어 놓습니다. 앞쪽 컷을 잘라도 사진과 제목은 해당 장면을 따라갑니다.",
           en: "Place them on the preview. They stay with their scene when you trim earlier clips.",
         },
         image: {
@@ -862,7 +862,7 @@ export const apps: AppInfo[] = [
           width: 2560,
           height: 1600,
           alt: {
-            ko: "섬이 보이는 바다 화면 오른쪽 위에 등대 사진이 작게 얹혀 노란 테두리로 골라져 있고, 그 아래에 “오늘 갈 등대”라는 글이 있다. 오른쪽에는 크기 32%, 진하기 100%, 나타나고 사라지기 0.3초를 정하는 칸이 있다.",
+            ko: "섬이 보이는 바다 화면 오른쪽 위에 작은 등대 사진이 노란 테두리로 선택되어 있고, 그 아래에 “오늘 갈 등대”라는 글이 있다. 오른쪽에는 크기 32%, 불투명도 100%, 나타나고 사라지기 0.3초를 정하는 칸이 있다.",
             en: "A small lighthouse photo, outlined in yellow, sits in the upper right of a shot of an island, with a Korean title under it. The panel on the right sets its size, opacity and fade.",
           },
         },
@@ -874,7 +874,7 @@ export const apps: AppInfo[] = [
           en: "Music that makes room for voices",
         },
         body: {
-          ko: "목소리가 묻히지 않게 알아서 줄고, 얼마나 남길지는 직접 정합니다.",
+          ko: "목소리가 묻히지 않게 음악이 줄고, 줄어들 음량은 직접 정합니다.",
           en: "It dips on its own when someone speaks, and you decide how far.",
         },
         image: {
@@ -882,7 +882,7 @@ export const apps: AppInfo[] = [
           width: 2560,
           height: 1600,
           alt: {
-            ko: "타임라인에서 음악 “첫 배”를 고른 모습. 오른쪽에 음악, 효과음, 목소리를 고르는 단추와 소리 크기 50%, 말할 때 남길 크기 30%, 서서히 커지기 0.5초가 있다. 미리보기에는 은하수 아래 등대섬이 보인다.",
+            ko: "타임라인에서 음악 “첫 배”를 고른 모습. 오른쪽에 음악, 효과음, 목소리를 고르는 버튼과 음량 50%, 말할 때 남길 음량 30%, 서서히 커지기 0.5초가 있다. 미리보기에는 은하수 아래 등대섬이 보인다.",
             en: "A music track is selected on the timeline. The panel on the right sets it as music, sound effect or voice, with volume at 50%, volume during speech at 30% and a half-second fade-in. The preview shows a lighthouse island under the Milky Way.",
           },
         },
@@ -891,7 +891,7 @@ export const apps: AppInfo[] = [
         id: "timelapse",
         title: { ko: "2분 노을을 8초로", en: "A sunset in eight seconds" },
         body: {
-          ko: "컷마다 빠르기를 따로 정해, 긴 풍경을 보기 좋은 길이로 줄입니다.",
+          ko: "컷마다 재생 속도를 정해, 긴 풍경 영상을 보기 좋은 길이로 줄입니다.",
           en: "Set the speed clip by clip. The real one took two minutes.",
         },
         image: {
@@ -899,7 +899,7 @@ export const apps: AppInfo[] = [
           width: 2560,
           height: 1600,
           alt: {
-            ko: "해 지는 섬 화면 옆 칸에 “원본 0:00.0부터 2:00.0까지, 8.0초로 재생”과 빠르기 15배가 적혀 있다. 아래 타임라인의 고른 컷에는 “15배속” 표시가 붙어 있다.",
+            ko: "해 지는 섬 화면 옆 칸에 “원본 0:00.0부터 2:00.0까지, 8.0초로 재생”과 재생 속도 15배가 적혀 있다. 아래 타임라인의 고른 컷에는 “15배속” 표시가 붙어 있다.",
             en: "An island at sunset. The panel says the two-minute source plays in 8 seconds at 15× speed, and the selected clip on the timeline carries a 15× badge.",
           },
         },
@@ -908,7 +908,7 @@ export const apps: AppInfo[] = [
         id: "thumbnail",
         title: { ko: "썸네일", en: "Thumbnails" },
         body: {
-          ko: "Claude Code에 부탁하면 쓸 만한 장면을 골라 글자와 화살표를 얹습니다.",
+          ko: "Claude Code에 부탁하면 쓸 만한 장면을 골라 글자와 화살표를 넣습니다.",
           en: "Ask Claude Code and it picks a frame, then adds text and arrows.",
         },
         image: {
@@ -933,7 +933,7 @@ export const apps: AppInfo[] = [
           width: 2560,
           height: 1600,
           alt: {
-            ko: "위쪽에 “섬에서 하루: 컷 3/6 만드는 중”이라는 진행 글과 취소 단추, 가로와 세로 쇼츠와 정사각형을 고르는 단추가 있다. 아래에는 등대 미리보기와 타임라인이 그대로 열려 있다.",
+            ko: "위쪽에 “섬에서 하루: 컷 3/6 만드는 중”이라는 진행 상태와 취소 버튼, 가로·세로 쇼츠·정사각형을 고르는 버튼이 있다. 아래에는 등대 미리보기와 타임라인이 그대로 열려 있다.",
             en: "The top bar shows that clip 3 of 6 is rendering, with a cancel button next to the landscape, vertical and square options. The preview and timeline stay open below.",
           },
         },
@@ -941,9 +941,9 @@ export const apps: AppInfo[] = [
     ],
     more: [
       {
-        title: { ko: "말 없는 곳 줄이기", en: "Trim the silence" },
+        title: { ko: "무음 구간 자르기", en: "Trim the silence" },
         body: {
-          ko: "Claude Code에 “조용한 데 잘라 줘”라고 하면 0.8초 넘는 틈을 한 번에 들어냅니다.",
+          ko: "Claude Code에 “조용한 데 잘라 줘”라고 하면 0.8초 넘는 공백을 한 번에 잘라 냅니다.",
           en: "Tell Claude Code “cut the silences” and every quiet gap longer than 0.8 seconds comes out in one go.",
         },
       },
@@ -955,21 +955,21 @@ export const apps: AppInfo[] = [
         },
       },
       {
-        title: { ko: "소리 크기 맞추기", en: "Even loudness" },
+        title: { ko: "음량 맞추기", en: "Even loudness" },
         body: {
-          ko: "부탁하면 유난히 작거나 큰 컷을 찾아 나머지와 고르게 맞춥니다.",
-          en: "Ask, and clips that are too quiet or too loud are leveled with the rest.",
+          ko: "부탁하면 소리가 유난히 작거나 큰 컷을 찾아 나머지와 비슷하게 맞춥니다.",
+          en: "Ask, and clips that are too quiet or too loud are matched to the rest.",
         },
       },
       {
         title: { ko: "올리기 전 검토", en: "Pre-upload review" },
         body: {
           ko: "Claude Code에 “이 영상 올려도 돼?”라고 물으면 말이 끊긴 컷, 읽기 힘든 자막, 늘어지는 곳을 짚어 줍니다.",
-          en: "Ask Claude Code “is this ready to post?” and get a list of clipped sentences, hard-to-read subtitles and slow parts.",
+          en: "Ask Claude Code “is this ready to post?” and get a list of cut-off sentences, hard-to-read subtitles and slow parts.",
         },
       },
       {
-        title: { ko: "말 찾기", en: "Word search" },
+        title: { ko: "대본 검색", en: "Word search" },
         body: {
           ko: "“등대 얘기 어디서 했지?”라고 물으면 프로젝트의 모든 대본에서 찾습니다.",
           en: "Ask “where did I mention the lighthouse?” and every transcript in the project is searched.",
@@ -978,7 +978,7 @@ export const apps: AppInfo[] = [
       {
         title: { ko: "챕터와 자막 파일", en: "Chapters and SRT" },
         body: {
-          ko: "유튜브 설명란에 넣을 목차와 SRT 자막 파일도 부탁하면 써 줍니다.",
+          ko: "유튜브 설명란에 넣을 챕터와 SRT 자막 파일도 부탁하면 만들어 줍니다.",
           en: "Ask for chapters to paste into the YouTube description and an SRT to upload with the video.",
         },
       },
@@ -1007,10 +1007,10 @@ export const apps: AppInfo[] = [
     },
     tagline: {
       ko: "복잡한 Git을 가볍게, 한눈에",
-      en: "A light Git app that shows you what’s going on",
+      en: "A lightweight Git client that shows you what’s going on",
     },
     summary: {
-      ko: "명령어를 외우지 않아도 커밋하고, 올리고, 합칩니다. 방금 잘못한 커밋은 단추 하나로 되돌리고, 앱은 18MB도 안 됩니다.",
+      ko: "명령어를 외우지 않아도 커밋부터 Push, Merge까지 합니다. 방금 잘못한 커밋은 버튼 하나로 되돌리고, 앱 용량은 18MB도 안 됩니다.",
       en: "Commit, push and sort out conflicts without memorizing commands. Undo the commit you just made with one click. The whole app is under 18 MB.",
     },
     icon: "/resources/apps/commitfold/icon.webp",
@@ -1019,8 +1019,8 @@ export const apps: AppInfo[] = [
       {
         id: "log",
         title: {
-          ko: "그림으로 보는 기록",
-          en: "Your project’s history, drawn out",
+          ko: "한눈에 보는 커밋 그래프",
+          en: "Your project’s history, visualized",
         },
         body: {
           ko: "누가 언제 무엇을 바꿨고 어디서 갈라졌다 합쳐졌는지, 색깔 선을 따라가면 보입니다.",
@@ -1041,7 +1041,7 @@ export const apps: AppInfo[] = [
         id: "tags",
         title: { ko: "태그 관리", en: "Tags" },
         body: {
-          ko: "태그마다 원격에 있는지 보이고, 안 올린 태그만 한 번에 Push합니다.",
+          ko: "태그마다 원격에 있는지 보여 주고, 아직 없는 태그만 한 번에 Push합니다.",
           en: "See which tags the remote has, and push only the ones it doesn’t.",
         },
         image: {
@@ -1059,7 +1059,7 @@ export const apps: AppInfo[] = [
         id: "merge",
         title: { ko: "충돌이 나도 차근차근", en: "Conflicts, one at a time" },
         body: {
-          ko: "양쪽이 고친 것을 나란히 보고 넣을 쪽을 누르면, 가운데에 결과가 만들어집니다.",
+          ko: "양쪽의 변경 내용을 보고 반영할 쪽을 고르면, 가운데에 결과가 표시됩니다.",
           en: "See both versions side by side, click the one to keep, and the result builds up in the middle.",
         },
         image: {
@@ -1077,7 +1077,7 @@ export const apps: AppInfo[] = [
         id: "stage-lines",
         title: { ko: "원하는 줄만 커밋", en: "Commit just these lines" },
         body: {
-          ko: "한 파일을 이것저것 고쳤어도, 지금 올릴 것만 골라 담습니다.",
+          ko: "한 파일을 이것저것 고쳤어도, 지금 커밋할 부분만 고릅니다.",
           en: "Fixed two things in one file? Commit them separately.",
         },
         image: {
@@ -1095,7 +1095,7 @@ export const apps: AppInfo[] = [
         id: "rebase",
         title: { ko: "어수선한 커밋 정리", en: "Tidy up before you share" },
         body: {
-          ko: "“임시 저장” 같은 커밋은 합치거나 빼서, 나중에 봐도 읽히는 기록으로 만듭니다.",
+          ko: "“임시 저장” 같은 커밋은 합치거나 빼서, 나중에 봐도 알아보기 쉬운 기록으로 만듭니다.",
           en: "Combine, reorder or drop those “wip” commits so your history reads well.",
         },
         image: {
@@ -1113,7 +1113,7 @@ export const apps: AppInfo[] = [
         id: "pull-request",
         title: { ko: "PR 리뷰", en: "Pull requests" },
         body: {
-          ko: "브라우저로 건너가지 않고, 바뀐 줄 사이에서 의견을 나누고 Merge까지 마칩니다.",
+          ko: "브라우저를 열지 않고, 바뀐 코드에 댓글을 달고 Merge까지 마칩니다.",
           en: "Discuss a change right where it was made, then merge it, all without switching to the browser.",
         },
         image: {
@@ -1131,7 +1131,7 @@ export const apps: AppInfo[] = [
         id: "diff-dark",
         title: { ko: "나란히 보기", en: "Side-by-side diff" },
         body: {
-          ko: "고치기 전과 뒤를 좌우에 놓고, 바뀐 낱말만 진하게 표시합니다.",
+          ko: "수정 전후를 나란히 놓고, 바뀐 부분만 진하게 표시합니다.",
           en: "Old code on the left, new on the right, with the changed words highlighted.",
         },
         image: {
@@ -1140,7 +1140,7 @@ export const apps: AppInfo[] = [
           width: 2080,
           height: 1300,
           alt: {
-            ko: "어두운 화면에서 파일 하나를 좌우로 견준 모습. 왼쪽의 지운 줄은 붉게, 오른쪽의 더한 줄은 초록으로 보이고 100에서 500으로 바뀐 숫자처럼 달라진 부분은 더 진하다. 묶음마다 Stage와 버리기 버튼이 있다.",
+            ko: "어두운 화면에서 파일 하나를 좌우로 비교한 모습. 왼쪽의 지운 줄은 붉게, 오른쪽의 더한 줄은 초록으로 보이고 100에서 500으로 바뀐 숫자처럼 달라진 부분은 더 진하다. 묶음마다 Stage와 버리기 버튼이 있다.",
             en: "One file compared side by side in dark mode. Removed lines are red on the left and added lines green on the right, with the changed parts, such as 100 becoming 500, marked more strongly. Each block has buttons to stage or discard it.",
           },
         },
@@ -1149,7 +1149,7 @@ export const apps: AppInfo[] = [
         id: "branches",
         title: { ko: "브랜치 목록", en: "Branches" },
         body: {
-          ko: "브랜치마다 올릴 커밋과 받을 커밋 수가 보여, 빠뜨린 것을 금방 압니다.",
+          ko: "브랜치마다 Push할 커밋과 Pull할 커밋 수가 보여, 빠뜨린 것을 금방 압니다.",
           en: "Each branch shows how many commits you still have to push or pull.",
         },
         image: {
@@ -1167,7 +1167,7 @@ export const apps: AppInfo[] = [
         id: "blame",
         title: { ko: "이 줄은 누가 고쳤나", en: "Who changed this line?" },
         body: {
-          ko: "Blame을 켜면 줄마다 고친 사람과 때가 나옵니다. 최근 것일수록 왼쪽 띠가 진합니다.",
+          ko: "Blame을 켜면 줄마다 수정한 사람과 시점이 나옵니다. 최근에 고친 줄일수록 왼쪽 색이 진합니다.",
           en: "Turn on Blame for a name and date beside every line. The newer the change, the darker the stripe.",
         },
         image: {
@@ -1176,7 +1176,7 @@ export const apps: AppInfo[] = [
           width: 2160,
           height: 1350,
           alt: {
-            ko: "코드 왼쪽에 줄 묶음마다 고친 사람의 이름과 때가 적혀 있다. 4일 전에 고친 줄의 파란 띠는 진하고 4개월 전에 고친 줄의 띠는 옅다. 아직 커밋하지 않은 줄은 ‘커밋 전’으로 표시된다.",
+            ko: "코드 왼쪽에 줄 묶음마다 수정한 사람과 시점이 적혀 있다. 4일 전에 고친 줄의 파란 띠는 진하고 4개월 전에 고친 줄의 띠는 옅다. 아직 커밋하지 않은 줄은 ‘커밋 전’으로 표시된다.",
             en: "Code with the author and age of each group of lines on the left. The blue strip is dark for lines changed four days ago and pale for a line changed four months ago. Lines not committed yet are labeled “Not committed”.",
           },
         },
@@ -1185,8 +1185,8 @@ export const apps: AppInfo[] = [
         id: "palette",
         title: { ko: "명령 검색", en: "Just type what you want" },
         body: {
-          ko: "단추가 어디 있는지 몰라도, 하려는 일의 이름을 치면 거기서 바로 됩니다.",
-          en: "Type “push” or a branch name and run it from there, even if you can’t find the button.",
+          ko: "버튼을 찾지 않아도, 명령을 검색해 바로 실행합니다.",
+          en: "Type “push” to push, or a branch name to switch to it. No hunting for buttons.",
         },
         image: {
           src: "/resources/apps/commitfold/features/palette-ko.webp",
@@ -1212,7 +1212,7 @@ export const apps: AppInfo[] = [
           width: 2000,
           height: 1250,
           alt: {
-            ko: "release/1.4와 main을 견준 화면. 가운데에 main에만 있는 커밋 34개의 목록이 있고, 오른쪽에 두 브랜치 이름과 바뀐 파일 45개가 폴더별로 보인다.",
+            ko: "release/1.4와 main을 비교한 화면. 가운데에 main에만 있는 커밋 34개의 목록이 있고, 오른쪽에 두 브랜치 이름과 바뀐 파일 45개가 폴더별로 보인다.",
             en: "A comparison of release/1.4 and main. The 34 commits found only on main are listed in the center, and the two branch names and 45 changed files, grouped by folder, are on the right.",
           },
         },
@@ -1224,7 +1224,7 @@ export const apps: AppInfo[] = [
           en: "Before you open a stranger’s repo",
         },
         body: {
-          ko: "저절로 실행될 수 있는 명령이 숨어 있으면 먼저 보여 주고 묻습니다.",
+          ko: "자동으로 실행될 수 있는 명령이 숨어 있으면 먼저 보여 주고 묻습니다.",
           en: "If it could run commands on your computer, you see them first and decide.",
         },
         image: {
@@ -1243,14 +1243,14 @@ export const apps: AppInfo[] = [
       {
         title: { ko: "방금 한 실수 되돌리기", en: "Undo that last mistake" },
         body: {
-          ko: "커밋, Merge, Rebase, 브랜치 삭제를 단추 하나로 방금 전으로 돌립니다. 이미 Push한 커밋은 이 단추로 되돌리지 못합니다.",
+          ko: "커밋, Merge, Rebase, 브랜치 삭제를 버튼 하나로 실행 취소합니다. 이미 Push한 커밋은 이 버튼으로 되돌리지 못합니다.",
           en: "Take back a commit, merge, rebase or branch deletion right after it happens. Commits you’ve already pushed aren’t covered.",
         },
       },
       {
         title: { ko: "그림 도움말", en: "Picture guides" },
         body: {
-          ko: "막히면 물음표를 누르세요. 첫 커밋부터 충돌 풀기까지 그림을 보며 따라 합니다.",
+          ko: "막히면 물음표를 누르세요. 첫 커밋부터 충돌 해결까지 그림을 보며 따라 합니다.",
           en: "Stuck? Follow the pictures, from your first commit to fixing a conflict.",
         },
       },
@@ -1265,23 +1265,23 @@ export const apps: AppInfo[] = [
         },
       },
       {
-        title: { ko: "지난 파일 보기", en: "Files at any commit" },
+        title: { ko: "예전 파일 보기", en: "Files at any commit" },
         body: {
-          ko: "그때의 저장소 전체를 둘러보고 필요한 파일만 가져옵니다.",
+          ko: "커밋 당시의 저장소를 둘러보고 필요한 파일만 가져옵니다.",
           en: "Browse the whole repository as it was and bring back just the files you need.",
         },
       },
       {
         title: { ko: "Force push 확인", en: "Safer force push" },
         body: {
-          ko: "원격에서 사라질 커밋을 먼저 보여 주고, 보호한 브랜치는 막습니다.",
-          en: "Before you push, see which commits the remote would lose. Protected branches are blocked.",
+          ko: "원격에서 사라질 커밋을 먼저 보여 주고, 보호된 브랜치에서는 Force push를 막습니다.",
+          en: "See which commits the remote would lose before you force push. Protected branches can’t be force pushed.",
         },
       },
       {
         title: same("Stash"),
         body: {
-          ko: "하던 일을 잠시 치워 두고, 안에 든 변경을 열어 본 뒤 꺼냅니다.",
+          ko: "작업 내용을 잠시 보관하고, 변경 사항을 확인한 뒤 다시 적용합니다.",
           en: "Set work aside, look inside it later and bring it back.",
         },
       },
@@ -1326,7 +1326,7 @@ export const apps: AppInfo[] = [
       en: "Notes that look good as you type",
     },
     summary: {
-      ko: "저장은 알아서 됩니다. 글은 내 폴더에 마크다운 파일로 남아, 나중에 이 앱을 지워도 사라지지 않습니다.",
+      ko: "저장은 자동으로 됩니다. 글은 내 폴더에 마크다운 파일로 남아, 나중에 이 앱을 지워도 사라지지 않습니다.",
       en: "Your notes save themselves as plain Markdown files in your own folder. Delete the app and they’re all still there.",
     },
     icon: "/resources/apps/nabifold/icon.webp",
@@ -1336,16 +1336,16 @@ export const apps: AppInfo[] = [
         id: "live-preview",
         title: { ko: "보이는 그대로 쓰기", en: "Write it as you’ll read it" },
         body: {
-          ko: "줄 앞에 #을 붙이면 바로 제목이 됩니다. 마크다운 기호는 커서를 놓은 곳에만 보입니다.",
-          en: "Put a # in front of a line and it’s a heading. You only see the symbols where your cursor is.",
+          ko: "줄 앞에 #을 쓰고 한 칸 띄우면 바로 제목이 됩니다. 마크다운 기호는 커서가 있는 곳에만 보입니다.",
+          en: "Start a line with # and a space, and it’s a heading. You only see the symbols where your cursor is.",
         },
         image: {
           src: "/resources/apps/nabifold/features/live-preview.webp",
           width: 2400,
           height: 1500,
           alt: {
-            ko: "노트 창. 왼쪽에 폴더 목록, 위에 탭 셋, 오른쪽에 개요가 있다. 속성, 제목, 할 일은 꾸민 모습이고 커서가 놓인 콜아웃만 원문으로 보인다.",
-            en: "A note window with a folder list on the left, three tabs on top and an outline on the right. Properties, headings and tasks are formatted; only the callout holding the cursor shows its Markdown.",
+            ko: "노트 창. 왼쪽에 폴더 목록, 위에 탭 셋, 오른쪽에 개요가 있다. 속성, 제목, 할 일에는 서식이 적용되고 커서가 놓인 콜아웃만 원문으로 보인다.",
+            en: "A note window with a folder list on the left, three tabs on top and an outline on the right. Properties, headings and tasks are formatted; only the callout with the cursor in it shows its Markdown.",
           },
         },
       },
@@ -1353,7 +1353,7 @@ export const apps: AppInfo[] = [
         id: "rename",
         title: { ko: "따라 바뀌는 링크", en: "Links that keep up" },
         body: {
-          ko: "노트 이름을 바꾸면, [[ ]]로 이은 다른 노트의 링크까지 한꺼번에 고쳐 줍니다.",
+          ko: "노트 이름을 바꾸면, 다른 노트의 [[ ]] 링크도 새 이름으로 바뀝니다.",
           en: "Rename a note and every [[link]] to it is updated for you.",
         },
         image: {
@@ -1368,9 +1368,9 @@ export const apps: AppInfo[] = [
       },
       {
         id: "outside-changes",
-        title: { ko: "쓰던 글이 덮이지 않게", en: "No silent overwrites" },
+        title: { ko: "쓰던 글이 덮어써지지 않게", en: "No silent overwrites" },
         body: {
-          ko: "쓰는 사이 다른 앱이 같은 파일을 고치면 저장을 멈추고 어느 쪽을 남길지 묻습니다.",
+          ko: "쓰는 동안 다른 앱이 같은 파일을 고치면 저장을 멈추고 어느 쪽을 남길지 묻습니다.",
           en: "If another app edits your open note, saving pauses until you pick a version.",
         },
         image: {
@@ -1378,16 +1378,16 @@ export const apps: AppInfo[] = [
           width: 2400,
           height: 1500,
           alt: {
-            ko: "쓰던 노트 위에 노란 띠가 떠서, 디스크 내용으로 다시 불러올지 내 편집을 유지할지 단추 두 개로 묻는다.",
+            ko: "쓰던 노트 위에 노란 띠가 뜨고, 파일을 다시 불러올지 편집 내용을 유지할지 고르는 버튼 두 개가 있다.",
             en: "A yellow bar above the note offers two buttons: reload the version on disk, or keep your own edits.",
           },
         },
       },
       {
         id: "wikilinks",
-        title: { ko: "노트끼리 잇기", en: "Link your notes" },
+        title: { ko: "노트끼리 연결하기", en: "Link your notes" },
         body: {
-          ko: "[[ 를 치고 이름을 고르면, 다음부터는 한 번 눌러 그 노트로 건너갑니다.",
+          ko: "[[ 를 치고 이름을 고르면, 다음부터는 클릭 한 번으로 그 노트로 이동합니다.",
           en: "Type [[ and pick a note. From then on, one click takes you there.",
         },
         image: {
@@ -1407,8 +1407,8 @@ export const apps: AppInfo[] = [
           en: "Tables and flowcharts from text",
         },
         body: {
-          ko: "그림 도구를 열지 않아도, 마크다운과 머메이드로 적으면 노트 안에 바로 그려집니다.",
-          en: "Type them in Markdown or Mermaid and they’re drawn right in the note.",
+          ko: "표는 마크다운, 순서도는 Mermaid로 적으면 노트 안에 바로 그려집니다.",
+          en: "Write tables in Markdown and flowcharts in Mermaid, and they’re drawn right in the note.",
         },
         image: {
           src: "/resources/apps/nabifold/features/diagrams.webp",
@@ -1424,7 +1424,7 @@ export const apps: AppInfo[] = [
         id: "split",
         title: { ko: "화면 분할과 탭", en: "Split view and tabs" },
         body: {
-          ko: "노트 두 개를 나란히 펴고, 양쪽에 여러 노트를 열어 둡니다.",
+          ko: "노트 두 개를 나란히 놓고, 양쪽에 탭을 여러 개 열어 둡니다.",
           en: "Put two notes side by side and keep more of them open on each side.",
         },
         image: {
@@ -1441,7 +1441,7 @@ export const apps: AppInfo[] = [
         id: "search",
         title: { ko: "전체 검색", en: "Search every note" },
         body: {
-          ko: "어디에 적었는지 잊었어도, 찾는 말이 든 줄을 모아 보여 주고 누르면 그 자리로 갑니다.",
+          ko: "어디에 적었는지 잊었어도, 검색어가 있는 줄을 모아 보여 주고 누르면 바로 이동합니다.",
           en: "When you forget where you wrote something, search every note at once and click to jump to the line.",
         },
         image: {
@@ -1458,7 +1458,7 @@ export const apps: AppInfo[] = [
         id: "quick-open",
         title: { ko: "빠른 열기", en: "Quick open" },
         body: {
-          ko: "이름 몇 글자로 노트를 찾아 가고, 없으면 그 자리에서 새로 만듭니다.",
+          ko: "이름 몇 글자로 노트를 찾아 열고, 없으면 바로 새로 만듭니다.",
           en: "Type a few letters of a name to jump to a note, or create it if it does not exist yet.",
         },
         image: {
@@ -1473,7 +1473,7 @@ export const apps: AppInfo[] = [
       },
       {
         id: "images",
-        title: { ko: "그림 붙여 넣기", en: "Paste pictures" },
+        title: { ko: "이미지 붙여넣기", en: "Paste pictures" },
         body: {
           ko: "복사한 이미지를 파일로 저장해 본문에 보여 줍니다. 옵시디언의 첨부 폴더 설정도 따릅니다.",
           en: "Pasted images are saved as files and shown in the note. In an Obsidian vault, they go to the attachments folder you already use.",
@@ -1500,7 +1500,7 @@ export const apps: AppInfo[] = [
           width: 1920,
           height: 1200,
           alt: {
-            ko: "“모종 나눔” 회의록이 새로 열려 있다. 날짜와 일시가 채워져 있고 참석자, 안건, 논의 내용 칸이 이어진다.",
+            ko: "“모종 나눔” 회의록이 새로 열려 있다. 날짜와 시각이 채워져 있고 참석자, 안건, 논의 내용 칸이 이어진다.",
             en: "A new set of meeting notes with the date and time filled in, followed by sections for attendees, agenda and discussion.",
           },
         },
@@ -1509,24 +1509,24 @@ export const apps: AppInfo[] = [
         id: "code",
         title: { ko: "코드 블록", en: "Code blocks" },
         body: {
-          ko: "언어에 맞게 색을 입히고, 단추 하나로 복사합니다.",
-          en: "Syntax is colored for each language, and one button copies the whole thing.",
+          ko: "언어에 맞게 색을 입히고, 버튼 하나로 복사합니다.",
+          en: "Syntax highlighting for each language, and one button to copy the whole block.",
         },
         image: {
           src: "/resources/apps/nabifold/features/code.webp",
           width: 2400,
           height: 1500,
           alt: {
-            ko: "물 줄 날을 셈하는 파이썬 코드가 색을 입힌 채 노트에 들어 있고, 오른쪽 위에 복사 단추가 있다.",
+            ko: "물 줄 날을 계산하는 파이썬 코드에 구문별 색상이 적용되어 있고, 오른쪽 위에 복사 버튼이 있다.",
             en: "Colored Python code for working out watering days inside a note, with a copy button at the top right.",
           },
         },
       },
       {
         id: "dark",
-        title: { ko: "어두운 화면", en: "Dark theme" },
+        title: { ko: "다크 모드", en: "Dark theme" },
         body: {
-          ko: "아래쪽 단추 하나로 밝은 테마와 오갑니다.",
+          ko: "아래쪽 버튼으로 라이트·다크 모드를 바꿉니다.",
           en: "Switch to light and back with one button at the bottom of the window.",
         },
         image: {
@@ -1558,21 +1558,21 @@ export const apps: AppInfo[] = [
       {
         title: { ko: "개요와 즐겨찾기", en: "Outline and favorites" },
         body: {
-          ko: "제목을 눌러 그 자리로 가고, 자주 여는 노트를 따로 모아 둡니다.",
+          ko: "제목을 눌러 그 위치로 이동하고, 자주 여는 노트를 따로 모아 둡니다.",
           en: "Click a heading to jump to it, and keep your most-used notes close by.",
         },
       },
       {
         title: { ko: "웹 이미지", en: "Web images" },
         body: {
-          ko: "단추를 눌러야 불러와서, 노트를 여는 것만으로는 바깥에 접속하지 않습니다.",
+          ko: "버튼을 눌러야 이미지를 불러오므로, 노트를 열기만 해서는 외부에 접속하지 않습니다.",
           en: "They load only when you click, so opening a note does not contact other sites.",
         },
       },
       {
         title: { ko: "HTML 파일 보기", en: "HTML files" },
         body: {
-          ko: "노트와 함께 둔 웹 문서를 탭에서 봅니다.",
+          ko: "노트와 함께 저장한 웹 문서를 탭에서 봅니다.",
           en: "Web pages saved alongside your notes open in a tab.",
         },
       },
@@ -1625,8 +1625,8 @@ export const apps: AppInfo[] = [
         id: "endless",
         title: { ko: "무한 모드", en: "Ten waves, one more path" },
         body: {
-          ko: "열 웨이브를 막을 때마다 적이 오는 길이 하나 더 열립니다. 이번에는 어디까지 버틸까요?",
-          en: "In Endless mode, hold out for ten waves and enemies find a new way in. How many can you defend at once?",
+          ko: "10웨이브를 막을 때마다 적이 오는 길이 하나 더 열립니다. 이번에는 어디까지 버틸까요?",
+          en: "In Endless mode, enemies get a new way in every ten waves. How many can you defend at once?",
         },
         image: {
           src: "/resources/apps/proxy/features/endless.webp",
@@ -1643,7 +1643,7 @@ export const apps: AppInfo[] = [
         id: "title",
         title: { ko: "두 가지 모드", en: "Two modes" },
         body: {
-          ko: "카드로 겨루는 무한 모드와 95개 작전을 잇는 스토리 가운데 고릅니다.",
+          ko: "카드를 쓰는 무한 모드와 95개 작전의 스토리 모드 중 고릅니다.",
           en: "Build from cards in Endless, or follow a story across 95 operations.",
         },
         image: {
@@ -1652,7 +1652,7 @@ export const apps: AppInfo[] = [
           width: 1920,
           height: 1080,
           alt: {
-            ko: "첫 화면. 네온 글자로 쓴 PROXY 아래에 무한 모드와 스토리 단추가 나란히 있고, 뒤로 고리를 두른 행성이 보인다.",
+            ko: "첫 화면. 네온 글자로 쓴 PROXY 아래에 무한 모드와 스토리 버튼이 나란히 있고, 뒤로 고리를 두른 행성이 보인다.",
             en: "The title screen. Endless Mode and Story buttons sit below PROXY in neon letters, with a ringed planet behind.",
           },
         },
@@ -1661,7 +1661,7 @@ export const apps: AppInfo[] = [
         id: "draft",
         title: { ko: "첫 카드부터 갈림길", en: "Your first three towers" },
         body: {
-          ko: "세 장 가운데 한 장씩, 세 번. 무엇을 집었는지에 따라 이번 판이 달라집니다.",
+          ko: "세 장 중 한 장씩, 세 번. 무엇을 골랐는지에 따라 이번 판이 달라집니다.",
           en: "Choose one of three cards, three times, and make the most of what you’re dealt.",
         },
         image: {
@@ -1689,7 +1689,7 @@ export const apps: AppInfo[] = [
           height: 1080,
           alt: {
             ko: "두 번째 웨이브를 막은 뒤의 상점. 5골드짜리 카드 네 장이 놓여 있고, 오른쪽 위에 가진 골드 200과 다음 이자가 적혀 있다.",
-            en: "The shop after wave 2. Four cards cost 5 gold each, and the top right shows 200 gold and the next interest.",
+            en: "The shop after wave 2. Four cards cost 5 gold each, and the top right shows 200 gold and the next interest payout.",
           },
         },
       },
@@ -1700,7 +1700,7 @@ export const apps: AppInfo[] = [
           en: "Seven commanders, seven rulebooks",
         },
         body: {
-          ko: "성장 트리에서 일곱 명을 엽니다. 페로를 데려가면 상점 대신 웨이브마다 무작위 카드가 옵니다.",
+          ko: "성장 트리에서 지휘관 일곱 명을 해금합니다. 페로를 고르면 상점 대신 웨이브마다 랜덤 카드가 나옵니다.",
           en: "Unlock them in the growth tree. Take Pero and you get random cards every wave instead of a shop.",
         },
         image: {
@@ -1718,8 +1718,8 @@ export const apps: AppInfo[] = [
         id: "tree",
         title: { ko: "져도 남는 능력", en: "Lose the run, keep the upgrades" },
         body: {
-          ko: "무한 모드에서 한번 연 능력은 다음 판에도 그대로입니다. 모두 277칸입니다.",
-          en: "Whatever you unlock in Endless is yours for the next run. There are 277 upgrades in all.",
+          ko: "무한 모드에서 해금한 능력은 다음 판에도 유지됩니다. 성장 트리는 총 277칸입니다.",
+          en: "Upgrades you unlock in Endless carry over to the next run. There are 277 in all.",
         },
         image: {
           src: "/resources/apps/proxy/features/tree.webp",
@@ -1727,7 +1727,7 @@ export const apps: AppInfo[] = [
           width: 1920,
           height: 1080,
           alt: {
-            ko: "성장 트리. 가운데에서 무기고, 모듈, 정비, 보급, 행운, 지휘 여섯 갈래가 뻗어 나가고, 연 칸은 색으로 빛난다.",
+            ko: "성장 트리. 가운데에서 무기고, 모듈, 정비, 보급, 행운, 지휘 여섯 갈래가 뻗어 나가고, 해금한 칸은 색으로 빛난다.",
             en: "The growth tree. Six branches, Arsenal, Modules, Tuning, Supply, Luck and Command, spread from the center, with unlocked nodes lit in color.",
           },
         },
@@ -1754,7 +1754,7 @@ export const apps: AppInfo[] = [
         id: "map",
         title: { ko: "작전 지도", en: "Operations" },
         body: {
-          ko: "이어진 작전을 하나씩 열고, 나올 적을 떠나기 전에 살핍니다.",
+          ko: "작전을 하나씩 해금하고, 어떤 적이 나오는지 출격 전에 확인합니다.",
           en: "Clear operations one by one, and check which enemies are waiting before you launch.",
         },
         image: {
@@ -1772,7 +1772,7 @@ export const apps: AppInfo[] = [
         id: "lab",
         title: { ko: "연구소", en: "Tech lab" },
         body: {
-          ko: "잘못 골라도 손해가 없습니다. 스토리에서 받은 별은 언제든 모두 돌려받아 다시 씁니다.",
+          ko: "잘못 골라도 손해가 없습니다. 스토리에서 얻은 별은 언제든 모두 돌려받아 다시 쓸 수 있습니다.",
           en: "Spend the stars you earn in the story, and take them all back any time to try something else.",
         },
         image: {
@@ -1798,7 +1798,7 @@ export const apps: AppInfo[] = [
       {
         title: { ko: "보스와 특수한 적", en: "Bosses and special enemies" },
         body: {
-          ko: "숨는 적, 장갑을 두른 적, 보호막을 친 적이 차례로 나옵니다.",
+          ko: "은신하는 적, 장갑을 두른 적, 보호막을 친 적이 차례로 나옵니다.",
           en: "Stealth, armored and shielded enemies join in as the waves go on.",
         },
       },
@@ -1867,7 +1867,7 @@ export const apps: AppInfo[] = [
         title: { ko: "공놀이", en: "Ice soccer" },
         body: {
           ko: "주황과 파랑으로 편을 갈라, 세 골을 먼저 넣으면 이깁니다.",
-          en: "Split into orange and blue. First to three goals wins.",
+          en: "Split into orange and blue teams. First to three goals wins.",
         },
         image: {
           src: "/resources/apps/ddengkun-world/features/ball.webp",
@@ -1900,8 +1900,8 @@ export const apps: AppInfo[] = [
         id: "aurora",
         title: { ko: "대답하는 오로라", en: "The sky that answers" },
         body: {
-          ko: "메뉴에서 하늘을 밤으로 바꾸고 놀다 보면 이따금 크게 뜹니다. 그때 꽥 하고 부르면 그쪽 빛이 물결칩니다.",
-          en: "Set the sky to night, and now and then it fills the view. Honk at it and the light ripples back.",
+          ko: "메뉴에서 하늘을 밤으로 바꾸고 놀다 보면 가끔 크게 뜹니다. 그때 펭귄이 꽥 하고 울면 그쪽 빛이 물결칩니다.",
+          en: "Set the sky to night, and now and then an aurora fills it. Honk, and the light ripples back.",
         },
         image: {
           src: "/resources/apps/ddengkun-world/features/aurora.webp",
@@ -1968,7 +1968,7 @@ export const apps: AppInfo[] = [
         id: "toybox",
         title: { ko: "장난감 방", en: "Toy room" },
         body: {
-          ko: "떨어지는 구슬을 몸과 부리로 밀어 제 컵에 넣습니다.",
+          ko: "떨어지는 구슬을 몸과 부리로 밀어 자기 컵에 넣습니다.",
           en: "Push falling marbles into your own cup with your body and beak.",
         },
         image: {
@@ -1993,7 +1993,7 @@ export const apps: AppInfo[] = [
       {
         title: { ko: "비밀", en: "Secrets" },
         body: {
-          ko: "맵마다 열 가지가 숨어 있고, 일곱을 찾으면 다른 맵으로 가는 문이 열립니다.",
+          ko: "맵마다 비밀 열 가지가 숨어 있고, 일곱 개를 찾으면 다른 맵으로 가는 문이 열립니다.",
           en: "Each map hides ten. Find seven and the gate to the other maps opens.",
         },
       },
@@ -2016,7 +2016,7 @@ export const apps: AppInfo[] = [
       {
         label: { ko: "인원", en: "Players" },
         value: {
-          ko: "혼자, 또는 친구와 네 명까지",
+          ko: "혼자 또는 친구와 총 4명까지",
           en: "One, or up to four with friends",
         },
       },
