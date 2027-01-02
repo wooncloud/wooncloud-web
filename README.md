@@ -28,13 +28,15 @@
 
 ## 앱을 더하거나 내놓기
 
-`src/lib/data/apps.ts`에 앱을 한 덩어리 더하면 앱 페이지, 홈 목록, sitemap, 문의 선택지, `/apps/<slug>/download`, `/apps/<slug>/latest.json`이 함께 생깁니다. 글은 `{ ko, en }`으로 두 언어를 함께 적습니다. 아이콘은 여백 없이 꽉 찬 정사각형 webp(한 변 400px 이상)로 두고, 모서리는 한 변의 22.6%로 둥글립니다. 기능 화면은 16:10 webp(가로 1920px 이상)로 `public/resources/apps/<slug>/features/<기능 id>.webp`에 두고, 보여 줄 차례대로 `features`에 적습니다. 첫 번째가 가장 크고 뒤로 갈수록 작아집니다. 홈에 놓을 한 장은 `home`에 그 `id`로 적습니다. 이미 배포한 화면을 바꿀 때는 파일 이름도 바꿉니다. 같은 이름이면 서버와 브라우저가 옛 그림을 몇 시간 더 보여 줄 수 있습니다. `release`를 적고 `status`를 `"released"`로 바꾸면 다운로드가 열립니다. 직접 나눠 주는 앱은 `release`에 GitHub 저장소와 파일 이름을, 앱스토어에 낸 앱은 앱스토어 주소를 적습니다.
+`src/lib/data/apps.ts`에 앱을 한 덩어리 더하면 앱 페이지, 홈 목록, sitemap, 문의 선택지, `/apps/<slug>/download`, `/apps/<slug>/latest.json`이 함께 생깁니다. 글은 `{ ko, en }`으로 두 언어를 함께 적습니다. 아이콘은 여백 없이 꽉 찬 정사각형 webp(한 변 400px 이상)로 두고, 모서리는 한 변의 22.6%로 둥글립니다. 기능 화면은 16:10 webp(가로 1920px 이상)로 `public/resources/apps/<slug>/features/<기능 id>.webp`에 두고, 보여 줄 차례대로 `features`에 적습니다. 화면 속 글이 언어마다 다르면 영어로 찍은 것을 `<기능 id>-en.webp`로 두고 `en`에 적습니다. 첫 번째가 가장 크고 뒤로 갈수록 작아집니다. 홈에 놓을 한 장은 `home`에 그 `id`로 적습니다. 이미 배포한 화면을 바꿀 때는 파일 이름도 바꿉니다(예: `arrange.webp`를 `arrange-ko.webp`로). 같은 이름이면 서버와 브라우저가 옛 그림을 몇 시간 더 보여 줄 수 있습니다. `release`를 적고 `status`를 `"released"`로 바꾸면 다운로드가 열립니다. 직접 나눠 주는 앱은 `release`에 GitHub 저장소와 파일 이름을, 앱스토어에 낸 앱은 앱스토어 주소를 적습니다.
 
 윈도우용은 Microsoft Store로 냅니다. `release.windows`에 스토어 주소를, `os.windows`에 돌아가는 윈도우를 함께 적습니다. 스토어에서 누구나 받을 수 있게 된 뒤에 적어야 다운로드가 끊기지 않습니다. `/apps/<slug>/download`는 누른 사람의 운영체제에 맞는 곳으로 보내고, `?os=mac`이나 `?os=windows`를 붙이면 그것을 따릅니다.
 
 Google AdSense 광고는 포트폴리오에서만 부릅니다(`src/lib/ads.ts`). 다운로드 단추처럼 꾸민 광고가 진짜 단추 곁에 뜰 수 있어, 홈과 앱, 문의에는 부르지 않습니다.
 
-브라우저에서 바로 하는 게임은 `game: true`, `status: "web"`으로 적고 `url`에 게임의 주소를 언어마다 적습니다. 홈에서는 앱과 나누어 "게임"에 놓입니다. "바로 하기"는 `/apps/<slug>/play`를 거쳐 게임을 새 탭에 엽니다. 게임 화면은 16:9 webp(1920×1080)로 둡니다. 화면 속 글이 언어마다 다르면 영어로 찍은 것을 `<기능 id>-en.webp`로 두고 `en`에 적습니다. `og`에는 링크를 나눌 때 보일 그림(1200×630 jpg)을 적습니다. 어드민이 이름과 아이콘을 보여 주려면 `admin/shared/apps.ts`에도 더합니다.
+브라우저에서 바로 하는 게임은 `game: true`, `status: "web"`으로 적고 `url`에 게임의 주소를 언어마다 적습니다. 홈에서는 앱과 나누어 "게임"에 놓입니다. "바로 하기"는 `/apps/<slug>/play`를 거쳐 게임을 새 탭에 엽니다. 게임 화면은 16:9 webp(1920×1080)로 둡니다. `og`에는 링크를 나눌 때 보일 그림(1200×630 jpg)을 적습니다. 어드민이 이름과 아이콘을 보여 주려면 `admin/shared/apps.ts`에도 더합니다.
+
+그림은 크기마다 처음 부를 때 서버가 만들고, 그 사이 방문자가 기다립니다. 그림을 더하거나 바꿔 배포한 뒤에는 `node scripts/warm-images.mjs`로 미리 불러 둡니다.
 
 앱 목록은 홈에 있습니다. `/apps`와 `/en/apps`는 홈으로 넘깁니다.
 
@@ -43,6 +45,8 @@ Google AdSense 광고는 포트폴리오에서만 부릅니다(`src/lib/ads.ts`)
 ## 언어와 테마
 
 한국어 주소에는 아무것도 붙이지 않고(`/support`) 영어 주소에는 `/en`을 붙입니다(`/en/support`). 페이지는 모두 `src/app/[lang]`에 있고, `next.config.mjs`의 rewrites가 한국어 주소를 안쪽의 `/ko`로 잇습니다. 사이트 안의 링크는 `src/components/LangLink.tsx`를 씁니다.
+
+한국어 주소로 들어와도 브라우저에서 가장 앞에 둔 언어가 한국어가 아니면 영어 페이지로 보냅니다(`next.config.mjs`의 `wantsEnglish`). 헤더에서 언어를 고르면 `lang` 쿠키로 기억하고 그것을 먼저 따릅니다. 언어를 말하지 않는 검색 로봇과 파일, API, 설치된 앱이 부르는 주소는 보내지 않습니다.
 
 라이트와 다크는 처음에 기기 설정을 따르고, 헤더에서 고르면 그것을 기억합니다. 언어도 헤더에서 바꿉니다. 색은 `src/app/globals.css`의 변수로 정하고, 회색은 모두 무채색입니다.
 

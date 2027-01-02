@@ -17,11 +17,11 @@ export const ogImage: Record<Lang, string> = {
   en: `${SITE_URL}/og-image-en.png`,
 };
 
-/** 같은 내용의 다른 언어 페이지. path 는 언어를 붙이지 않은 주소다 */
+/** 같은 내용의 다른 언어 페이지. 한국어도 영어도 아니면 영어를 보인다. path 는 언어를 붙이지 않은 주소다 */
 export const languageAlternates = (path: string) => ({
   ko: langPath("ko", path),
   en: langPath("en", path),
-  "x-default": langPath("ko", path),
+  "x-default": langPath("en", path),
 });
 
 interface PageMetadata {

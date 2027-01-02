@@ -27,7 +27,7 @@ const text: Record<
   ko: {
     title: "개인정보 처리방침",
     description: "운구름의 앱과 이 사이트가 다루는 정보입니다.",
-    since: "2027년 1월 1일부터",
+    since: "2027년 1월 2일부터",
     sections: [
       {
         title: "앱",
@@ -51,6 +51,7 @@ const text: Record<
         title: "방문 기록",
         body: [
           "본 페이지와 언어, 들어온 사이트나 링크, 나라, 기기와 브라우저의 종류, 앱을 다운로드하거나 게임을 연 횟수를 남깁니다. 이 기록에는 쿠키를 쓰지 않습니다. 400일이 지나면 지웁니다.",
+          "헤더에서 언어를 고르면 그 언어를 쿠키로 1년 동안 기억합니다.",
           "같은 날 다시 온 사람을 한 명으로 세려고 IP 주소와 브라우저 정보로 날마다 바뀌는 값을 만들어 함께 남깁니다. IP 주소는 저장하지 않습니다.",
           "사이트에서 오류가 나면 이메일이나 번호처럼 보이는 글을 지운 오류 내용을 남깁니다.",
         ],
@@ -80,7 +81,7 @@ const text: Record<
     title: "Privacy",
     description:
       "What wooncloud’s apps and this site do with your information.",
-    since: "In effect from January 1, 2027",
+    since: "In effect from January 2, 2027",
     sections: [
       {
         title: "Apps",
@@ -90,7 +91,7 @@ const text: Record<
           "Apps from the Microsoft Store are updated by the Store and do not send this. Microsoft handles install and error information, and wooncloud sees the statistics, error reports and reviews the Store provides.",
           "On Windows, the apps use Microsoft Edge WebView2 to show their windows. WebView2 sends diagnostic data to Microsoft. You can turn off the optional part in Windows Settings under Diagnostics & feedback.",
           "If you use AI features, the content they need goes to the AI service you connected, under that service’s own policy.",
-          "Commitfold connects on its own to the server that hosts the repository you open, such as GitHub, to check for new changes and pull requests. It uses the Git and GitHub CLI sign-in already on your computer, and wooncloud does not receive any of it. You can turn off checking for new changes with “자동 Fetch” (auto fetch) in Settings.",
+          "Commitfold connects on its own to the server that hosts the repository you open, such as GitHub, to check for new changes and pull requests. It uses the Git and GitHub CLI sign-in already on your computer, and wooncloud does not receive any of it. You can turn off checking for new changes with “Auto fetch” in Settings.",
           "If you view an image or page from the web in an app, that site can see your IP address.",
         ],
       },
@@ -104,6 +105,7 @@ const text: Record<
         title: "Visits",
         body: [
           "The site records pages viewed and their language, the site or link you came from, your country, the type of device and browser, app downloads and game launches. These records use no cookies and are deleted after 400 days.",
+          "If you pick a language in the header, a cookie remembers it for one year.",
           "To count someone who returns the same day only once, a value made from the IP address and browser details is recorded too. It changes every day, and the IP address itself is not stored.",
           "If the site hits an error, the error text is saved with anything that looks like an email or number removed.",
         ],

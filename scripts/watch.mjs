@@ -165,7 +165,8 @@ const get = (url, method = "GET") =>
   fetch(url, {
     method,
     redirect: "manual",
-    headers: { "user-agent": AGENT },
+    // 한국어가 아니면 한국어 주소가 영어 페이지로 넘긴다
+    headers: { "user-agent": AGENT, "accept-language": "ko" },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
 

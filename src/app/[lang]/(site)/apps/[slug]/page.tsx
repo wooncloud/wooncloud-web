@@ -17,6 +17,7 @@ import {
 } from "@/lib/data/apps";
 import { langPath, type Lang } from "@/lib/i18n";
 import { generatePageMetadata, SITE_URL } from "@/lib/metadata";
+import { preview } from "@/lib/preview";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -153,13 +154,19 @@ export default async function AppPage({ params }: Props) {
       </header>
 
       <Lightbox
-        shots={app.features.map(({ id, title, body, image }) => ({
-          ...localImage(image, lang),
-          id,
-          alt: image.alt[lang],
-          title: title[lang],
-          body: body[lang],
-        }))}
+        shots={await Promise.all(
+          app.features.map(async ({ id, title, body, image }) => {
+            const local = localImage(image, lang);
+            return {
+              ...local,
+              id,
+              alt: image.alt[lang],
+              title: title[lang],
+              body: body[lang],
+              preview: await preview(local.src),
+            };
+          }),
+        )}
       >
         <h2 className="sr-only">{t.features}</h2>
         <figure className="mt-12 md:mt-16">

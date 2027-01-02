@@ -111,6 +111,13 @@ const KOREAN_UI = {
   only: "en" as const,
 };
 
+/** 앱의 화면이 영어와 한국어로 나온다. 영어 그림(image.en)을 더할 때 KOREAN_UI 를 이것으로 바꾼다 */
+const ENGLISH_UI = {
+  label: { ko: "화면 언어", en: "App languages" },
+  value: { ko: "한국어, 영어", en: "English, Korean" },
+  only: "en" as const,
+};
+
 export const apps: AppInfo[] = [
   {
     slug: "sorifold",
@@ -140,7 +147,8 @@ export const apps: AppInfo[] = [
           en: "Add an instrument wherever it feels empty, and drag clips to move or stretch them.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/arrange.webp",
+          src: "/resources/apps/sorifold/features/arrange-ko.webp",
+          en: "/resources/apps/sorifold/features/arrange-en.webp",
           width: 2560,
           height: 1600,
           alt: {
@@ -157,11 +165,12 @@ export const apps: AppInfo[] = [
           en: "Every instrument opens up, so you can layer sounds and drag the curves until it sounds the way you want.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/sound.webp",
+          src: "/resources/apps/sorifold/features/sound-ko.webp",
+          en: "/resources/apps/sorifold/features/sound-en.webp",
           width: 2176,
           height: 1360,
           alt: {
-            ko: "소리를 만드는 화면. ‘새벽 벽’ 악기의 파형과 스펙트럼 아래에 톱니와 금관 레이어의 파형, 엔벨로프, 필터 그래프가 있고, 맨 아래에 건반이 있다.",
+            ko: "소리를 만드는 화면. ‘Dawn wall’ 악기의 파형과 스펙트럼 아래에 톱니와 금관 레이어의 파형, 엔벨로프, 필터 그래프가 있고, 맨 아래에 건반이 있다.",
             en: "The Sound view. An instrument’s waveform and spectrum sit above its two layers, each with waveform, envelope and filter graphs. A keyboard runs along the bottom.",
           },
         },
@@ -174,7 +183,8 @@ export const apps: AppInfo[] = [
           en: "Try anything, then return to the version you liked. When the AI changes something, it leaves a note saying why.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/history.webp",
+          src: "/resources/apps/sorifold/features/history-ko.webp",
+          en: "/resources/apps/sorifold/features/history-en.webp",
           width: 2176,
           height: 1360,
           alt: {
@@ -191,7 +201,8 @@ export const apps: AppInfo[] = [
           en: "Notes that don’t fit get a red outline, so you can write a melody before you know any theory.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/notes.webp",
+          src: "/resources/apps/sorifold/features/notes-ko.webp",
+          en: "/resources/apps/sorifold/features/notes-en.webp",
           width: 2176,
           height: 1360,
           alt: {
@@ -208,7 +219,8 @@ export const apps: AppInfo[] = [
           en: "Click a chord your AI wrote to see others that belong in the same key.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/chords.webp",
+          src: "/resources/apps/sorifold/features/chords-ko.webp",
+          en: "/resources/apps/sorifold/features/chords-en.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -225,12 +237,13 @@ export const apps: AppInfo[] = [
           en: "From piano and harp to the Korean gayageum. Click one to hear it.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/instruments.webp",
+          src: "/resources/apps/sorifold/features/instruments-ko.webp",
+          en: "/resources/apps/sorifold/features/instruments-en.webp",
           width: 1920,
           height: 1200,
           alt: {
             ko: "밝은 테마에서 연 악기 목록. 나일론 기타, 통기타, 우쿨렐레, 하프, 가야금이 짧은 설명과 함께 있고, 뒤로 구성 화면이 보인다.",
-            en: "The instrument list in the light theme. Nylon guitar, steel guitar, ukulele, harp and gayageum appear with short descriptions over the Arrange view.",
+            en: "The instrument list in the light theme. Nylon guitar, steel-string guitar, ukulele, harp and gayageum appear with short descriptions over the Arrange view.",
           },
         },
       },
@@ -242,7 +255,8 @@ export const apps: AppInfo[] = [
           en: "Click out a beat, one drum per row, and set how hard each hit lands.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/drums.webp",
+          src: "/resources/apps/sorifold/features/drums-ko.webp",
+          en: "/resources/apps/sorifold/features/drums-en.webp",
           width: 2176,
           height: 1360,
           alt: {
@@ -259,7 +273,8 @@ export const apps: AppInfo[] = [
           en: "Chain any of 15 in the order you like, including EQ, compression and reverb.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/effects.webp",
+          src: "/resources/apps/sorifold/features/effects-ko.webp",
+          en: "/resources/apps/sorifold/features/effects-en.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -276,7 +291,8 @@ export const apps: AppInfo[] = [
           en: "Set volume, panning and reverb for each track and watch the meters as it plays.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/mix.webp",
+          src: "/resources/apps/sorifold/features/mix-ko.webp",
+          en: "/resources/apps/sorifold/features/mix-en.webp",
           width: 2560,
           height: 1600,
           alt: {
@@ -293,12 +309,13 @@ export const apps: AppInfo[] = [
           en: "See each track’s path through its effects to the master, and where it sits in the mix.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/signal.webp",
+          src: "/resources/apps/sorifold/features/signal-ko.webp",
+          en: "/resources/apps/sorifold/features/signal-en.webp",
           width: 1920,
           height: 1200,
           alt: {
-            ko: "곡의 신호를 펼친 화면. 왼쪽에 트랙 여덟 개가 색깔 선으로 마스터에 모이고, 오른쪽에 악기마다 차지한 음역과 좌우 폭이 겹친 네모로 그려져 있다.",
-            en: "The song’s signal map. Eight tracks run as colored lines into the master on the left. On the right, overlapping boxes show each instrument’s frequency range and stereo width.",
+            ko: "곡의 신호를 펼친 화면. 왼쪽에 트랙 열아홉 개가 색깔 선으로 마스터에 모이고, 오른쪽에 악기마다 차지한 음역과 좌우 폭이 겹친 네모로 그려져 있다.",
+            en: "The song’s signal map. Nineteen tracks run as colored lines into the master on the left. On the right, overlapping boxes show each instrument’s frequency range and stereo width.",
           },
         },
       },
@@ -306,16 +323,17 @@ export const apps: AppInfo[] = [
         id: "check",
         title: { ko: "고칠 곳 찾기", en: "When something sounds off" },
         body: {
-          ko: "어딘가 어색한데 이유를 모를 때, 따라 부르기 어려운 가락이나 너무 쨍한 소리를 짚고 고치는 법도 알려 줍니다.",
-          en: "It points to a melody that’s hard to sing or a mix that’s too bright, and suggests a fix. In Korean for now.",
+          ko: "어딘가 어색한데 이유를 모를 때, 서로 안 맞는 음이나 너무 쨍한 소리를 짚고 고치는 법도 알려 줍니다.",
+          en: "It points out notes that clash or a mix that’s too bright, and suggests a fix.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/check.webp",
+          src: "/resources/apps/sorifold/features/check-ko.webp",
+          en: "/resources/apps/sorifold/features/check-en.webp",
           width: 1920,
           height: 1200,
           alt: {
-            ko: "곡을 검사한 결과 창. 94점 아래에 가락과 밝기에서 고칠 것 세 가지와 고치는 방법이 있고, 통과한 것이 107가지라고 적혀 있다.",
-            en: "The song check results. Under a score of 94, it lists three things to fix in the melody and brightness, how to fix them, and 107 results that passed.",
+            ko: "곡을 검사한 결과 창. 83점 아래에 서로 안 맞는 음과 밝기까지 고칠 것 두 가지가 고치는 방법과 함께 있고, 통과한 것이 117가지라고 적혀 있다.",
+            en: "The song check results. Under a score of 83, it lists two things to fix, clashing notes and brightness, how to fix them, and 117 results that passed.",
           },
         },
       },
@@ -327,12 +345,13 @@ export const apps: AppInfo[] = [
           en: "An MP3 for your video, a seamless loop for your game, or stems and MIDI to carry on elsewhere.",
         },
         image: {
-          src: "/resources/apps/sorifold/features/export.webp",
+          src: "/resources/apps/sorifold/features/export-ko.webp",
+          en: "/resources/apps/sorifold/features/export-en.webp",
           width: 1920,
           height: 1200,
           alt: {
             ko: "내보내기 창. WAV와 MP3를 고르고 MIDI와 제작 보고서를 켰으며, 아래에 만든 파일 네 개와 크기가 적혀 있다.",
-            en: "The Export window. WAV and MP3 are selected, MIDI and the production report are on, and the four finished files are listed with their sizes.",
+            en: "The Export window. WAV and MP3 are selected, MIDI and the making-of report are on, and the four finished files are listed with their sizes.",
           },
         },
       },
@@ -346,7 +365,7 @@ export const apps: AppInfo[] = [
         },
       },
       {
-        title: { ko: "제작 보고서", en: "Production report" },
+        title: { ko: "제작 보고서", en: "Making-of report" },
         body: {
           ko: "소리와 그림, 고친 이유를 HTML 파일 하나에 담습니다.",
           en: "One HTML file holds the audio, the charts and the reasons behind each choice.",
@@ -392,7 +411,7 @@ export const apps: AppInfo[] = [
       },
     },
     requirements: [
-      KOREAN_UI,
+      ENGLISH_UI,
       {
         label: same("AI"),
         value: {
@@ -981,8 +1000,8 @@ export const apps: AppInfo[] = [
       en: "A light Git app that shows you what’s going on",
     },
     summary: {
-      ko: "명령어를 외우지 않아도 커밋하고, 올리고, 합칩니다. 방금 잘못한 커밋은 단추 하나로 되돌리고, 앱은 14MB도 안 됩니다.",
-      en: "Commit, push and sort out conflicts without memorizing commands. Undo the commit you just made with one click. The whole app is under 14 MB.",
+      ko: "명령어를 외우지 않아도 커밋하고, 올리고, 합칩니다. 방금 잘못한 커밋은 단추 하나로 되돌리고, 앱은 18MB도 안 됩니다.",
+      en: "Commit, push and sort out conflicts without memorizing commands. Undo the commit you just made with one click. The whole app is under 18 MB.",
     },
     icon: "/resources/apps/commitfold/icon.webp",
     home: "log",
@@ -998,7 +1017,8 @@ export const apps: AppInfo[] = [
           en: "Follow the colored lines to see who changed what, and where branches split and came back together.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/log.webp",
+          src: "/resources/apps/commitfold/features/log-ko.webp",
+          en: "/resources/apps/commitfold/features/log-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1015,12 +1035,13 @@ export const apps: AppInfo[] = [
           en: "See which tags the remote has, and push only the ones it doesn’t.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/tags.webp",
+          src: "/resources/apps/commitfold/features/tags-ko.webp",
+          en: "/resources/apps/commitfold/features/tags-en.webp",
           width: 1920,
           height: 1200,
           alt: {
             ko: "태그 관리 창. 태그가 버전순으로 놓여 있고 줄마다 원격 상태가 ‘같음’, ‘로컬만’, ‘다름’으로 표시된다. 위에는 로컬에만 있는 태그 두 개를 Push 하는 버튼과 새 태그 버튼이 있다.",
-            en: "The tag manager. Tags are sorted by version, each marked in Korean as same, local only or different from the remote. Buttons above push the two local-only tags and create a new one.",
+            en: "The tag manager. Tags are sorted by version, each marked as same, local only or different from the remote. Buttons above push the two local-only tags and create a new one.",
           },
         },
       },
@@ -1032,7 +1053,8 @@ export const apps: AppInfo[] = [
           en: "See both versions side by side, click the one to keep, and the result builds up in the middle.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/merge.webp",
+          src: "/resources/apps/commitfold/features/merge-ko.webp",
+          en: "/resources/apps/commitfold/features/merge-en.webp",
           width: 2272,
           height: 1420,
           alt: {
@@ -1049,7 +1071,8 @@ export const apps: AppInfo[] = [
           en: "Fixed two things in one file? Commit them separately.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/stage-lines.webp",
+          src: "/resources/apps/commitfold/features/stage-lines-ko.webp",
+          en: "/resources/apps/commitfold/features/stage-lines-en.webp",
           width: 2240,
           height: 1400,
           alt: {
@@ -1066,12 +1089,13 @@ export const apps: AppInfo[] = [
           en: "Combine, reorder or drop those “wip” commits so your history reads well.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/rebase.webp",
+          src: "/resources/apps/commitfold/features/rebase-ko.webp",
+          en: "/resources/apps/commitfold/features/rebase-en.webp",
           width: 2400,
           height: 1500,
           alt: {
             ko: "커밋 다섯 개가 놓인 ‘커밋 정리하기’ 창. 하나는 아래 커밋에 합치고 하나는 없애도록 정해 두었다. 합친 커밋의 메시지를 고치는 칸과 ‘커밋 5개 -> 3개’라는 표시가 아래에 있다.",
-            en: "A dialog listing five commits. One is set to be combined with the commit below it and one is crossed out to be dropped. Below are the message for the combined commit and a note in Korean that five commits will become three.",
+            en: "A dialog listing five commits. One is set to be combined with the commit below it and one is crossed out to be dropped. Below are the message for the combined commit and a note that five commits will become three.",
           },
         },
       },
@@ -1083,7 +1107,8 @@ export const apps: AppInfo[] = [
           en: "Discuss a change right where it was made, then merge it, all without switching to the browser.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/pull-request.webp",
+          src: "/resources/apps/commitfold/features/pull-request-ko.webp",
+          en: "/resources/apps/commitfold/features/pull-request-en.webp",
           width: 2000,
           height: 1250,
           alt: {
@@ -1100,7 +1125,8 @@ export const apps: AppInfo[] = [
           en: "Old code on the left, new on the right, with the changed words highlighted.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/diff-dark.webp",
+          src: "/resources/apps/commitfold/features/diff-dark-ko.webp",
+          en: "/resources/apps/commitfold/features/diff-dark-en.webp",
           width: 2080,
           height: 1300,
           alt: {
@@ -1117,7 +1143,8 @@ export const apps: AppInfo[] = [
           en: "Each branch shows how many commits you still have to push or pull.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/branches.webp",
+          src: "/resources/apps/commitfold/features/branches-ko.webp",
+          en: "/resources/apps/commitfold/features/branches-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1134,12 +1161,13 @@ export const apps: AppInfo[] = [
           en: "Turn on Blame for a name and date beside every line. The newer the change, the darker the stripe.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/blame.webp",
+          src: "/resources/apps/commitfold/features/blame-ko.webp",
+          en: "/resources/apps/commitfold/features/blame-en.webp",
           width: 2160,
           height: 1350,
           alt: {
             ko: "코드 왼쪽에 줄 묶음마다 고친 사람의 이름과 때가 적혀 있다. 4일 전에 고친 줄의 파란 띠는 진하고 4개월 전에 고친 줄의 띠는 옅다. 아직 커밋하지 않은 줄은 ‘커밋 전’으로 표시된다.",
-            en: "Code with the author and age of each group of lines on the left. The blue strip is dark for lines changed four days ago and pale for a line changed four months ago. Lines not committed yet are labeled in Korean.",
+            en: "Code with the author and age of each group of lines on the left. The blue strip is dark for lines changed four days ago and pale for a line changed four months ago. Lines not committed yet are labeled “Not committed”.",
           },
         },
       },
@@ -1151,7 +1179,8 @@ export const apps: AppInfo[] = [
           en: "Type “push” or a branch name and run it from there, even if you can’t find the button.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/palette.webp",
+          src: "/resources/apps/commitfold/features/palette-ko.webp",
+          en: "/resources/apps/commitfold/features/palette-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1168,7 +1197,8 @@ export const apps: AppInfo[] = [
           en: "See the commits and files that changed since they split.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/compare.webp",
+          src: "/resources/apps/commitfold/features/compare-ko.webp",
+          en: "/resources/apps/commitfold/features/compare-en.webp",
           width: 2000,
           height: 1250,
           alt: {
@@ -1188,12 +1218,13 @@ export const apps: AppInfo[] = [
           en: "If it could run commands on your computer, you see them first and decide.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/trust.webp",
+          src: "/resources/apps/commitfold/features/trust-ko.webp",
+          en: "/resources/apps/commitfold/features/trust-en.webp",
           width: 1920,
           height: 1200,
           alt: {
             ko: "다운로드한 폴더의 저장소를 믿는지 묻는 창. 실행될 수 있는 명령 세 개가 그대로 적혀 있고 아래에 ‘취소’와 ‘믿고 열기’ 버튼이 있다.",
-            en: "A dialog asking in Korean whether to trust a repository in the Downloads folder. It lists three commands that could run, with buttons to cancel or to trust and open it.",
+            en: "A dialog asking whether to trust a repository in the Downloads folder. It lists three commands that could run, with buttons to cancel or to trust and open it.",
           },
         },
       },
@@ -1210,7 +1241,7 @@ export const apps: AppInfo[] = [
         title: { ko: "그림 도움말", en: "Picture guides" },
         body: {
           ko: "막히면 물음표를 누르세요. 첫 커밋부터 충돌 풀기까지 그림을 보며 따라 합니다.",
-          en: "Stuck? Follow the pictures, from your first commit to fixing a conflict. In Korean for now.",
+          en: "Stuck? Follow the pictures, from your first commit to fixing a conflict.",
         },
       },
       {
@@ -1259,7 +1290,7 @@ export const apps: AppInfo[] = [
           en: "If you don’t have it, the app opens the installer",
         },
       },
-      KOREAN_UI,
+      ENGLISH_UI,
       {
         label: { ko: "PR 기능", en: "Pull requests" },
         value: {
