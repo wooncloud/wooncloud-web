@@ -7,52 +7,59 @@ import type { Lang } from "@/lib/i18n";
 const text = {
   ko: {
     download: "다운로드",
+    mac: "Mac용 다운로드",
+    windows: "Microsoft Store에서 받기",
     store: "앱스토어에서 받기",
     web: "브라우저에서 열립니다. 설치하거나 가입하지 않아도 됩니다.",
     soon: "준비 중",
   },
   en: {
     download: "Download",
+    mac: "Download for Mac",
+    windows: "Get it from Microsoft Store",
     store: "Get it on the App Store",
     web: "Runs in your browser. No install, no sign-up.",
     soon: "Coming soon",
   },
 };
 
-/** 내놓은 앱에는 다운로드 단추와 돌아가는 운영체제(둘이면 저마다 받는 곳으로 가는 링크)를, 게임에는 바로 하는 단추를, 아직인 앱에는 준비 중이라고 적는다 */
+/** 내놓은 앱에는 다운로드 단추와 돌아가는 운영체제를(운영체제가 둘이면 저마다 하나씩), 게임에는 바로 하는 단추를, 아직인 앱에는 준비 중이라고 적는다 */
 export default function AppAction({ app, lang }: { app: AppInfo; lang: Lang }) {
   const t = text[lang];
 
   if (app.status === "released") {
     const lines = systems(app, lang);
+    const several = lines.length > 1;
+    const mac = "store" in app.release ? t.store : several ? t.mac : t.download;
+    if (several)
+      return (
+        <ul className="mt-6 grid gap-x-4 gap-y-5 sm:grid-cols-2">
+          {lines.map(({ os, name }) => (
+            <li key={os}>
+              <Button asChild size="lg" className="w-full">
+                <a href={downloadPath(app.slug, os)} rel="nofollow">
+                  <Download aria-hidden="true" />
+                  {os === "windows" ? t.windows : mac}
+                </a>
+              </Button>
+              <p className="mt-2.5 text-[0.9375rem] text-muted-foreground">
+                {name}
+              </p>
+            </li>
+          ))}
+        </ul>
+      );
     return (
       <>
         <Button asChild size="lg" className="mt-6">
           <a href={downloadPath(app.slug)} rel="nofollow">
             <Download aria-hidden="true" />
-            {"store" in app.release ? t.store : t.download}
+            {mac}
           </a>
         </Button>
-        {lines.length > 1 ? (
-          <ul className="mt-2 flex flex-wrap justify-center gap-x-2 text-[0.9375rem] text-muted-foreground">
-            {lines.map(({ os, name }) => (
-              <li key={os}>
-                <a
-                  href={downloadPath(app.slug, os)}
-                  rel="nofollow"
-                  aria-label={`${name}, ${t.download}`}
-                  className="flex min-h-11 items-center text-balance rounded-md px-2 py-1.5 underline decoration-input decoration-1 underline-offset-[6px] transition-colors hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-2.5 text-[0.9375rem] text-muted-foreground">
-            {lines[0].name}
-          </p>
-        )}
+        <p className="mt-2.5 text-[0.9375rem] text-muted-foreground">
+          {lines[0].name}
+        </p>
       </>
     );
   }
