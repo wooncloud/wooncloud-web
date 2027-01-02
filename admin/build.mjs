@@ -1,6 +1,7 @@
 // 화면을 dist/web 에 모은다. wrangler 가 dev 와 deploy 앞에서 저절로 부른다.
 import { cp, mkdir, readdir, rm } from "node:fs/promises";
 import { build } from "esbuild";
+import { getApp } from "../src/lib/data/apps.ts";
 import { apps } from "./shared/apps.ts";
 
 const root = new URL(".", import.meta.url);
@@ -9,7 +10,7 @@ const out = new URL("dist/web/", root);
 const copied = {
   "index.html": "web/index.html",
   "icon.png": "web/icon.png",
-  ...Object.fromEntries(apps.map(({ slug }) => [`icons/${slug}.webp`, `../public/resources/apps/${slug}/icon.webp`])),
+  ...Object.fromEntries(apps.map(({ slug }) => [`icons/${slug}.webp`, `../public${getApp(slug).icon}`])),
 };
 
 await mkdir(new URL("icons/", out), { recursive: true });

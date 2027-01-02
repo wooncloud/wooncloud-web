@@ -38,21 +38,27 @@ interface PerOs<T> {
   windows?: T;
 }
 
-export type AppRelease = (
-  | {
-      /** 공개 릴리스를 올리는 GitHub 저장소 (owner/name) */
-      repo: string;
-      /** 릴리스에 올리는 맥 설치 파일 이름. 버전이 바뀌어도 이름은 그대로 둔다 */
-      file: string;
-    }
-  | {
-      /** 앱스토어의 앱 페이지. 업데이트도 앱스토어가 맡는다 */
-      store: string;
-    }
-) & {
+interface WindowsRelease {
   /** Microsoft Store 의 앱 페이지. 누구나 받을 수 있게 된 뒤에 적는다. 업데이트도 스토어가 맡는다 */
-  windows?: string;
-};
+  windows: string;
+}
+
+/** 맥용이 아직이면 windows 만 적는다. 그러면 단추도 운영체제도 윈도우 것만 나온다 */
+export type AppRelease =
+  | WindowsRelease
+  | ((
+      | {
+          /** 공개 릴리스를 올리는 GitHub 저장소 (owner/name) */
+          repo: string;
+          /** 릴리스에 올리는 맥 설치 파일 이름. 버전이 바뀌어도 이름은 그대로 둔다 */
+          file: string;
+        }
+      | {
+          /** 앱스토어의 앱 페이지. 업데이트도 앱스토어가 맡는다 */
+          store: string;
+        }
+    ) &
+      Partial<WindowsRelease>);
 
 interface AppBase {
   /** 주소와 문의에 쓰는 이름. 영문 소문자, 숫자, 붙임표만 쓴다 */
@@ -1311,7 +1317,10 @@ export const apps: AppInfo[] = [
   {
     slug: "nabifold",
     name: same("Nabifold"),
-    status: "soon",
+    status: "released",
+    release: {
+      windows: "https://apps.microsoft.com/detail/9NG28992GX5L?mode=direct",
+    },
     tagline: {
       ko: "쓰는 대로 보기 좋아지는 노트",
       en: "Notes that look good as you type",
@@ -1320,7 +1329,7 @@ export const apps: AppInfo[] = [
       ko: "저장은 자동으로 됩니다. 글은 내 폴더에 마크다운 파일로 남아, 나중에 이 앱을 지워도 사라지지 않습니다.",
       en: "Your notes save themselves as plain Markdown files in your own folder. Delete the app and they’re all still there.",
     },
-    icon: "/resources/apps/nabifold/icon.webp",
+    icon: "/resources/apps/nabifold/icon-2.webp",
     home: "live-preview",
     features: [
       {
@@ -1331,7 +1340,8 @@ export const apps: AppInfo[] = [
           en: "Start a line with # and a space, and it’s a heading. You only see the symbols where your cursor is.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/live-preview.webp",
+          src: "/resources/apps/nabifold/features/live-preview-ko.webp",
+          en: "/resources/apps/nabifold/features/live-preview-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1348,7 +1358,8 @@ export const apps: AppInfo[] = [
           en: "Rename a note and every [[link]] to it is updated for you.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/rename.webp",
+          src: "/resources/apps/nabifold/features/rename-ko.webp",
+          en: "/resources/apps/nabifold/features/rename-en.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1365,7 +1376,8 @@ export const apps: AppInfo[] = [
           en: "If another app edits your open note, saving pauses until you pick a version.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/outside-changes.webp",
+          src: "/resources/apps/nabifold/features/outside-changes-ko.webp",
+          en: "/resources/apps/nabifold/features/outside-changes-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1382,12 +1394,13 @@ export const apps: AppInfo[] = [
           en: "Type [[ and pick a note. From then on, one click takes you there.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/wikilinks.webp",
+          src: "/resources/apps/nabifold/features/wikilinks-ko.webp",
+          en: "/resources/apps/nabifold/features/wikilinks-en.webp",
           width: 2400,
           height: 1500,
           alt: {
             ko: "목록 줄에 [[토 까지 치자 토마토 기르기, 토마토 소스, 토마토 절임이 폴더 이름과 함께 아래로 펼쳐져 있다.",
-            en: "After typing [[ and one letter, a list of three matching notes opens below the cursor, each with its folder name.",
+            en: "After typing [[ and three letters, a list of three matching notes opens below the cursor, each with its folder name.",
           },
         },
       },
@@ -1402,7 +1415,8 @@ export const apps: AppInfo[] = [
           en: "Write tables in Markdown and flowcharts in Mermaid, and they’re drawn right in the note.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/diagrams.webp",
+          src: "/resources/apps/nabifold/features/diagrams-ko.webp",
+          en: "/resources/apps/nabifold/features/diagrams-en.webp",
           width: 2080,
           height: 1300,
           alt: {
@@ -1419,7 +1433,8 @@ export const apps: AppInfo[] = [
           en: "Put two notes side by side and keep more of them open on each side.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/split.webp",
+          src: "/resources/apps/nabifold/features/split-ko.webp",
+          en: "/resources/apps/nabifold/features/split-en.webp",
           width: 2240,
           height: 1400,
           alt: {
@@ -1436,7 +1451,8 @@ export const apps: AppInfo[] = [
           en: "When you forget where you wrote something, search every note at once and click to jump to the line.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/search.webp",
+          src: "/resources/apps/nabifold/features/search-ko.webp",
+          en: "/resources/apps/nabifold/features/search-en.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1453,7 +1469,8 @@ export const apps: AppInfo[] = [
           en: "Type a few letters of a name to jump to a note, or create it if it does not exist yet.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/quick-open.webp",
+          src: "/resources/apps/nabifold/features/quick-open-ko.webp",
+          en: "/resources/apps/nabifold/features/quick-open-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1470,7 +1487,8 @@ export const apps: AppInfo[] = [
           en: "Pasted images are saved as files and shown in the note. In an Obsidian vault, they go to the attachments folder you already use.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/images.webp",
+          src: "/resources/apps/nabifold/features/images-ko.webp",
+          en: "/resources/apps/nabifold/features/images-en.webp",
           width: 1920,
           height: 1200,
           alt: {
@@ -1487,12 +1505,13 @@ export const apps: AppInfo[] = [
           en: "Type a title and start writing. The date and time are already filled in, and you can edit the template.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/meeting-notes.webp",
+          src: "/resources/apps/nabifold/features/meeting-notes-ko.webp",
+          en: "/resources/apps/nabifold/features/meeting-notes-en.webp",
           width: 1920,
           height: 1200,
           alt: {
             ko: "“모종 나눔” 회의록이 새로 열려 있다. 날짜와 시각이 채워져 있고 참석자, 안건, 논의 내용 칸이 이어진다.",
-            en: "A new set of meeting notes with the date and time filled in, followed by sections for attendees, agenda and discussion.",
+            en: "A new set of meeting notes with the date and time filled in, followed by sections for attendees, agenda and notes.",
           },
         },
       },
@@ -1504,7 +1523,8 @@ export const apps: AppInfo[] = [
           en: "Syntax highlighting for each language, and one button to copy the whole block.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/code.webp",
+          src: "/resources/apps/nabifold/features/code-ko.webp",
+          en: "/resources/apps/nabifold/features/code-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1521,7 +1541,8 @@ export const apps: AppInfo[] = [
           en: "Switch to light and back with one button at the bottom of the window.",
         },
         image: {
-          src: "/resources/apps/nabifold/features/dark.webp",
+          src: "/resources/apps/nabifold/features/dark-ko.webp",
+          en: "/resources/apps/nabifold/features/dark-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1540,7 +1561,7 @@ export const apps: AppInfo[] = [
         },
       },
       {
-        title: { ko: "뷰어 모드와 소스 모드", en: "Viewer and source modes" },
+        title: { ko: "뷰어 모드와 소스 모드", en: "Reading and source modes" },
         body: {
           ko: "읽기만 하거나, 마크다운 원문을 그대로 보며 고칩니다.",
           en: "Just read, or edit the plain Markdown.",
@@ -1580,8 +1601,12 @@ export const apps: AppInfo[] = [
         ko: "macOS 14 이상, Apple Silicon (M1 이후)",
         en: "macOS 14 or later, Apple silicon (M1 or later)",
       },
+      windows: {
+        ko: "Windows 11, 64비트 (x64)",
+        en: "Windows 11, 64-bit (x64)",
+      },
     },
-    requirements: [KOREAN_UI],
+    requirements: [ENGLISH_UI],
   },
   {
     slug: "proxy",
@@ -2056,27 +2081,27 @@ export const supportPath = (slug: string) => `/support?app=${slug}`;
 /** 도움말은 help.ts 에 적은 앱에만 있다 */
 export const helpPath = (slug: string) => `/apps/${slug}/help`;
 
-/** 내놓은 앱이 돌아가는 운영체제를 한 줄씩. 아직 내놓지 않았거나 브라우저에서 하는 것이면 비어 있다 */
+/** 지금 다운로드할 수 있는 운영체제를 한 줄씩. 아직 내놓지 않았거나 브라우저에서 하는 것이면 비어 있다 */
 export function systems(app: AppInfo, lang: Lang) {
   if (app.status !== "released") return [];
   return SYSTEMS.flatMap((os) => {
     const name = app.os[os]?.[lang];
-    return name ? [{ os, name }] : [];
+    return name && downloadUrl(app, os) ? [{ os, name }] : [];
   });
 }
 
-/** 다운로드를 누르면 갈 곳. 윈도우용이 없으면 맥용으로 간다. 아직 내놓지 않은 앱이면 null */
+/** 다운로드를 누르면 갈 곳. 윈도우용이 없으면 맥용으로 간다. 아직 내놓지 않은 앱이거나 맥용이 아직이면 null */
 export function downloadUrl(app: AppInfo, os: AppOs): string | null {
   if (app.status !== "released") return null;
   const { release } = app;
   if (os === "windows" && release.windows) return release.windows;
   if ("store" in release) return release.store;
-  return releaseFile(release.repo, release.file);
+  return "repo" in release ? releaseFile(release.repo, release.file) : null;
 }
 
-/** 앱 안의 업데이터가 읽을 파일. 아직 내놓지 않았거나 앱스토어에 낸 앱이면 null */
+/** 앱 안의 업데이터가 읽을 파일. 아직 내놓지 않았거나 스토어에만 낸 앱이면 null */
 export function updateUrl(app: AppInfo): string | null {
-  if (app.status !== "released" || "store" in app.release) return null;
+  if (app.status !== "released" || !("repo" in app.release)) return null;
   return releaseFile(app.release.repo, "latest.json");
 }
 
