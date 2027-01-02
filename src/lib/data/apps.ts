@@ -994,7 +994,11 @@ export const apps: AppInfo[] = [
     slug: "commitfold",
     name: same("Commitfold"),
     status: "released",
-    release: { repo: "wooncloud/commitfold-releases", file: "commitfold.dmg" },
+    release: {
+      repo: "wooncloud/commitfold-releases",
+      file: "commitfold.dmg",
+      windows: "https://apps.microsoft.com/detail/9PBJTWRM8CR0?mode=direct",
+    },
     tagline: {
       ko: "복잡한 Git을 가볍게, 한눈에",
       en: "A light Git app that shows you what’s going on",
@@ -1280,6 +1284,10 @@ export const apps: AppInfo[] = [
       mac: {
         ko: "macOS 14.2 이상, Apple Silicon (M1 이후)",
         en: "macOS 14.2 or later, Apple silicon (M1 or later)",
+      },
+      windows: {
+        ko: "Windows 11, 64비트 (x64)",
+        en: "Windows 11, 64-bit (x64)",
       },
     },
     requirements: [
