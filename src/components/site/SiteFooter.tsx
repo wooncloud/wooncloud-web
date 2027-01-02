@@ -31,7 +31,7 @@ export default function SiteFooter() {
           ))}
         <li>
           <Link href="/privacy" className={linkClass}>
-            {lang === "ko" ? "개인정보" : "Privacy"}
+            {lang === "ko" ? "개인정보 처리방침" : "Privacy"}
           </Link>
         </li>
       </ul>
