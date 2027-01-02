@@ -5,13 +5,14 @@ import { generatePageMetadata } from "@/lib/metadata";
 interface Section {
   title: string;
   body: string[];
-  link?: { href: string; label: string };
+  links?: { href: string; label: string }[];
 }
 
 /**
  * 앱스토어에도 이 주소를 적는다. 사이트나 앱이 다루는 정보가 바뀌면 여기부터 고친다.
  * 근거: 문의는 api/support, 방문 기록은 lib/track.ts 와 supabase/migrations 의 site_events,
- * 오류는 lib/report.ts 와 lib/scrub.ts, Google 은 [lang]/layout.tsx
+ * 오류는 lib/report.ts 와 lib/scrub.ts, Google 은 [lang]/layout.tsx 와 portfolio/layout.tsx.
+ * 꼭 적을 것은 개인정보 보호법 제22조 제3항, 제28조의8, 제30조 제1항, 시행령 제31조 제1항, GDPR 제13조에 있다
  */
 const text: Record<
   Lang,
@@ -27,7 +28,7 @@ const text: Record<
   ko: {
     title: "개인정보 처리방침",
     description: "운구름의 앱과 이 사이트가 다루는 정보입니다.",
-    since: "2027년 1월 2일부터",
+    since: "2027년 1월 3일부터",
     sections: [
       {
         title: "앱",
@@ -45,44 +46,72 @@ const text: Record<
       {
         title: "문의",
         body: [
-          "문의를 보내면 이름, 이메일, 내용, 앱 버전, OS 정보를 저장합니다. 답변과 앱, 게임 수정에만 쓰고, 지워 달라고 하면 지웁니다.",
+          "문의를 보내면 이름, 이메일, 내용, 앱 버전, OS 정보를 저장합니다. 답변과 앱, 게임 수정에만 쓰고, 지워 달라고 하면 지웁니다. 답하는 데 필요한 정보라 동의를 따로 받지 않습니다(개인정보 보호법 제15조 제1항 제4호).",
         ],
       },
       {
         title: "방문 기록",
         body: [
-          "방문한 페이지와 언어, 들어온 사이트나 링크, 나라, 기기와 브라우저의 종류, 앱을 다운로드하거나 게임을 연 횟수를 남깁니다. 이 자체 방문 기록에는 쿠키를 쓰지 않습니다. 400일이 지나면 지웁니다.",
+          "방문한 페이지와 언어, 들어온 사이트나 링크, 나라, 기기·운영체제·브라우저의 종류, 앱을 다운로드하거나 게임을 연 횟수를 남깁니다. 이 자체 방문 기록에는 쿠키를 쓰지 않습니다. 400일이 지나면 데이터베이스에서 자동으로 지웁니다.",
           "헤더에서 언어를 고르면 그 언어를 쿠키로 1년 동안 기억합니다.",
           "같은 날 다시 온 사람을 한 명으로 세려고 IP 주소와 브라우저 정보로 날마다 바뀌는 값을 만들어 함께 남깁니다. IP 주소는 저장하지 않습니다.",
           "사이트에서 오류가 나면 이메일이나 번호처럼 보이는 글을 지운 오류 내용을 남깁니다.",
+          "이 기록은 사이트와 앱을 운영하고 개선하는 데 필요해 동의를 따로 받지 않습니다(개인정보 보호법 제15조 제1항 제6호).",
         ],
       },
       {
         title: "Google",
         body: [
-          "방문 통계와 광고에 Google Analytics와 Google AdSense를 씁니다. 두 서비스는 쿠키를 씁니다.",
+          "방문 통계에 Google Analytics를, 포트폴리오의 광고에 Google AdSense를 씁니다. 두 서비스는 쿠키를 쓰고, 방문한 페이지, IP 주소, 기기와 브라우저 정보를 받습니다.",
+          "Google과 다른 광고 회사는 쿠키로 이 사이트나 다른 사이트에 방문한 기록에 맞춰 광고를 보여 줄 수 있습니다. 맞춤 광고는 아래에서 끌 수 있고, 쿠키는 브라우저 설정에서 지우거나 막을 수 있습니다.",
         ],
-        link: {
-          href: "https://policies.google.com/technologies/partner-sites?hl=ko",
-          label: "Google이 정보를 쓰는 방법과 끄는 방법",
-        },
+        links: [
+          {
+            href: "https://policies.google.com/technologies/partner-sites?hl=ko",
+            label: "Google이 정보를 쓰는 방법",
+          },
+          {
+            href: "https://www.google.com/settings/ads",
+            label: "Google 맞춤 광고 끄기",
+          },
+          {
+            href: "https://www.aboutads.info",
+            label: "다른 회사의 맞춤 광고 끄기 (영어)",
+          },
+        ],
       },
       {
         title: "정보를 맡긴 곳",
         body: [
-          "사이트는 Vercel이, 문의와 방문 기록은 Supabase의 서울 서버가 맡습니다. 문의를 읽는 화면은 Cloudflare를 거칩니다. 설치 파일은 GitHub나 Microsoft Store에서 다운로드합니다.",
+          "사이트는 Vercel이, 문의와 방문 기록은 Supabase의 서울 서버가 맡습니다. 문의를 읽는 화면은 Cloudflare를 거칩니다. 설치 파일과 업데이트는 GitHub나 Microsoft Store에서 다운로드합니다.",
           "정보는 암호화된 연결(HTTPS)로 주고받고, 문의는 로그인한 운영자만 읽습니다.",
         ],
       },
+      {
+        title: "다른 나라로 가는 정보",
+        body: [
+          "아래 회사는 미국에 있어 정보가 미국이나 다른 나라에서 처리될 수 있습니다. 사이트를 쓸 때 인터넷으로 전해지고, 보관 기간은 각 회사의 방침을 따릅니다.",
+          "Vercel(privacy@vercel.com): 사이트 운영에 쓰는 IP 주소, 브라우저 정보, 보낸 문의, 업데이트를 확인하는 앱의 버전",
+          "Cloudflare(dpo@cloudflare.com): 문의를 읽는 화면에 나오는 문의",
+          "Google(googlekrsupport@google.com): 통계와 광고에 쓰는, 위 ‘Google’에 적은 정보",
+          "Vercel과 Cloudflare는 사이트와 문의를 운영하는 데 필요합니다(개인정보 보호법 제28조의8 제1항 제3호). 원하지 않으면 쿠키를 막거나 사이트와 문의를 쓰지 않으면 됩니다. 앱은 그대로 쓸 수 있습니다.",
+        ],
+      },
+      {
+        title: "내 권리",
+        body: [
+          "내 정보를 확인하거나 고치고, 지우거나 그만 쓰게 해 달라고 요청할 수 있습니다. 법정대리인도 요청할 수 있습니다.",
+        ],
+      },
     ],
-    ask: "내 정보를 확인하거나 지우고 싶으면 ",
+    ask: "개인정보는 운구름이 책임지고 다룹니다. 요청할 것이 있으면 ",
     support: "문의해 주세요",
   },
   en: {
     title: "Privacy",
     description:
       "What wooncloud’s apps and this site do with your information.",
-    since: "In effect from January 2, 2027",
+    since: "In effect from January 3, 2027",
     sections: [
       {
         title: "Apps",
@@ -100,37 +129,65 @@ const text: Record<
       {
         title: "Support",
         body: [
-          "When you send a message, your name, email, message, app version and system details are stored. They are used only to reply and to fix the apps and games, and are deleted if you ask.",
+          "When you send a message, your name, email, message, app version and system details are stored. They are used only to reply and to fix the apps and games, and are deleted if you ask. They are needed to answer you, so separate consent is not asked (Article 15(1)4 of Korea’s Personal Information Protection Act, Article 6(1)(b) of the GDPR).",
         ],
       },
       {
         title: "Visits",
         body: [
-          "The site records pages viewed and their language, the site or link you came from, your country, the type of device and browser, app downloads and game launches. These records use no cookies and are deleted after 400 days.",
+          "The site records pages viewed and their language, the site or link you came from, your country, the type of device, operating system and browser, app downloads and game launches. These records use no cookies and are deleted from the database automatically after 400 days.",
           "If you pick a language in the header, a cookie remembers it for one year.",
           "To count someone who returns the same day only once, a value made from the IP address and browser details is recorded too. It changes every day, and the IP address itself is not stored.",
           "If the site hits an error, the error text is saved with anything that looks like an email or number removed.",
+          "These records are kept for a legitimate interest, running and improving the site and apps, so separate consent is not asked (Article 15(1)6 of Korea’s Personal Information Protection Act, Article 6(1)(f) of the GDPR).",
         ],
       },
       {
         title: "Google",
         body: [
-          "Google Analytics and Google AdSense are used for statistics and ads. Both use cookies.",
+          "Google Analytics is used for visit statistics, and Google AdSense for ads in the portfolio. Both use cookies and receive the pages you view, your IP address, and device and browser details.",
+          "Google and other ad companies can use cookies to show ads based on your visits to this site or other sites. You can turn off personalized ads below, and delete or block cookies in your browser settings.",
         ],
-        link: {
-          href: "https://policies.google.com/technologies/partner-sites?hl=en",
-          label: "How Google uses this information and how to opt out",
-        },
+        links: [
+          {
+            href: "https://policies.google.com/technologies/partner-sites?hl=en",
+            label: "How Google uses this information",
+          },
+          {
+            href: "https://www.google.com/settings/ads",
+            label: "Turn off personalized ads from Google",
+          },
+          {
+            href: "https://www.aboutads.info",
+            label: "Turn off personalized ads from other companies",
+          },
+        ],
       },
       {
         title: "Service providers",
         body: [
-          "Vercel hosts the site. Supabase stores messages and visit records in Seoul, South Korea. Messages are read through a page on Cloudflare. Installers are downloaded from GitHub or the Microsoft Store.",
+          "Vercel hosts the site. Supabase stores messages and visit records in Seoul, South Korea. Messages are read through a page on Cloudflare. Installers and updates are downloaded from GitHub or the Microsoft Store.",
           "Information is sent over an encrypted connection (HTTPS), and only the signed-in operator can read messages.",
         ],
       },
+      {
+        title: "Information sent abroad",
+        body: [
+          "wooncloud is in South Korea. The companies below are in the United States, so information may be handled there or in other countries. It is sent over the internet as you use the site, and each company’s own policy sets how long it is kept.",
+          "Vercel (privacy@vercel.com): your IP address, browser details, messages you send, and the version of an app checking for updates, to run the site",
+          "Cloudflare (dpo@cloudflare.com): messages, to show them on the page where they are read",
+          "Google (googlekrsupport@google.com): the information under “Google” above, for statistics and ads",
+          "Vercel and Cloudflare are needed to run the site and support (Article 28-8(1)3 of Korea’s Personal Information Protection Act). If you don’t want this, block cookies, or don’t use the site or support. The apps still work.",
+        ],
+      },
+      {
+        title: "Your rights",
+        body: [
+          "You can ask to see, correct, delete or get a copy of your information, or ask wooncloud to stop using it. A parent or legal guardian can ask too. In the EU or UK, you can also complain to your data protection authority.",
+        ],
+      },
     ],
-    ask: "To see or delete your information, ",
+    ask: "wooncloud is responsible for your information. To make a request, ",
     support: "get in touch",
   },
 };
@@ -154,7 +211,7 @@ export default async function PrivacyPage({ params }: LangProps) {
       <p className="mt-1.5 text-muted-foreground">{t.since}</p>
 
       <div className="mt-8 space-y-8 leading-relaxed text-muted-foreground md:mt-10">
-        {t.sections.map(({ title, body, link }) => (
+        {t.sections.map(({ title, body, links }) => (
           <section key={title}>
             <h2 className="font-semibold text-foreground">{title}</h2>
             {body.map((line) => (
@@ -162,18 +219,18 @@ export default async function PrivacyPage({ params }: LangProps) {
                 {line}
               </p>
             ))}
-            {link && (
-              <p className="mt-1.5">
+            {links?.map(({ href, label }) => (
+              <p key={href} className="mt-1.5">
                 <a
-                  href={link.href}
+                  href={href}
                   target="_blank"
                   rel="noopener"
                   className={linkClass}
                 >
-                  {link.label}
+                  {label}
                 </a>
               </p>
-            )}
+            ))}
           </section>
         ))}
         <p className="border-t pt-8">
