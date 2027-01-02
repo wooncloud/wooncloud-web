@@ -11,7 +11,8 @@ interface Section {
 /**
  * 앱스토어에도 이 주소를 적는다. 사이트나 앱이 다루는 정보가 바뀌면 여기부터 고친다.
  * 근거: 문의는 api/support, 방문 기록은 lib/track.ts 와 supabase/migrations 의 site_events,
- * 오류는 lib/report.ts 와 lib/scrub.ts, Google 은 [lang]/layout.tsx 와 portfolio/layout.tsx.
+ * 오류는 lib/report.ts 와 lib/scrub.ts, Google 은 [lang]/layout.tsx, portfolio/layout.tsx, ProjectPageShell 의 동영상,
+ * 게임은 pimo 의 api/rogue.ts, api/save.ts 와 ddengkun-world 의 server/.
  * 꼭 적을 것은 개인정보 보호법 제22조 제3항, 제28조의8, 제30조 제1항, 시행령 제31조 제1항, GDPR 제13조에 있다
  */
 const text: Record<
@@ -27,7 +28,7 @@ const text: Record<
 > = {
   ko: {
     title: "개인정보 처리방침",
-    description: "운구름의 앱과 이 사이트가 다루는 정보입니다.",
+    description: "운구름의 앱과 게임, 이 사이트가 다루는 정보입니다.",
     since: "2027년 1월 3일부터",
     sections: [
       {
@@ -44,9 +45,16 @@ const text: Record<
         ],
       },
       {
+        title: "게임",
+        body: [
+          "PROXY에서 기록판 이름을 정하면 판이 끝날 때 이름, 점수, 플레이 기록, 브라우저를 구분하는 값을 저장합니다. 이름과 점수는 다른 사람에게도 보입니다. 클라우드 저장을 쓰면 진행 상황을 저장합니다. 방문 통계는 쿠키 없이 Vercel로 냅니다.",
+          "뗑컨월드에서 정한 이름은 같은 방에 있는 사람에게 보이고, 서버에 저장하지 않습니다.",
+        ],
+      },
+      {
         title: "문의",
         body: [
-          "문의를 보내면 이름, 이메일, 내용, 앱 버전, OS 정보를 저장합니다. 답변과 앱, 게임 수정에만 쓰고, 지워 달라고 하면 지웁니다. 답하는 데 필요한 정보라 동의를 따로 받지 않습니다(개인정보 보호법 제15조 제1항 제4호).",
+          "문의를 보내면 이름, 이메일, 내용, 고른 앱과 문의 종류, 앱 버전, OS 정보를 저장합니다. 답변과 앱, 게임 수정에만 쓰고, 지워 달라고 하면 지웁니다.",
         ],
       },
       {
@@ -56,14 +64,13 @@ const text: Record<
           "헤더에서 언어를 고르면 그 언어를 쿠키로 1년 동안 기억합니다.",
           "같은 날 다시 온 사람을 한 명으로 세려고 IP 주소와 브라우저 정보로 날마다 바뀌는 값을 만들어 함께 남깁니다. IP 주소는 저장하지 않습니다.",
           "사이트에서 오류가 나면 이메일이나 번호처럼 보이는 글을 지운 오류 내용을 남깁니다.",
-          "이 기록은 사이트와 앱을 운영하고 개선하는 데 필요해 동의를 따로 받지 않습니다(개인정보 보호법 제15조 제1항 제6호).",
         ],
       },
       {
         title: "Google",
         body: [
-          "방문 통계에 Google Analytics를, 포트폴리오의 광고에 Google AdSense를 씁니다. 두 서비스는 쿠키를 쓰고, 방문한 페이지, IP 주소, 기기와 브라우저 정보를 받습니다.",
-          "Google과 다른 광고 회사는 쿠키로 이 사이트나 다른 사이트에 방문한 기록에 맞춰 광고를 보여 줄 수 있습니다. 맞춤 광고는 아래에서 끌 수 있고, 쿠키는 브라우저 설정에서 지우거나 막을 수 있습니다.",
+          "방문 통계에 Google Analytics를, 포트폴리오의 광고와 동영상에 Google AdSense와 YouTube를 씁니다. 세 서비스는 쿠키를 쓰고, 방문한 페이지, IP 주소, 기기와 브라우저 정보를 받습니다.",
+          "Google과 다른 광고 회사는 쿠키로 이 사이트나 다른 사이트에 방문한 기록에 맞춰 광고를 보여 줄 수 있습니다. 방문 통계와 맞춤 광고는 아래에서 끌 수 있고, 쿠키는 브라우저 설정에서 지우거나 막을 수 있습니다.",
         ],
         links: [
           {
@@ -71,36 +78,41 @@ const text: Record<
             label: "Google이 정보를 쓰는 방법",
           },
           {
+            href: "https://tools.google.com/dlpage/gaoptout?hl=ko",
+            label: "Google Analytics 끄기",
+          },
+          {
             href: "https://www.google.com/settings/ads",
             label: "Google 맞춤 광고 끄기",
           },
           {
-            href: "https://www.aboutads.info",
+            href: "https://www.aboutads.info/choices/",
             label: "다른 회사의 맞춤 광고 끄기 (영어)",
           },
         ],
       },
       {
-        title: "정보를 맡긴 곳",
+        title: "정보를 맡긴 곳과 국외 이전",
         body: [
-          "사이트는 Vercel이, 문의와 방문 기록은 Supabase의 서울 서버가 맡습니다. 문의를 읽는 화면은 Cloudflare를 거칩니다. 설치 파일과 업데이트는 GitHub나 Microsoft Store에서 다운로드합니다.",
-          "정보는 암호화된 연결(HTTPS)로 주고받고, 문의는 로그인한 운영자만 읽습니다.",
+          "아래 회사는 다른 나라에 있어 정보가 그 나라나 또 다른 나라에서 처리될 수 있습니다. 사이트와 앱, 게임을 쓸 때 인터넷으로 전해지고, 위에 적지 않은 보관 기간은 각 회사의 방침을 따릅니다.",
+          "Vercel(미국, privacy@vercel.com): 사이트와 PROXY를 운영합니다. IP 주소, 브라우저 정보, 보낸 문의, PROXY의 기록, 업데이트를 확인하는 앱의 버전을 다룹니다.",
+          "Supabase(싱가포르, privacy@supabase.com): 문의, 방문 기록, PROXY의 기록을 서울 서버에 저장합니다.",
+          "Cloudflare(미국, dpo@cloudflare.com): 문의를 읽는 화면과 뗑컨월드를 연결합니다. 문의, 뗑컨월드에 접속한 IP 주소와 브라우저 정보, 거기서 정한 이름을 다룹니다.",
+          "Google(미국, googlekrsupport@google.com): 위 ‘Google’에 적은 정보를 통계, 광고, 동영상에 씁니다.",
+          "원하지 않으면 Google은 위 링크와 브라우저의 쿠키 설정에서 막고, 나머지는 사이트와 문의, 게임을 쓰지 않으면 됩니다. 앱은 그대로 쓸 수 있습니다. 앱 안에서 업데이트하는 앱의 버전 확인은 끌 수 없습니다.",
+          "설치 파일과 업데이트는 GitHub나 Microsoft Store에서 다운로드합니다. 정보는 암호화된 연결(HTTPS)로 주고받고, 문의는 로그인한 운영자만 읽습니다.",
         ],
       },
       {
-        title: "다른 나라로 가는 정보",
+        title: "법적 근거",
         body: [
-          "아래 회사는 미국에 있어 정보가 미국이나 다른 나라에서 처리될 수 있습니다. 사이트를 쓸 때 인터넷으로 전해지고, 보관 기간은 각 회사의 방침을 따릅니다.",
-          "Vercel(privacy@vercel.com): 사이트 운영에 쓰는 IP 주소, 브라우저 정보, 보낸 문의, 업데이트를 확인하는 앱의 버전",
-          "Cloudflare(dpo@cloudflare.com): 문의를 읽는 화면에 나오는 문의",
-          "Google(googlekrsupport@google.com): 통계와 광고에 쓰는, 위 ‘Google’에 적은 정보",
-          "Vercel과 Cloudflare는 사이트와 문의를 운영하는 데 필요합니다(개인정보 보호법 제28조의8 제1항 제3호). 원하지 않으면 쿠키를 막거나 사이트와 문의를 쓰지 않으면 됩니다. 앱은 그대로 쓸 수 있습니다.",
+          "문의와 게임의 정보는 답하고 기능을 제공하는 데 필요해서(개인정보 보호법 제15조 제1항 제4호), 방문 기록과 오류 내용은 사이트와 앱을 운영하고 개선하는 데 필요해서(같은 항 제6호) 동의를 따로 받지 않습니다. Vercel, Supabase, Cloudflare에는 이 일을 맡기려고 보냅니다(제28조의8 제1항 제3호).",
         ],
       },
       {
         title: "내 권리",
         body: [
-          "내 정보를 확인하거나 고치고, 지우거나 그만 쓰게 해 달라고 요청할 수 있습니다. 법정대리인도 요청할 수 있습니다.",
+          "내 정보를 확인하거나 사본을 받고, 고치거나 지우고, 그만 쓰게 해 달라고 요청할 수 있습니다. 법정대리인도 요청할 수 있습니다.",
         ],
       },
     ],
@@ -110,7 +122,7 @@ const text: Record<
   en: {
     title: "Privacy",
     description:
-      "What wooncloud’s apps and this site do with your information.",
+      "What wooncloud’s apps, games and this site do with your information.",
     since: "In effect from January 3, 2027",
     sections: [
       {
@@ -127,9 +139,16 @@ const text: Record<
         ],
       },
       {
+        title: "Games",
+        body: [
+          "If you set a leaderboard name in PROXY, your name, score, play record and a value that tells browsers apart are stored when a run ends. Your name and score are shown to other people. If you use Cloud Save, your progress is stored. Visit statistics come from Vercel and use no cookies.",
+          "The name you choose in Ddengkun World is shown to people in the same room and is not stored on the server.",
+        ],
+      },
+      {
         title: "Support",
         body: [
-          "When you send a message, your name, email, message, app version and system details are stored. They are used only to reply and to fix the apps and games, and are deleted if you ask. They are needed to answer you, so separate consent is not asked (Article 15(1)4 of Korea’s Personal Information Protection Act, Article 6(1)(b) of the GDPR).",
+          "When you send a message, your name, email, message, the app and type of message you picked, app version and system details are stored. They are used only to reply and to fix the apps and games, and are deleted if you ask.",
         ],
       },
       {
@@ -139,14 +158,13 @@ const text: Record<
           "If you pick a language in the header, a cookie remembers it for one year.",
           "To count someone who returns the same day only once, a value made from the IP address and browser details is recorded too. It changes every day, and the IP address itself is not stored.",
           "If the site hits an error, the error text is saved with anything that looks like an email or number removed.",
-          "These records are kept for a legitimate interest, running and improving the site and apps, so separate consent is not asked (Article 15(1)6 of Korea’s Personal Information Protection Act, Article 6(1)(f) of the GDPR).",
         ],
       },
       {
         title: "Google",
         body: [
-          "Google Analytics is used for visit statistics, and Google AdSense for ads in the portfolio. Both use cookies and receive the pages you view, your IP address, and device and browser details.",
-          "Google and other ad companies can use cookies to show ads based on your visits to this site or other sites. You can turn off personalized ads below, and delete or block cookies in your browser settings.",
+          "Google Analytics is used for visit statistics, and Google AdSense and YouTube for ads and videos in the portfolio. All three use cookies and receive the pages you view, your IP address, and device and browser details.",
+          "Google and other ad companies can use cookies to show ads based on your visits to this site or other sites. You can turn off visit statistics and personalized ads below, and delete or block cookies in your browser settings.",
         ],
         links: [
           {
@@ -154,30 +172,35 @@ const text: Record<
             label: "How Google uses this information",
           },
           {
+            href: "https://tools.google.com/dlpage/gaoptout?hl=en",
+            label: "Turn off Google Analytics",
+          },
+          {
             href: "https://www.google.com/settings/ads",
             label: "Turn off personalized ads from Google",
           },
           {
-            href: "https://www.aboutads.info",
+            href: "https://www.aboutads.info/choices/",
             label: "Turn off personalized ads from other companies",
           },
         ],
       },
       {
-        title: "Service providers",
+        title: "Service providers and transfers abroad",
         body: [
-          "Vercel hosts the site. Supabase stores messages and visit records in Seoul, South Korea. Messages are read through a page on Cloudflare. Installers and updates are downloaded from GitHub or the Microsoft Store.",
-          "Information is sent over an encrypted connection (HTTPS), and only the signed-in operator can read messages.",
+          "wooncloud is in South Korea. The companies below are in other countries, so information may be handled there or elsewhere. It is sent over the internet as you use the site, apps and games. Where no period is given above, each company’s own policy sets how long it is kept.",
+          "Vercel (United States, privacy@vercel.com) runs the site and PROXY. It handles your IP address, browser details, messages, PROXY records and the version of an app checking for updates.",
+          "Supabase (Singapore, privacy@supabase.com) stores messages, visit records and PROXY records in Seoul, South Korea.",
+          "Cloudflare (United States, dpo@cloudflare.com) connects the page where messages are read and Ddengkun World. It handles messages, and the IP address, browser details and name you use in Ddengkun World.",
+          "Google (United States, googlekrsupport@google.com) uses the information under “Google” above for statistics, ads and videos.",
+          "If you don’t want this, block Google with the links above and your browser’s cookie settings. For the others, don’t use the site, support or games. The apps still work. The version check in apps with a built-in updater can’t be turned off.",
+          "Installers and updates are downloaded from GitHub or the Microsoft Store. Information is sent over an encrypted connection (HTTPS), and only the signed-in operator can read messages.",
         ],
       },
       {
-        title: "Information sent abroad",
+        title: "Legal basis",
         body: [
-          "wooncloud is in South Korea. The companies below are in the United States, so information may be handled there or in other countries. It is sent over the internet as you use the site, and each company’s own policy sets how long it is kept.",
-          "Vercel (privacy@vercel.com): your IP address, browser details, messages you send, and the version of an app checking for updates, to run the site",
-          "Cloudflare (dpo@cloudflare.com): messages, to show them on the page where they are read",
-          "Google (googlekrsupport@google.com): the information under “Google” above, for statistics and ads",
-          "Vercel and Cloudflare are needed to run the site and support (Article 28-8(1)3 of Korea’s Personal Information Protection Act). If you don’t want this, block cookies, or don’t use the site or support. The apps still work.",
+          "Separate consent is not asked. Support and game information is needed to answer you and provide the features (Article 15(1)4 of Korea’s Personal Information Protection Act, Article 6(1)(b) of the GDPR). Visit records and error text are needed for a legitimate interest, running and improving the site and apps (Article 15(1)6, GDPR Article 6(1)(f)). Information goes to Vercel, Supabase and Cloudflare so they can do this work (Article 28-8(1)3 of the Korean act).",
         ],
       },
       {
