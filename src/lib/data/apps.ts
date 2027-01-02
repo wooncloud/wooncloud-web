@@ -152,8 +152,8 @@ export const apps: AppInfo[] = [
           width: 2560,
           height: 1600,
           alt: {
-            ko: "곡의 구성 화면. 후렴, 빌드, 드롭 구간과 코드가 위에 있고, 드럼부터 합창까지 트랙마다 다른 색의 노트 묶음이 놓여 있다.",
-            en: "The Arrange view. Chorus, build and drop sections and their chords run along the top, with color-coded clips for drums, bass, guitars, strings and choir below.",
+            ko: "구성 화면. 위에는 후렴, 빌드, 드롭 구간과 코드가 표시되고, 드럼부터 합창까지 트랙별로 클립 색상이 다르다.",
+            en: "The Arrange view. The chorus, build, and drop appear along the top with their chords. Color-coded clips for drums, bass, guitars, strings, and choir appear below.",
           },
         },
       },
@@ -170,7 +170,7 @@ export const apps: AppInfo[] = [
           width: 2176,
           height: 1360,
           alt: {
-            ko: "소리를 만드는 화면. ‘Dawn wall’ 악기의 파형과 스펙트럼 아래에 톱니파와 금관 레이어의 파형, 엔벨로프, 필터 그래프가 있고, 맨 아래에 건반이 있다.",
+            ko: "소리 화면. ‘Dawn wall’ 악기의 파형과 스펙트럼 아래에 톱니파와 금관 레이어의 파형, 엔벨로프, 필터 그래프가 있고, 맨 아래에 건반이 있다.",
             en: "The Sound view. An instrument’s waveform and spectrum sit above its two layers, each with waveform, envelope and filter graphs. A keyboard runs along the bottom.",
           },
         },
@@ -188,8 +188,8 @@ export const apps: AppInfo[] = [
           width: 2176,
           height: 1360,
           alt: {
-            ko: "제작 과정을 펼친 화면. 왼쪽에 177번째 단계의 곡 전체와 ‘여기로 되돌리기’ 버튼이 있고, 오른쪽에 믹스를 고친 단계와 이유가 차례로 적혀 있다.",
-            en: "The song’s history. The whole song as it was at step 177 is on the left with a button to go back to it. Mix changes and the reasons for them are listed on the right.",
+            ko: "작업 기록 화면. 왼쪽에는 177번째 단계의 곡 전체와 ‘여기로 되돌리기’ 버튼이 있고, 오른쪽에는 믹스 수정 단계와 이유가 차례로 적혀 있다.",
+            en: "The Unfold view. The left side shows the song at step 177 and a button to return to that step. The right side lists mix changes and why they were made.",
           },
         },
       },
@@ -206,8 +206,8 @@ export const apps: AppInfo[] = [
           width: 2176,
           height: 1360,
           alt: {
-            ko: "노트를 고치는 화면. 왼쪽에 세로 건반이 있고, 파란 노트가 G, A, Bm, F#m 코드의 음을 따라 놓여 있다. 아래에 각 노트의 벨로시티가 막대로 표시된다.",
-            en: "The Notes view. Blue notes follow the G, A, Bm and F#m chords beside a vertical keyboard, with a velocity bar for each note along the bottom.",
+            ko: "노트 화면. 왼쪽에 건반이 세로로 있고, G, A, Bm, F#m 코드에 맞춰 파란 노트가 배치돼 있다. 아래에는 각 음의 세기(벨로시티)가 막대로 표시된다.",
+            en: "The Notes view. Blue notes beside a vertical keyboard follow the G, A, Bm, and F#m chords. Velocity bars for each note run along the bottom.",
           },
         },
       },
@@ -296,8 +296,8 @@ export const apps: AppInfo[] = [
           width: 2560,
           height: 1600,
           alt: {
-            ko: "곡을 재생하는 동안의 믹스 화면. 위에 필터, EQ, 펌프, 스테레오가 그림으로 있고, 아래에 트랙마다 페이더와 움직이는 미터가 있다.",
-            en: "The Mix view during playback. Filter, EQ, pump and stereo effects are drawn as graphs above a row of faders with live meters.",
+            ko: "곡을 재생 중인 믹스 화면. 위에는 필터, EQ, 펌프, 스테레오가 그래픽으로 표시되고, 아래에는 트랙별로 페이더와 움직이는 미터가 있다.",
+            en: "The Mix view during playback. Graphs show filter, EQ, pump, and stereo effects above a row of faders with live meters.",
           },
         },
       },
