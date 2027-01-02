@@ -30,7 +30,10 @@ export default function AppAction({ app, lang }: { app: AppInfo; lang: Lang }) {
   if (app.status === "released") {
     const lines = systems(app, lang);
     const several = lines.length > 1;
-    const mac = "store" in app.release ? t.store : several ? t.mac : t.download;
+    const label = {
+      mac: "store" in app.release ? t.store : several ? t.mac : t.download,
+      windows: t.windows,
+    };
     if (several)
       return (
         <ul className="mt-6 grid gap-x-4 gap-y-5 sm:grid-cols-2">
@@ -39,7 +42,7 @@ export default function AppAction({ app, lang }: { app: AppInfo; lang: Lang }) {
               <Button asChild size="lg" className="w-full">
                 <a href={downloadPath(app.slug, os)} rel="nofollow">
                   <Download aria-hidden="true" />
-                  {os === "windows" ? t.windows : mac}
+                  {label[os]}
                 </a>
               </Button>
               <p className="mt-2.5 text-balance text-[0.9375rem] text-muted-foreground">
@@ -49,17 +52,16 @@ export default function AppAction({ app, lang }: { app: AppInfo; lang: Lang }) {
           ))}
         </ul>
       );
+    const [{ os, name }] = lines;
     return (
       <>
         <Button asChild size="lg" className="mt-6">
-          <a href={downloadPath(app.slug)} rel="nofollow">
+          <a href={downloadPath(app.slug, os)} rel="nofollow">
             <Download aria-hidden="true" />
-            {mac}
+            {label[os]}
           </a>
         </Button>
-        <p className="mt-2.5 text-[0.9375rem] text-muted-foreground">
-          {lines[0].name}
-        </p>
+        <p className="mt-2.5 text-[0.9375rem] text-muted-foreground">{name}</p>
       </>
     );
   }

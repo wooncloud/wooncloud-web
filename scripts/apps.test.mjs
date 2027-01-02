@@ -36,7 +36,8 @@ globalThis.fakeDb = {
 };
 process.env.TRACK_EVENTS = "1";
 
-const { apps, games, systems } = await import("../src/lib/data/apps.ts");
+const { apps, games, systems, updateUrl } =
+  await import("../src/lib/data/apps.ts");
 const { GAMES } = await import("./watch.mjs");
 const { GET } =
   await import("../src/app/[lang]/(site)/apps/[slug]/play/route.ts");
@@ -198,10 +199,39 @@ test("윈도우용이 없는 앱은 늘 맥 파일로, 내놓지 않은 앱은 �
   assert.equal(recorded.length, 0);
 });
 
+test("맥용이 아직인 앱은 윈도우만 보이고, 맥에서 부르면 앱 페이지로 보낸다", async (t) => {
+  const windows = {
+    ...apps.find(({ slug }) => slug === "sorifold"),
+    slug: "windows-only",
+    os: {
+      mac: { ko: "맥", en: "Mac" },
+      windows: { ko: "윈도우", en: "Windows" },
+    },
+    release: { windows: STORE },
+  };
+  apps.push(windows);
+  t.after(() => apps.splice(apps.indexOf(windows), 1));
+  assert.deepEqual(systems(windows, "ko"), [{ os: "windows", name: "윈도우" }]);
+  assert.equal(updateUrl(windows), null);
+
+  const asked = [
+    ["?os=windows", MAC, STORE],
+    ["", WINDOWS, STORE],
+    ["", MAC, "/apps/windows-only"],
+    ["?os=mac", WINDOWS, "/apps/windows-only"],
+  ];
+  for (const [query, agent, to] of asked) {
+    const response = await fetchFile("windows-only", { query, agent });
+    assert.equal(response.headers.get("location"), to, query + agent);
+  }
+  assert.equal(recorded.length, 2);
+});
+
 test("윈도우를 적은 앱에는 Microsoft Store 주소가 있고, 주소가 있으면 윈도우도 적혀 있다", () => {
   for (const { slug, os, release } of apps)
     if (release) {
       assert.equal(Boolean(os.windows), Boolean(release.windows), slug);
+      assert.equal("repo" in release, "file" in release, slug);
       if (release.windows)
         assert.match(
           release.windows,
