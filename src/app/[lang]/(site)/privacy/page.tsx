@@ -32,12 +32,13 @@ const text: Record<
       {
         title: "앱",
         body: [
-          "Sorifold를 비롯한 운구름의 앱으로 만들고 여는 파일은 내 컴퓨터에 그대로 있습니다. 운구름에게 보내지 않습니다. 앱을 지워도 파일은 남으므로, 필요 없으면 직접 지우면 됩니다.",
+          "Sorifold를 비롯한 운구름의 앱으로 만들고 여는 파일은 내 컴퓨터에 있고, 운구름에게 보내지 않습니다. 직접 켠 동기화나 직접 연결한 서비스로는 나갈 수 있습니다. 앱을 지워도 파일은 남으므로, 필요 없으면 직접 지우면 됩니다.",
           "스스로 업데이트하는 앱은 새 버전이 있는지 물을 때 지금 쓰는 버전을 보냅니다. 앱 이름, 버전, 나라를 아래 방문 기록과 같은 방식으로 남깁니다.",
           "Microsoft Store에서 받은 앱은 스토어가 업데이트하므로 이 정보를 보내지 않습니다. 설치와 오류 정보는 Microsoft가 다루고, 운구름은 스토어가 모아 준 통계와 오류 기록, 후기를 봅니다.",
           "윈도우에서는 Microsoft Edge WebView2로 화면을 보여 줍니다. WebView2는 진단 정보를 Microsoft로 보냅니다. 꼭 필요하지 않은 것은 윈도우 설정의 ‘진단 및 피드백’에서 끌 수 있습니다.",
           "AI 기능을 쓰면 직접 연결한 AI 서비스로 필요한 내용이 전해집니다. 그 정보는 그 서비스의 방침을 따릅니다.",
           "Commitfold는 연 저장소의 새 변경과 Pull Request를 확인하려고 GitHub처럼 그 저장소가 있는 서버에 스스로 접속합니다. 로그인은 컴퓨터에 이미 있는 Git과 GitHub CLI의 것을 쓰고, 운구름은 그 내용을 받지 않습니다. 새 변경 확인은 설정의 ‘자동 Fetch’에서 끌 수 있습니다.",
+          "Nabifold에서 Git 동기화를 켜면 노트가 든 폴더에서 바뀐 파일이 그 폴더에 정해 둔 Git 저장소로 올라갑니다. 켜기 전에 어느 폴더가 어디로 올라가는지 보여 주고 묻습니다. 설정의 ‘Git’에서 언제든 끌 수 있습니다. 로그인은 컴퓨터에 이미 있는 Git의 것을 쓰고, 운구름은 그 내용을 받지 않습니다. Mac App Store에서 받은 Nabifold에는 이 기능이 없습니다.",
           "인터넷 주소의 이미지나 웹 페이지를 앱에서 보면, 그 사이트가 IP 주소를 알 수 있습니다.",
         ],
       },
@@ -86,12 +87,13 @@ const text: Record<
       {
         title: "Apps",
         body: [
-          "Files you make or open in wooncloud’s apps, including Sorifold, stay on your computer. They are not sent to wooncloud. They remain if you remove the app, so delete them yourself if you no longer need them.",
+          "Files you make or open in wooncloud’s apps, including Sorifold, are kept on your computer and are not sent to wooncloud. They can go to a sync or service that you turn on or connect yourself. The files remain if you remove the app, so delete them yourself if you no longer need them.",
           "Apps that update themselves send their current version number when they check for a new one. The app name, version and country are recorded the same way as the visits below.",
           "Apps from the Microsoft Store are updated by the Store and do not send this. Microsoft handles install and error information, and wooncloud sees the statistics, error reports and reviews the Store provides.",
           "On Windows, the apps use Microsoft Edge WebView2 to show their windows. WebView2 sends diagnostic data to Microsoft. You can turn off the optional part in Windows Settings under Diagnostics & feedback.",
           "If you use AI features, the content they need goes to the AI service you connected, under that service’s own policy.",
           "Commitfold connects on its own to the server that hosts the repository you open, such as GitHub, to check for new changes and pull requests. It uses the Git and GitHub CLI sign-in already on your computer, and wooncloud does not receive any of it. You can turn off checking for new changes with “Auto fetch” in Settings.",
+          "If you turn on Git sync in Nabifold, changed files in your notes folder are sent to the Git repository set up for that folder. Before it is turned on, the app shows which folder goes where and asks. You can turn it off at any time in Settings under “Git”. It uses the Git sign-in already on your computer, and wooncloud does not receive any of it. Nabifold from the Mac App Store does not have this feature.",
           "If you view an image or page from the web in an app, that site can see your IP address.",
         ],
       },
