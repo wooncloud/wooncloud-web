@@ -38,21 +38,27 @@ interface PerOs<T> {
   windows?: T;
 }
 
-export type AppRelease = (
-  | {
-      /** 공개 릴리스를 올리는 GitHub 저장소 (owner/name) */
-      repo: string;
-      /** 릴리스에 올리는 맥 설치 파일 이름. 버전이 바뀌어도 이름은 그대로 둔다 */
-      file: string;
-    }
-  | {
-      /** 앱스토어의 앱 페이지. 업데이트도 앱스토어가 맡는다 */
-      store: string;
-    }
-) & {
+interface WindowsRelease {
   /** Microsoft Store 의 앱 페이지. 누구나 받을 수 있게 된 뒤에 적는다. 업데이트도 스토어가 맡는다 */
-  windows?: string;
-};
+  windows: string;
+}
+
+/** 맥용이 아직이면 windows 만 적는다. 그러면 단추는 윈도우 것만 놓이고 맥은 준비 중이라고 나온다 */
+export type AppRelease =
+  | WindowsRelease
+  | ((
+      | {
+          /** 공개 릴리스를 올리는 GitHub 저장소 (owner/name) */
+          repo: string;
+          /** 릴리스에 올리는 맥 설치 파일 이름. 버전이 바뀌어도 이름은 그대로 둔다 */
+          file: string;
+        }
+      | {
+          /** 앱스토어의 앱 페이지. 업데이트도 앱스토어가 맡는다 */
+          store: string;
+        }
+    ) &
+      Partial<WindowsRelease>);
 
 interface AppBase {
   /** 주소와 문의에 쓰는 이름. 영문 소문자, 숫자, 붙임표만 쓴다 */
@@ -1311,7 +1317,10 @@ export const apps: AppInfo[] = [
   {
     slug: "nabifold",
     name: same("Nabifold"),
-    status: "soon",
+    status: "released",
+    release: {
+      windows: "https://apps.microsoft.com/detail/9NG28992GX5L?mode=direct",
+    },
     tagline: {
       ko: "쓰는 대로 보기 좋아지는 노트",
       en: "Notes that look good as you type",
@@ -1579,6 +1588,10 @@ export const apps: AppInfo[] = [
       mac: {
         ko: "macOS 14 이상, Apple Silicon (M1 이후)",
         en: "macOS 14 or later, Apple silicon (M1 or later)",
+      },
+      windows: {
+        ko: "Windows 11, 64비트 (x64)",
+        en: "Windows 11, 64-bit (x64)",
       },
     },
     requirements: [KOREAN_UI],
@@ -2054,27 +2067,27 @@ export const downloadPath = (slug: string, os?: AppOs) =>
 export const playPath = (slug: string) => `/apps/${slug}/play`;
 export const supportPath = (slug: string) => `/support?app=${slug}`;
 
-/** 내놓은 앱이 돌아가는 운영체제를 한 줄씩. 아직 내놓지 않았거나 브라우저에서 하는 것이면 비어 있다 */
+/** 지금 다운로드할 수 있는 운영체제를 한 줄씩. 아직 내놓지 않았거나 브라우저에서 하는 것이면 비어 있다 */
 export function systems(app: AppInfo, lang: Lang) {
   if (app.status !== "released") return [];
   return SYSTEMS.flatMap((os) => {
     const name = app.os[os]?.[lang];
-    return name ? [{ os, name }] : [];
+    return name && downloadUrl(app, os) ? [{ os, name }] : [];
   });
 }
 
-/** 다운로드를 누르면 갈 곳. 윈도우용이 없으면 맥용으로 간다. 아직 내놓지 않은 앱이면 null */
+/** 다운로드를 누르면 갈 곳. 윈도우용이 없으면 맥용으로 간다. 아직 내놓지 않은 앱이거나 맥용이 아직이면 null */
 export function downloadUrl(app: AppInfo, os: AppOs): string | null {
   if (app.status !== "released") return null;
   const { release } = app;
   if (os === "windows" && release.windows) return release.windows;
   if ("store" in release) return release.store;
-  return releaseFile(release.repo, release.file);
+  return "repo" in release ? releaseFile(release.repo, release.file) : null;
 }
 
-/** 앱 안의 업데이터가 읽을 파일. 아직 내놓지 않았거나 앱스토어에 낸 앱이면 null */
+/** 앱 안의 업데이터가 읽을 파일. 아직 내놓지 않았거나 스토어에만 낸 앱이면 null */
 export function updateUrl(app: AppInfo): string | null {
-  if (app.status !== "released" || "store" in app.release) return null;
+  if (app.status !== "released" || !("repo" in app.release)) return null;
   return releaseFile(app.release.repo, "latest.json");
 }
 

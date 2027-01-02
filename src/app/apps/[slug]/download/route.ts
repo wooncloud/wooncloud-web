@@ -4,7 +4,7 @@ import { readAgent, referrerHost, track } from "@/lib/track";
 export const dynamic = "force-dynamic";
 
 /**
- * 최신 설치 파일이나 스토어로 보낸다. 아직 내놓지 않은 앱이면 앱 페이지로 보낸다.
+ * 최신 설치 파일이나 스토어로 보낸다. 아직 내놓지 않은 앱이거나 맥용이 아직이면 앱 페이지로 보낸다.
  * 어디로 보낼지는 브라우저의 운영체제를 보고 고르고, ?os=mac 이나 ?os=windows 가 있으면 그것을 따른다
  */
 export async function GET(
