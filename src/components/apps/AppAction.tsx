@@ -65,14 +65,9 @@ export default function AppAction({ app, lang }: { app: AppInfo; lang: Lang }) {
         </Button>
         <p className="mt-2.5 text-[0.9375rem] text-muted-foreground">{name}</p>
         {os === "windows" && (
-          <>
-            <p className="mt-1 text-[0.9375rem] text-muted-foreground">
-              {t.windowsNot}
-            </p>
-            <p className="mt-1 text-[0.9375rem] text-muted-foreground">
-              {t.macSoon}
-            </p>
-          </>
+          <p className="mt-1 text-[0.9375rem] text-muted-foreground">
+            {t.macSoon}
+          </p>
         )}
       </>
     );
