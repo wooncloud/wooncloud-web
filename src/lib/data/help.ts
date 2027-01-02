@@ -113,7 +113,7 @@ const sorifold: HelpSection[] = [
           {
             list: [
               {
-                ko: "**Claude Code**: [Claude 앱](https://claude.com/download)의 Code 탭을 열고 Local을 고릅니다. 폴더는 사용자 폴더의 Sorifold를 고르세요. 유료 요금제가 필요합니다.",
+                ko: "**Claude Code**: [Claude 앱](https://claude.com/download)의 Code 탭을 열고 Local을 고릅니다. 폴더는 홈 폴더(내 계정 이름으로 된 폴더)의 Sorifold를 고르세요. 유료 요금제가 필요합니다.",
                 en: "**Claude Code**: open the Code tab in the [Claude app](https://claude.com/download) and choose Local. For the folder, pick Sorifold in your home folder. You need a paid plan.",
               },
               {
@@ -138,12 +138,12 @@ const sorifold: HelpSection[] = [
                 en: "Press **Copy prompt** and paste it into Claude Code or Codex.",
               },
               {
-                ko: "AI가 마치면 거기서 새 대화를 엽니다.",
-                en: "When the AI is done, start a new chat there.",
+                ko: "AI가 연결을 마치면 새 대화를 엽니다. Claude 앱에서는 Code 탭의 New session을 누릅니다.",
+                en: "When the AI has finished connecting, start a new chat. In the Claude app, press New session in the Code tab.",
               },
               {
-                ko: "앱에 **Claude Code 연결됨**처럼 나오면 끝입니다.",
-                en: "You’re done when the app says something like **Claude Code connected**.",
+                ko: "새 대화를 연 뒤 Sorifold에 **Claude Code 연결됨**이나 **Codex 연결됨**이 보이면 끝입니다.",
+                en: "Once the new chat is open and Sorifold shows **Claude Code connected** or **Codex connected**, you’re done.",
               },
             ],
           },
@@ -171,16 +171,16 @@ const sorifold: HelpSection[] = [
           {
             list: [
               {
-                ko: "**터미널**: **Claude Code (터미널)**이나 **Codex (터미널)**에 적힌 명령을 복사해 실행합니다.",
-                en: "**Terminal**: copy the command under **Claude Code, in a terminal** or **Codex, in a terminal** and run it.",
+                ko: "**터미널**: **Claude Code (터미널)**이나 **Codex (터미널)**에 적힌 명령을 복사해 실행합니다. 그다음 새 대화를 엽니다.",
+                en: "**Terminal**: copy the command under **Claude Code, in a terminal** or **Codex, in a terminal** and run it. Then start a new chat.",
               },
               {
-                ko: "**Claude 앱**: Settings > Developer > Edit Config를 눌러 나온 파일에 **Claude 데스크톱 설정**을 붙여 넣고 저장합니다. 이미 다른 MCP 서버가 적혀 있으면 그 옆에 sorifold 부분만 더합니다. 그다음 앱을 완전히 껐다가 다시 켭니다.",
-                en: "**Claude app**: go to Settings > Developer > Edit Config, paste **Claude desktop settings** into the file and save it. If other MCP servers are already listed, add only the sorifold part next to them. Then quit the app completely and open it again.",
+                ko: "**Claude 앱**: Settings > Developer > Edit Config를 눌러 나온 파일에 **Claude 데스크톱 설정**을 붙여 넣고 저장합니다. 이미 적힌 것이 있으면 지우지 말고, 맨 바깥 중괄호 안에 mcpServers 부분만 더합니다. mcpServers도 이미 있으면 그 안에 sorifold 부분만 더합니다. 그다음 앱을 완전히 껐다가 다시 켭니다.",
+                en: "**Claude app**: go to Settings > Developer > Edit Config, paste **Claude desktop settings** into the file and save it. If the file already has something in it, keep it and add only the mcpServers part inside the outermost braces. If mcpServers is already there too, add only the sorifold part inside it. Then quit the app completely and open it again.",
               },
               {
-                ko: "**ChatGPT 앱**: Settings > MCP servers > Add server에서 STDIO를 고르고, 프롬프트에 적힌 이름과 명령을 넣어 저장합니다. 그다음 Restart를 누릅니다.",
-                en: "**ChatGPT app**: go to Settings > MCP servers > Add server, choose STDIO, enter the name and command from the prompt, and save. Then press Restart.",
+                ko: "**ChatGPT 앱**: Settings > MCP servers > Add server에서 STDIO를 고릅니다. 이름에는 sorifold, 명령에는 프롬프트의 따옴표 안에 있는 경로만, 인자에는 mcp를 넣고 저장합니다. 그다음 Restart를 누릅니다.",
+                en: "**ChatGPT app**: go to Settings > MCP servers > Add server and choose STDIO. Enter sorifold as the name, only the path inside the quotes in the prompt as the command, and mcp as the argument. Save, then press Restart.",
               },
             ],
           },
@@ -194,8 +194,8 @@ const sorifold: HelpSection[] = [
     body: [
       {
         text: {
-          ko: "하나를 복사해 AI의 새 대화에 붙여 넣으세요. 원하는 느낌, 쓸 곳, 길이를 말하면 더 잘 맞습니다. 앱을 열어 두면 곡이 만들어지는 모습이 보입니다.",
-          en: "Copy one and paste it into a new chat. Say the mood you want, where you’ll use it and how long it should be, and it will fit better. Keep the app open to watch the song take shape.",
+          ko: "AI에서 새 대화를 열고, 아래에서 하나를 복사해 붙여 넣으세요. 직접 쓸 때는 Sorifold로 만들어 달라고 하고, 원하는 느낌, 쓸 곳, 길이도 함께 적으세요. Sorifold를 열어 두면 곡이 만들어지는 모습이 보입니다.",
+          en: "Start a new chat with your AI, then copy one of these and paste it in. Or write your own: mention Sorifold, the mood, where you’ll use it and how long it should be. Keep Sorifold open to watch the song take shape.",
         },
       },
     ],
@@ -217,7 +217,7 @@ const sorifold: HelpSection[] = [
           },
           {
             text: {
-              ko: "쇼츠용도 3분 안팎의 완성된 곡으로 만들어집니다. 짧게 쓸 때는 [한 부분만 내보내세요](#export).",
+              ko: "쇼츠에 쓸 곡도 3분 안팎의 완성된 곡으로 만들어집니다. 짧게 쓸 때는 [한 부분만 내보내세요](#export).",
               en: "Even for a Short, you get a full song of about three minutes. To use a short piece, [export just that part](#export).",
             },
           },
@@ -315,7 +315,7 @@ const sorifold: HelpSection[] = [
           {
             text: {
               ko: "곡을 듣고 한 말은 AI가 **배운 것**에 적어 두고 다음 곡부터 지킵니다. 오른쪽 위의 학사모 버튼을 누르면 직접 적거나 지울 수 있습니다.",
-              en: "The AI writes what you say about a song in **What AI learned** and follows it from the next song. Press the graduation cap at the top right to add or delete notes yourself.",
+              en: "When you say what you think of a song, the AI saves it in **What AI learned** and follows it in your next songs. Press the graduation cap at the top right to add or delete notes yourself.",
             },
           },
         ],
@@ -339,8 +339,8 @@ const sorifold: HelpSection[] = [
         body: [
           {
             text: {
-              ko: "곡 전체를 보고 구간을 옮깁니다.",
-              en: "See the whole song and move its parts.",
+              ko: "곡 전체를 보고, 클립을 옮기거나 늘립니다.",
+              en: "See the whole song, and move or stretch its clips.",
             },
           },
           sorifoldShot("arrange"),
@@ -376,7 +376,7 @@ const sorifold: HelpSection[] = [
           {
             text: {
               ko: "트랙마다 음량과 좌우 위치를 맞춥니다.",
-              en: "Set the volume and position of each track.",
+              en: "Set the volume and pan of each track.",
             },
           },
           sorifoldShot("mix"),
@@ -429,7 +429,7 @@ const sorifold: HelpSection[] = [
       {
         text: {
           ko: "넣은 코드를 누르면 다른 코드로 바꿀 수 있습니다. 이미 넣은 반주는 바뀌지 않으니 다시 넣으세요.",
-          en: "Click a chord to swap it for another one. A backing you’ve already added doesn’t change, so add it again.",
+          en: "Click a chord to swap it for another one. Backing you’ve already added doesn’t change, so add it again.",
         },
       },
     ],
@@ -449,7 +449,9 @@ const sorifold: HelpSection[] = [
     parts: [
       {
         title: { ko: "영상에 쓸 때", en: "For a video" },
-        body: [{ text: { ko: "MP3를 고르세요.", en: "Pick MP3." } }],
+        body: [
+          { text: { ko: "MP3 파일을 쓰면 됩니다.", en: "Use the MP3 file." } },
+        ],
       },
       {
         title: { ko: "게임에서 반복할 때", en: "For a game loop" },
@@ -481,8 +483,8 @@ const sorifold: HelpSection[] = [
         body: [
           {
             text: {
-              ko: "사용자 폴더의 Sorifold > 곡 이름 > exports에 저장됩니다. 끝나면 **폴더에서 보기**를 눌러 바로 여세요. 다른 곳에 저장하려면 **다른 폴더로**를 누릅니다.",
-              en: "In your home folder, under Sorifold > song name > exports. When it’s done, press **Show in Finder** (**Show in File Explorer** on Windows) to open it. To save somewhere else, press **Choose folder**.",
+              ko: "홈 폴더의 Sorifold > 곡 이름 > exports에 저장됩니다. 다른 곳에 저장하려면 **내보내기** 대신 **다른 폴더로**를 누르세요. 끝나면 **폴더에서 보기**를 눌러 바로 여세요.",
+              en: "In your home folder, under Sorifold > song name > exports. To save somewhere else, press **Choose folder** instead of **Export**. When it’s done, press **Show in Finder** (**Show in File Explorer** on Windows) to open it.",
             },
           },
         ],
@@ -491,7 +493,7 @@ const sorifold: HelpSection[] = [
   },
   {
     id: "faq",
-    title: { ko: "자주 묻는 것", en: "Common questions" },
+    title: { ko: "자주 묻는 질문", en: "Common questions" },
     body: [],
     parts: [
       {
@@ -527,8 +529,8 @@ const sorifold: HelpSection[] = [
         body: [
           {
             text: {
-              ko: "Google Antigravity나 VS Code의 GitHub Copilot처럼 컴퓨터에 있는 MCP 서버를 쓰는 AI면 됩니다. 연결할 이름과 명령은 프롬프트에 적혀 있습니다.",
-              en: "Yes, if it can use MCP servers on your computer, like Google Antigravity or GitHub Copilot in VS Code. The name and command to connect are in the prompt.",
+              ko: "Google Antigravity나 VS Code의 GitHub Copilot처럼 컴퓨터에 있는 MCP 서버를 쓰는 AI면 됩니다. 연결할 이름과 명령은 프롬프트에 적혀 있고, 명령 끝의 mcp가 인자입니다.",
+              en: "Yes, if it can use MCP servers on your computer, like Google Antigravity or GitHub Copilot in VS Code. The name and command are in the prompt, and the mcp at the end of the command is its argument.",
             },
           },
         ],
@@ -541,7 +543,7 @@ const sorifold: HelpSection[] = [
         body: [
           {
             text: {
-              ko: "아니요. Sorifold에 들어 있는 악기와 직접 만든 소리만 씁니다.",
+              ko: "아니요. Sorifold에 들어 있는 악기와 앱에서 만든 소리만 쓸 수 있습니다.",
               en: "No. Songs use only Sorifold’s instruments and sounds you shape in the app.",
             },
           },
@@ -555,7 +557,7 @@ const sorifold: HelpSection[] = [
         body: [
           {
             text: {
-              ko: "고칠 때마다 사용자 폴더의 Sorifold에 저장됩니다. 앱을 지워도 곡은 남습니다.",
+              ko: "고칠 때마다 홈 폴더의 Sorifold에 저장됩니다. 앱을 지워도 곡은 남습니다.",
               en: "In the Sorifold folder in your home folder, every time you make a change. They stay there even if you remove the app.",
             },
           },
