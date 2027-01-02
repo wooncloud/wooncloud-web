@@ -25,7 +25,8 @@ const BOT =
 const enabled = () =>
   process.env.VERCEL_ENV === "production" || process.env.TRACK_EVENTS === "1";
 
-function readAgent(agent: string) {
+/** 기기와 운영체제, 브라우저. 다운로드(download/route.ts)도 이것으로 보낼 곳을 고른다 */
+export function readAgent(agent: string) {
   const tablet = /iPad|Tablet|Android(?!.*Mobile)/i.test(agent);
   const device = tablet
     ? "tablet"

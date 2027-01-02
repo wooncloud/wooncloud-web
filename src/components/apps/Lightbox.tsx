@@ -28,6 +28,7 @@ export interface Shot extends Omit<AppImage, "alt" | "en"> {
   alt: string;
   title: string;
   body: string;
+  preview: string;
 }
 
 const OpenContext = createContext<(id: string) => void>(() => {});
@@ -113,6 +114,8 @@ export default function Lightbox({
                     width={item.width}
                     height={item.height}
                     sizes="(min-width: 640px) 100vw, 200vw"
+                    placeholder="blur"
+                    blurDataURL={item.preview}
                     loading="eager"
                     hidden={i !== index}
                     style={
