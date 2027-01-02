@@ -91,7 +91,7 @@ const text: Record<
           "Apps from the Microsoft Store are updated by the Store and do not send this. Microsoft handles install and error information, and wooncloud sees the statistics, error reports and reviews the Store provides.",
           "On Windows, the apps use Microsoft Edge WebView2 to show their windows. WebView2 sends diagnostic data to Microsoft. You can turn off the optional part in Windows Settings under Diagnostics & feedback.",
           "If you use AI features, the content they need goes to the AI service you connected, under that service’s own policy.",
-          "Commitfold connects on its own to the server that hosts the repository you open, such as GitHub, to check for new changes and pull requests. It uses the Git and GitHub CLI sign-in already on your computer, and wooncloud does not receive any of it. You can turn off checking for new changes with “자동 Fetch” (auto fetch) in Settings.",
+          "Commitfold connects on its own to the server that hosts the repository you open, such as GitHub, to check for new changes and pull requests. It uses the Git and GitHub CLI sign-in already on your computer, and wooncloud does not receive any of it. You can turn off checking for new changes with “Auto fetch” in Settings.",
           "If you view an image or page from the web in an app, that site can see your IP address.",
         ],
       },

@@ -969,8 +969,8 @@ export const apps: AppInfo[] = [
       en: "A light Git app that shows you what’s going on",
     },
     summary: {
-      ko: "명령어를 외우지 않아도 커밋하고, 올리고, 합칩니다. 방금 잘못한 커밋은 단추 하나로 되돌리고, 앱은 14MB도 안 됩니다.",
-      en: "Commit, push and sort out conflicts without memorizing commands. Undo the commit you just made with one click. The whole app is under 14 MB.",
+      ko: "명령어를 외우지 않아도 커밋하고, 올리고, 합칩니다. 방금 잘못한 커밋은 단추 하나로 되돌리고, 앱은 18MB도 안 됩니다.",
+      en: "Commit, push and sort out conflicts without memorizing commands. Undo the commit you just made with one click. The whole app is under 18 MB.",
     },
     icon: "/resources/apps/commitfold/icon.webp",
     home: "log",
@@ -986,7 +986,8 @@ export const apps: AppInfo[] = [
           en: "Follow the colored lines to see who changed what, and where branches split and came back together.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/log.webp",
+          src: "/resources/apps/commitfold/features/log-ko.webp",
+          en: "/resources/apps/commitfold/features/log-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1003,12 +1004,13 @@ export const apps: AppInfo[] = [
           en: "See which tags the remote has, and push only the ones it doesn’t.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/tags.webp",
+          src: "/resources/apps/commitfold/features/tags-ko.webp",
+          en: "/resources/apps/commitfold/features/tags-en.webp",
           width: 1920,
           height: 1200,
           alt: {
             ko: "태그 관리 창. 태그가 버전순으로 놓여 있고 줄마다 원격 상태가 ‘같음’, ‘로컬만’, ‘다름’으로 표시된다. 위에는 로컬에만 있는 태그 두 개를 Push 하는 버튼과 새 태그 버튼이 있다.",
-            en: "The tag manager. Tags are sorted by version, each marked in Korean as same, local only or different from the remote. Buttons above push the two local-only tags and create a new one.",
+            en: "The tag manager. Tags are sorted by version, each marked as same, local only or different from the remote. Buttons above push the two local-only tags and create a new one.",
           },
         },
       },
@@ -1020,7 +1022,8 @@ export const apps: AppInfo[] = [
           en: "See both versions side by side, click the one to keep, and the result builds up in the middle.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/merge.webp",
+          src: "/resources/apps/commitfold/features/merge-ko.webp",
+          en: "/resources/apps/commitfold/features/merge-en.webp",
           width: 2272,
           height: 1420,
           alt: {
@@ -1037,7 +1040,8 @@ export const apps: AppInfo[] = [
           en: "Fixed two things in one file? Commit them separately.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/stage-lines.webp",
+          src: "/resources/apps/commitfold/features/stage-lines-ko.webp",
+          en: "/resources/apps/commitfold/features/stage-lines-en.webp",
           width: 2240,
           height: 1400,
           alt: {
@@ -1054,12 +1058,13 @@ export const apps: AppInfo[] = [
           en: "Combine, reorder or drop those “wip” commits so your history reads well.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/rebase.webp",
+          src: "/resources/apps/commitfold/features/rebase-ko.webp",
+          en: "/resources/apps/commitfold/features/rebase-en.webp",
           width: 2400,
           height: 1500,
           alt: {
             ko: "커밋 다섯 개가 놓인 ‘커밋 정리하기’ 창. 하나는 아래 커밋에 합치고 하나는 없애도록 정해 두었다. 합친 커밋의 메시지를 고치는 칸과 ‘커밋 5개 -> 3개’라는 표시가 아래에 있다.",
-            en: "A dialog listing five commits. One is set to be combined with the commit below it and one is crossed out to be dropped. Below are the message for the combined commit and a note in Korean that five commits will become three.",
+            en: "A dialog listing five commits. One is set to be combined with the commit below it and one is crossed out to be dropped. Below are the message for the combined commit and a note that five commits will become three.",
           },
         },
       },
@@ -1071,7 +1076,8 @@ export const apps: AppInfo[] = [
           en: "Discuss a change right where it was made, then merge it, all without switching to the browser.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/pull-request.webp",
+          src: "/resources/apps/commitfold/features/pull-request-ko.webp",
+          en: "/resources/apps/commitfold/features/pull-request-en.webp",
           width: 2000,
           height: 1250,
           alt: {
@@ -1088,7 +1094,8 @@ export const apps: AppInfo[] = [
           en: "Old code on the left, new on the right, with the changed words highlighted.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/diff-dark.webp",
+          src: "/resources/apps/commitfold/features/diff-dark-ko.webp",
+          en: "/resources/apps/commitfold/features/diff-dark-en.webp",
           width: 2080,
           height: 1300,
           alt: {
@@ -1105,7 +1112,8 @@ export const apps: AppInfo[] = [
           en: "Each branch shows how many commits you still have to push or pull.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/branches.webp",
+          src: "/resources/apps/commitfold/features/branches-ko.webp",
+          en: "/resources/apps/commitfold/features/branches-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1122,12 +1130,13 @@ export const apps: AppInfo[] = [
           en: "Turn on Blame for a name and date beside every line. The newer the change, the darker the stripe.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/blame.webp",
+          src: "/resources/apps/commitfold/features/blame-ko.webp",
+          en: "/resources/apps/commitfold/features/blame-en.webp",
           width: 2160,
           height: 1350,
           alt: {
             ko: "코드 왼쪽에 줄 묶음마다 고친 사람의 이름과 때가 적혀 있다. 4일 전에 고친 줄의 파란 띠는 진하고 4개월 전에 고친 줄의 띠는 옅다. 아직 커밋하지 않은 줄은 ‘커밋 전’으로 표시된다.",
-            en: "Code with the author and age of each group of lines on the left. The blue strip is dark for lines changed four days ago and pale for a line changed four months ago. Lines not committed yet are labeled in Korean.",
+            en: "Code with the author and age of each group of lines on the left. The blue strip is dark for lines changed four days ago and pale for a line changed four months ago. Lines not committed yet are labeled “Not committed”.",
           },
         },
       },
@@ -1139,7 +1148,8 @@ export const apps: AppInfo[] = [
           en: "Type “push” or a branch name and run it from there, even if you can’t find the button.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/palette.webp",
+          src: "/resources/apps/commitfold/features/palette-ko.webp",
+          en: "/resources/apps/commitfold/features/palette-en.webp",
           width: 2400,
           height: 1500,
           alt: {
@@ -1156,7 +1166,8 @@ export const apps: AppInfo[] = [
           en: "See the commits and files that changed since they split.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/compare.webp",
+          src: "/resources/apps/commitfold/features/compare-ko.webp",
+          en: "/resources/apps/commitfold/features/compare-en.webp",
           width: 2000,
           height: 1250,
           alt: {
@@ -1176,12 +1187,13 @@ export const apps: AppInfo[] = [
           en: "If it could run commands on your computer, you see them first and decide.",
         },
         image: {
-          src: "/resources/apps/commitfold/features/trust.webp",
+          src: "/resources/apps/commitfold/features/trust-ko.webp",
+          en: "/resources/apps/commitfold/features/trust-en.webp",
           width: 1920,
           height: 1200,
           alt: {
             ko: "다운로드한 폴더의 저장소를 믿는지 묻는 창. 실행될 수 있는 명령 세 개가 그대로 적혀 있고 아래에 ‘취소’와 ‘믿고 열기’ 버튼이 있다.",
-            en: "A dialog asking in Korean whether to trust a repository in the Downloads folder. It lists three commands that could run, with buttons to cancel or to trust and open it.",
+            en: "A dialog asking whether to trust a repository in the Downloads folder. It lists three commands that could run, with buttons to cancel or to trust and open it.",
           },
         },
       },
@@ -1198,7 +1210,7 @@ export const apps: AppInfo[] = [
         title: { ko: "그림 도움말", en: "Picture guides" },
         body: {
           ko: "막히면 물음표를 누르세요. 첫 커밋부터 충돌 풀기까지 그림을 보며 따라 합니다.",
-          en: "Stuck? Follow the pictures, from your first commit to fixing a conflict. In Korean for now.",
+          en: "Stuck? Follow the pictures, from your first commit to fixing a conflict.",
         },
       },
       {
@@ -1245,7 +1257,7 @@ export const apps: AppInfo[] = [
           en: "If you don’t have it, the app opens the installer",
         },
       },
-      KOREAN_UI,
+      ENGLISH_UI,
       {
         label: { ko: "PR 기능", en: "Pull requests" },
         value: {
