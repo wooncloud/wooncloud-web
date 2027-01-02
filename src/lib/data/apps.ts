@@ -2053,6 +2053,8 @@ export const downloadPath = (slug: string, os?: AppOs) =>
   `/apps/${slug}/download${os ? `?os=${os}` : ""}`;
 export const playPath = (slug: string) => `/apps/${slug}/play`;
 export const supportPath = (slug: string) => `/support?app=${slug}`;
+/** 도움말은 help.ts 에 적은 앱에만 있다 */
+export const helpPath = (slug: string) => `/apps/${slug}/help`;
 
 /** 내놓은 앱이 돌아가는 운영체제를 한 줄씩. 아직 내놓지 않았거나 브라우저에서 하는 것이면 비어 있다 */
 export function systems(app: AppInfo, lang: Lang) {

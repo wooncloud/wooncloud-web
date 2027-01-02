@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { getApp } from "@/lib/data/apps";
+import { getApp, helpPath } from "@/lib/data/apps";
 import type { Lang } from "@/lib/i18n";
 import {
   checkInquiry,
@@ -29,6 +29,7 @@ const text = {
   ko: {
     lead: "답은 이메일로 드립니다.",
     app: "앱과 게임",
+    help: (name: string) => `${name} 도움말 보기`,
     version: "앱 버전 (선택)",
     versionExample: "0.1.0",
     os: (os: string) => `${os} 정보도 함께 보냅니다.`,
@@ -51,6 +52,7 @@ const text = {
   en: {
     lead: "I’ll reply by email.",
     app: "App or game",
+    help: (name: string) => `Open ${name} help`,
     version: "App version (optional)",
     versionExample: "0.1.0",
     os: (os: string) => `Your system version (${os}) will be included.`,
@@ -76,15 +78,21 @@ const text = {
 const choiceClass =
   "flex cursor-pointer items-center rounded-md border border-input font-medium transition-colors hover:border-foreground has-[:checked]:border-foreground has-[:checked]:bg-muted has-[:checked]:shadow-[inset_0_0_0_1px_hsl(var(--foreground))] has-[:focus-visible]:outline-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background forced-colors:has-[:checked]:border-[3px]";
 
+const linkClass =
+  "rounded-sm text-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
 /** 적던 문의. 언어를 바꾸면 폼이 새로 만들어지므로 이 탭의 메모리에 들고 있다가 다시 채운다 */
 let draft: Partial<Record<string, string>> = {};
 
 export default function SupportForm({
   lang,
   prefill,
+  helped,
 }: {
   lang: Lang;
   prefill: Prefill;
+  /** 도움말이 있는 앱. 도움말의 글까지 브라우저로 보내지 않으려고 이름만 받는다 */
+  helped: string[];
 }) {
   const t = text[lang];
   const formRef = useRef<HTMLFormElement>(null);
@@ -102,6 +110,7 @@ export default function SupportForm({
   const aboutApp =
     app !== "" && app !== GENERAL && getApp(app)?.status !== "web";
   const os = fromApp && aboutApp ? prefill.os : "";
+  const helpName = helped.includes(app) && getApp(app)?.name[lang];
 
   // 화면이 바뀌면 누른 단추가 사라지므로 초점을 새 화면으로 옮긴다
   const wasSent = useRef(false);
@@ -237,6 +246,13 @@ export default function SupportForm({
             })}
           </div>
           {fieldError("app")}
+          {helpName && (
+            <p>
+              <Link href={helpPath(app)} target="_blank" className={linkClass}>
+                {t.help(helpName)}
+              </Link>
+            </p>
+          )}
         </fieldset>
 
         {aboutApp && (
@@ -343,11 +359,7 @@ export default function SupportForm({
           </Button>
           <p className="text-[0.9375rem] leading-relaxed text-muted-foreground">
             {t.privacy}{" "}
-            <Link
-              href="/privacy"
-              target="_blank"
-              className="rounded-sm text-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
+            <Link href="/privacy" target="_blank" className={linkClass}>
               {t.policy}
             </Link>
           </p>
