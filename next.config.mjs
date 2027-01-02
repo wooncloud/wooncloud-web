@@ -21,6 +21,12 @@ const wantsEnglish = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  images: {
+    // 그림은 크기마다 처음 부를 때 만들어져서, 가짓수가 많으면 방문자마다 새로 만드는 것을 기다린다.
+    // 휴대폰(2배, 3배), 노트북, 큰 화면에 하나씩만 둔다. 가장 큰 그림의 폭이 2560 이다
+    deviceSizes: [828, 1320, 1920, 2560],
+    imageSizes: [64, 128, 256, 384],
+  },
   async headers() {
     return [
       {

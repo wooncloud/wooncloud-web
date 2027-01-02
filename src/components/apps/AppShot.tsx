@@ -1,9 +1,10 @@
 import Image from "next/image";
 import type { AppImage } from "@/lib/data/apps";
+import { preview } from "@/lib/preview";
 import { cn } from "@/lib/utils";
 
 /** 앱 화면 한 장. 밝은 화면도 어두운 화면도 바탕과 갈리게 가는 테두리를 두른다 */
-export default function AppShot({
+export default async function AppShot({
   image,
   alt,
   sizes,
@@ -33,6 +34,8 @@ export default function AppShot({
         width={image.width}
         height={image.height}
         sizes={sizes}
+        placeholder="blur"
+        blurDataURL={await preview(image.src)}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : undefined}
         className="h-auto w-full"
